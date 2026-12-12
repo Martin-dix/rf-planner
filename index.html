@@ -139,6 +139,7 @@ h2:first-child{margin-top:0}
 <p class="note">Plans are kept in this browser only. Copy one to move it to another device.</p>
 <div class="row"><button class="btn" id="copyplan">Copy plan</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
+<label style="margin-top:8px">Or open a saved plan file (.json or .txt)<input type="file" id="planfile" accept=".json,.txt,application/json,text/plain"></label>
 <div class="row"><button class="btn" id="loadplan">Load pasted plan</button><span id="planmsg" class="note"></span></div>
 </div>
 
@@ -699,7 +700,7 @@ h2:first-child{margin-top:0}
 <ol>
 <li><strong>Settings → Copy plan</strong> copies the whole plan (stations, radios, phases, routes, area and settings) as text.</li>
 <li>Paste it into a message or file.</li>
-<li>On the other device, paste it into <strong>Paste a copied plan</strong> and tap <strong>Load pasted plan</strong>.</li>
+<li>On the other device, paste it into <strong>Paste a copied plan</strong> and tap <strong>Load pasted plan</strong>. You can also save the text as a .json file and open it with <strong>Or open a saved plan file</strong>.</li>
 </ol>
 <p><strong>Starting again.</strong> <strong>Clear all</strong> wipes stations, radios, phases and routes; tap it twice to confirm. <strong>Load example plan</strong> loads a worked example around Salisbury Plain for practice.</p>
 <p><strong>What leaves your device</strong></p>
@@ -1483,7 +1484,8 @@ function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=prob
 
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
-$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;loadAll().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);restartWorkers();cache.clear();ZF=1;VS=W/AREA;VX=VY=0;probe=null;$('areasize').value=String(AREA/1000);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;$('planmsg').textContent='Loading terrain for the plan…';loadAll().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('planfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('planin').value=await f.text();$('loadplan').click()}catch(err){$('planmsg').textContent='Could not read that file.'}e.target.value=''});
 $('resetplan').addEventListener('click',()=>{if(st.length&&!armed('resetplan','Tap again to replace your plan'))return;set={...S0,layer:set.layer,grid:set.grid};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
 $('clearplan').addEventListener('click',()=>{if(!armed('clearplan','Tap again to clear everything'))return;blank();save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Cleared. Add stations in the Stations tab.'});
 function armed(id,msg){const b=$(id);if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl;return true}b.dataset.lbl=b.textContent;b.dataset.armed=1;b.textContent=msg;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl}},4000);return false}
