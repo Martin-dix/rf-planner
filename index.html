@@ -34,7 +34,7 @@ fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;pa
 #mapwrap{position:relative}.zb{position:absolute;right:8px;top:64px;display:grid;gap:6px}.zb .btn{width:44px;padding:0;font-size:22px;background:rgba(255,255,255,.92);color:#16201b;border-color:#9aa}
 #map{width:100%;aspect-ratio:1;display:block;border-radius:8px;touch-action:none;background:#cdd5c6;cursor:crosshair}
 #bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--mute)}
-#legend{display:flex;align-items:center;gap:8px;font-size:13px}
+#legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px}
 #legend i{display:block;width:120px;height:10px;border-radius:5px}
 #probe{min-height:24px;font-size:14px;margin-top:6px}
 #status{font-size:14px;color:var(--mute)}
@@ -177,7 +177,7 @@ h2:first-child{margin-top:0}
 <li><strong>Set its radio.</strong> In the editor below the list, set the net name, band, frequency, power, mast height, antenna gain and receiver sensitivity. Use your equipment's real figures.</li>
 <li><strong>Add the stations it talks to.</strong> Add sub-units the same way, and set each one's <strong>Reports to</strong> to the HQ. Give them a radio on the same net and frequency.</li>
 <li><strong>Look at the result.</strong> Open <strong>Analyse</strong> and tap <strong>Coverage</strong>. Green ground is good, amber is possible, uncoloured is unlikely to work.</li>
-<li><strong>Check the net.</strong> Tap <strong>Net</strong> to see dead ground for the whole net and the probability of each direct link.</li>
+<li><strong>Check the net.</strong> Tap <strong>Net coverage</strong> to see dead ground for the whole net and the probability of each direct link.</li>
 </ol>
 <p>Tap <strong>Settings → Copy plan</strong> when you are done if you want a copy of the plan to keep or share.</p>
 <h2 id="h-the-screen">The screen</h2>
@@ -390,9 +390,9 @@ h2:first-child{margin-top:0}
 <td>A radio; receiver height</td>
 </tr>
 <tr>
-<td>Net</td>
-<td>Where is the dead ground for a whole net, and does each pair of members link directly?</td>
-<td>A net</td>
+<td>Net coverage</td>
+<td>Where is the dead ground for a whole net, which member covers each area, and does each pair of members link directly?</td>
+<td>A net; overall coverage or best station</td>
 </tr>
 <tr>
 <td>Intercept</td>
@@ -442,6 +442,7 @@ h2:first-child{margin-top:0}
 </tbody>
 </table></div>
 <p><strong>Coverage.</strong> For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.</p>
+<p><strong>Net coverage.</strong> <em>Overall coverage</em> combines every member of the net: each spot shows the best signal from any member, green good and amber possible. <em>Best station</em> colours each spot by the member with the strongest signal there (solid = good, faint = possible), with a key and each member's share of the area in km². Use it to see which station carries which ground, where a rebro is doing the work, and members that are never the best station. Tap the map for the best station at that point.</p>
 <p><strong>Intercept.</strong> The red area is where an enemy receiver at your chosen sensitivity could detect at least one of the station's radios. If two or more DF sites hear it, the map draws the 95% fix ellipse and the results say whether it is precise enough to target (under 500 m), good enough to cue a search (under 2 km), or too coarse.</p>
 <p><strong>HQ siting.</strong> The heat map shows the best ground for the HQ, scored on two things you weight with the sliders: how many of its stations it reaches with good probability, and how hard it is for enemy DF to fix. The top five sites are numbered, each with its links, fix accuracy and any stations it misses. Tap <strong>Move … here</strong> to move the HQ. Water, slopes steeper than 25% and ground inside other HQs' keep-away rings are excluded. Site the higher HQ first, because each HQ must also reach the HQ above it.</p>
 <p><strong>Rebro.</strong> Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap <strong>Add rebro here</strong> to place one with a radio on each net.</p>
@@ -884,7 +885,7 @@ los:{n:'Line-of-sight link (free space + Deygout)',f:'1 – 15 GHz; lower bands 
 hata:{n:'Okumura-Hata / COST-231 (empirical)',f:'150 – 2000 MHz (extended form used 30 MHz – 3 GHz)',use:'Vehicle and handheld comms in and around towns',why:'Built from large measurement campaigns; picks urban, suburban or open loss from the land cover at the lower antenna.',lim:'Ignores the actual terrain profile. Calibrated for one antenna 30–200 m high and the other 1–10 m, over 1–20 km.',how:'Extended Okumura-Hata empirical median loss (COST-231 form above 1.5 GHz), urban, suburban or open according to the land cover at the lower antenna. The terrain profile is not used.'},
 egli:{n:'Egli (empirical)',f:'40 MHz upwards, VHF and UHF',use:'Quick cross-check over gently rolling ground',why:'Very simple and based on measurements over irregular terrain.',lim:'Ignores the actual terrain profile; tuned to gently rolling ground with hills of about 15 m.',how:'Egli empirical median loss for irregular terrain, plus land-cover clutter at each end. The terrain profile is not used.'}};
 const modelDesc=k=>{const m=MODELS[k]||MODELS.auto;return `<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`};
-const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,model:'auto',steps:'0.25, 0.5, 1, 2, 5, 10, 20, 50',reach:'chain',layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,netView:'all',model:'auto',steps:'0.25, 0.5, 1, 2, 5, 10, 20, 50',reach:'chain',layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
 
 /* ---------- propagation engine (also sent to workers) ---------- */
 function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
@@ -1050,7 +1051,7 @@ const cellKm2=()=>RCS*RCS/1e6,areaTxt=()=>`${AREA/1000} × ${AREA/1000} km`;
 /* ---------- drawing ---------- */
 let cx=$('map').getContext('2d'),H=0,VX=0,VY=0,VS=1,ZO=0,ZF=1;const cv=$('map'),base=document.createElement('canvas'),ov=document.createElement('canvas');
 base.width=base.height=T;ov.width=ov.height=R;
-let W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],halos=[],probe=null,ovVal=null,ovUnit='';
+let ovIdx=null,ovNames=null,W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],halos=[],probe=null,ovVal=null,ovUnit='';
 function renderBase(){
 const ctx=base.getContext('2d'),im=ctx.createImageData(T,T),d=im.data,rg=emax-emin||1;
 const HS=[[0,[196,214,176]],[.45,[228,222,190]],[.8,[214,192,160]],[1,[196,182,170]]];
@@ -1167,7 +1168,7 @@ const sSel=(key,label,arr)=>`<label>${label}<select data-pk="${key}">${optS(arr,
 const eSel=(key,label,arr)=>`<label>${label}<select data-pk="${key}">${optE(arr,pick[key])}</select></label>`;
 const nIn=(key,label,step)=>`<label>${label}<input type="number" step="${step||1}" data-s="${key}" value="${set[key]}"></label>`;
 function out(h){$('out').innerHTML=h}
-function commit(v,col,unit){ovVal=v;ovUnit=unit;paint(i=>col(v[i]))}
+function commit(v,col,unit){ovIdx=null;ovVal=v;ovUnit=unit;paint(i=>col(v[i]))}
 function ensureS(k,def,ok){const s=byId(pick[k]);if(!s||(ok&&!ok(s)))pick[k]=def?def.id:null}
 function ensureE(k,def,ok){const e=byR(pick[k]);if(!e||(ok&&!ok(e)))pick[k]=def?def.rid:null}
 const none=(m)=>{ovOn=false;ovVal=null;legend();out(`<p class="lead">${m}</p>`)};
@@ -1182,15 +1183,17 @@ v[i]=e.role==='df'?dBm(set.refP)+e.g-pa-set.sys-L[i]-e.s:e.role==='jam'?dBm(e.p)
 what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`For a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m with ${e.s} dBm sensitivity. Probability allows for location variability σ ${sigL(e.f).toFixed(1)} dB. Model: ${MODELS[set.model].n}.`;
 commit(v,pcol(e.f),'dB above sensitivity');legend('m');
 out(`<p class="lead">${esc(e.name)}: ${esc(b.n)}, ${e.f} MHz, ${e.p} W, mast ${e.h} m${e.bw<360?`, ${e.bw}° beam on ${b3(e.az)}°`:', omni'}</p><div class="big">${(n*cellKm2()).toFixed(0)} km² good</div><p>${(np*cellKm2()).toFixed(0)} km² more possible. Good means at least ${set.pGood}% chance of success at a location, possible at least ${set.pMin}%. ${what}</p>`)}},
-net:{n:'Net',ctl(){const nets=[...new Set(ents(fr).map(e=>e.net))];if(!nets.includes(pick.net))pick.net=nets[0];return `<div class="grid2"><label>Net<select data-pk="net">${nets.map(n=>`<option${n===pick.net?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${nIn('rxh','Receiver height (m)',.5)}</div>`},
+net:{n:'Net coverage',ctl(){const nets=[...new Set(ents(fr).map(e=>e.net))];if(!nets.includes(pick.net))pick.net=nets[0];return `<div class="grid2"><label>Net<select data-pk="net">${nets.map(n=>`<option${n===pick.net?' selected':''}>${esc(n)}</option>`).join('')}</select></label><label>Show<select id="netview"><option value="all"${set.netView!=='best'?' selected':''}>Overall coverage</option><option value="best"${set.netView==='best'?' selected':''}>Best station</option></select></label>${nIn('rxh','Receiver height (m)',.5)}</div>`},
 async run(g){const m=ents(e=>fr(e)&&e.net===pick.net);if(!m.length)return none('No friendly radios on this net.');
 const Ls=await Promise.all(m.map(e=>getR(e,set.rxh)));if(g!==gen)return;
-const v=new Float32Array(R*R).fill(-999);let n=0;
-for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let best=-999;for(let j=0;j<m.length;j++){const e=m[j],q=dBm(e.p)+e.g-pat(e,x,y)+rxG(e)-set.sys-e.s-Ls[j][i];if(q>best)best=q}v[i]=best;if(cls(best,m[0].f))n++}
-commit(v,pcol(m[0].f),'dB above sensitivity, best member');legend('m');
+const v=new Float32Array(R*R).fill(-999),bi=new Int16Array(R*R).fill(-1),gA=new Array(m.length).fill(0),pA=new Array(m.length).fill(0);let n=0;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let best=-999,bj=-1;for(let j=0;j<m.length;j++){const e=m[j],q=dBm(e.p)+e.g-pat(e,x,y)+rxG(e)-set.sys-e.s-Ls[j][i];if(q>best){best=q;bj=j}}v[i]=best;const c=cls(best,m[0].f);if(c){n++;bi[i]=bj;if(c===2)gA[bj]++;else pA[bj]++}}
+const BV=set.netView==='best',PAL=['#1f5fbf','#8e44ad','#0e9aa7','#d4589a','#8c564b','#9aa21f','#e07b00','#3b8a3e','#5f6b73','#b8323c'],rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+if(BV){const cl2=m.map((_,j)=>rgb(PAL[j%PAL.length]));ovVal=v;ovUnit='dB above sensitivity';ovIdx=bi;ovNames=m.map(e=>e.site.name);paint(i=>{const j=bi[i];if(j<0)return null;return[...cl2[j],cls(v[i],m[0].f)===2?175:85]});$('legend').innerHTML=m.map((e,j)=>`<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><i style="width:12px;height:12px;background:${PAL[j%PAL.length]}"></i>${esc(e.site.name)}</span>`).join('')}
+else{commit(v,pcol(m[0].f),'dB above sensitivity, best member');legend('m')}
 const pairs=[];for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++){const A=m[a],B=m[b],mg=linkM(A,B),c=cls(mg,A.f);pairs.push({A,B,mg,c});lines.push({a:[A.x,A.y],b:[B.x,B.y],c:CC[c],dash:c<2,w:2})}
 pairs.sort((p,q)=>q.mg-p.mg);
-out(`<p class="lead">${esc(pick.net)} net, ${m.length} radio${m.length>1?'s':''}</p><div class="big">${(100-100*n/(R*R)).toFixed(0)}%</div><p>of the area is below "possible" from every net member (dead ground).</p>${pairs.length?'<h2>Direct links</h2><ul class="res">'+pairs.map(p=>`<li><span>${esc(p.A.site.name)} ↔ ${esc(p.B.site.name)}</span><span class="${CK[p.c]}">${CW[p.c]}: ${pct(p.mg,p.A.f)} (${f1(p.mg)} dB)</span></li>`).join('')+'</ul>':''}`)}},
+out(`<p class="lead">${esc(pick.net)} net, ${m.length} radio${m.length>1?'s':''}</p><div class="big">${(100-100*n/(R*R)).toFixed(0)}%</div><p>of the area is below "possible" from every net member (dead ground).</p>${BV?`<h2>Best station</h2><p class="note">Each spot is coloured by the member with the strongest signal there; solid = good, faint = possible.</p><ul class="res">${m.map((e,j)=>({e,j,g:gA[j],p:pA[j]})).sort((a,b)=>(b.g+b.p)-(a.g+a.p)).map(o=>`<li><span><i style="display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px;background:${PAL[o.j%PAL.length]}"></i><b>${esc(o.e.site.name)}</b></span><span>${(o.g*cellKm2()).toFixed(0)} km² good · ${(o.p*cellKm2()).toFixed(0)} km² possible${o.g+o.p===0?' · <span class="warn">never the best station</span>':''}</span></li>`).join('')}</ul>`:''}${pairs.length?'<h2>Direct links</h2><ul class="res">'+pairs.map(p=>`<li><span>${esc(p.A.site.name)} ↔ ${esc(p.B.site.name)}</span><span class="${CK[p.c]}">${CW[p.c]}: ${pct(p.mg,p.A.f)} (${f1(p.mg)} dB)</span></li>`).join('')+'</ul>':''}`)}},
 int:{n:'Intercept',ctl(){const f=st.filter(fr);ensureS('s',byId(sel)&&fr(byId(sel))?byId(sel):f[0],fr);return `<div class="grid2">${sSel('s','Friendly station (all its radios)',f)}${nIn('esens','Enemy receiver sensitivity (dBm)')}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div>`},
 async run(g){const s=byId(pick.s);if(!s||!fr(s))return none('Pick a friendly station.');
 const R0=s.radios.map(r=>ent(s,r)),Ls=await Promise.all(R0.map(e=>getR(e,set.rxh)));if(g!==gen)return;
@@ -1395,7 +1398,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=t
 /* ---------- UI ---------- */
 let tmr=0;
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
-async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];status.m='Ready';
+async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];status.m='Ready';ovIdx=null;
 if(!st.length){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');status();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();status();
 try{await MODES[mode].run(g)}catch(e){status('Error: '+e.message);console.error(e)}
@@ -1404,6 +1407,7 @@ function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
+else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
 else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
 else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
@@ -1480,7 +1484,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e
 $('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=1;VS=W/AREA;VX=VY=0;draw()};
 $('layer').innerHTML=Object.entries(LAYERS).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');
 $('layer').addEventListener('change',e=>{set.layer=e.target.value;save();draw()});
-function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','')}$('probe').textContent=t}
+function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','');if(ovIdx&&ovIdx[i]>=0&&ovNames)t+=` · best station: ${ovNames[ovIdx[i]]}`}$('probe').textContent=t}
 
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
