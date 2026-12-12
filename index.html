@@ -129,7 +129,7 @@ h2:first-child{margin-top:0}
 </div>
 <h2>Plan</h2>
 <p class="note">Plans are kept in this browser only. Copy one to move it to another device.</p>
-<div class="row"><button class="btn" id="copyplan">Copy plan</button><button class="btn warn" id="resetplan">Reset to sample plan</button></div>
+<div class="row"><button class="btn" id="copyplan">Copy plan</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
 <div class="row"><button class="btn" id="loadplan">Load pasted plan</button><span id="planmsg" class="note"></span></div>
 </div>
@@ -394,9 +394,9 @@ N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
 sel=1;pick={}}
 function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
-function save(){syncPos();try{localStorage.setItem('rfplanner.v4',JSON.stringify(plan()))}catch(e){}}
+function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
 function plan(){syncPos();return{v:4,st,set,mode,pick,sel,phases,ph,pnid,AO}}
-function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v4')||'null');if(o&&o.v===4&&Array.isArray(o.st)&&o.st.length){apply(o);return true}}catch(e){}return false}
+function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},
 radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
@@ -615,6 +615,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=t
 let tmr=0;
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
 async function analyse(){if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];status.m='Ready';
+if(!st.length){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');status();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();status();
 try{await MODES[mode].run(g)}catch(e){status('Error: '+e.message);console.error(e)}
 if(g===gen){status();draw();showProbe()}}
@@ -696,7 +697,10 @@ function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=prob
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
 $('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;loadTerrain().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
-$('resetplan').addEventListener('click',()=>{set={...S0,layer:set.layer};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
+$('resetplan').addEventListener('click',()=>{if(st.length&&!armed('resetplan','Tap again to replace your plan'))return;set={...S0,layer:set.layer,grid:set.grid};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
+$('clearplan').addEventListener('click',()=>{if(!armed('clearplan','Tap again to clear everything'))return;blank();save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Cleared. Add stations in the Stations tab.'});
+function armed(id,msg){const b=$(id);if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl;return true}b.dataset.lbl=b.textContent;b.dataset.armed=1;b.textContent=msg;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl}},4000);return false}
+function blank(){st=[];nid=1;rnid=1;sel=null;pick={};phases=[{id:1,name:'Phase 1'}];ph=1;pnid=2;routeEdit=false;probe=null}
 
 /* area: search, centre, load */
 async function setArea(lat,lon,name){if(!(Math.abs(lat)<85&&Math.abs(lon)<=180)){$('areamsg').textContent='That position is out of range.';return}
@@ -714,7 +718,7 @@ $('reloadter').addEventListener('click',()=>setArea(AO.lat,AO.lon,AO.name));
 $('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');
 
 /* boot */
-if(!restore())sample();
+if(!restore())blank();
 startWorkers();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;
 const ro=new ResizeObserver(size);ro.observe(cv);size();loadTerrain().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));
 }
