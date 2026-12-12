@@ -119,6 +119,7 @@ h2:first-child{margin-top:0}
 
 <div class="pane" id="p-set" hidden>
 <div class="grid2">
+<label style="grid-column:1/-1">Propagation model<select id="modelsel"></select></label><div id="modeldesc" class="note" style="grid-column:1/-1"></div>
 <label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
 <label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
 <label>"Good" needs success probability of (%)<input type="number" step="1" min="51" max="99.9" data-s="pGood"></label>
@@ -155,7 +156,7 @@ h2:first-child{margin-top:0}
 
 <div class="pane help" id="p-help" hidden>
 <h1 class="hh">User guide</h1>
-<nav class="toc" aria-label="Guide contents"><b>Contents</b><ol><li><a href="#h-what-the-planner-does" data-goto="h-what-the-planner-does">What the planner does</a></li><li><a href="#h-quick-start-your-first-coverage-map-in-five-minutes" data-goto="h-quick-start-your-first-coverage-map-in-five-minutes">Quick start: your first coverage map in five minutes</a></li><li><a href="#h-the-screen" data-goto="h-the-screen">The screen</a></li><li><a href="#h-setting-the-area-of-operations" data-goto="h-setting-the-area-of-operations">Setting the area of operations</a></li><li><a href="#h-building-the-network" data-goto="h-building-the-network">Building the network</a></li><li><a href="#h-the-analysis-tools" data-goto="h-the-analysis-tools">The analysis tools</a></li><li><a href="#h-phases-and-routes" data-goto="h-phases-and-routes">Phases and routes</a></li><li><a href="#h-reading-the-results" data-goto="h-reading-the-results">Reading the results</a></li><li><a href="#h-the-path-report-and-pdf" data-goto="h-the-path-report-and-pdf">The path report and PDF</a></li><li><a href="#h-settings-reference" data-goto="h-settings-reference">Settings reference</a></li><li><a href="#h-saving-sharing-and-security" data-goto="h-saving-sharing-and-security">Saving, sharing and security</a></li><li><a href="#h-how-the-predictions-are-made-and-their-limits" data-goto="h-how-the-predictions-are-made-and-their-limits">How the predictions are made, and their limits</a></li><li><a href="#h-troubleshooting" data-goto="h-troubleshooting">Troubleshooting</a></li></ol></nav>
+<nav class="toc" aria-label="Guide contents"><b>Contents</b><ol><li><a href="#h-what-the-planner-does" data-goto="h-what-the-planner-does">What the planner does</a></li><li><a href="#h-quick-start-your-first-coverage-map-in-five-minutes" data-goto="h-quick-start-your-first-coverage-map-in-five-minutes">Quick start: your first coverage map in five minutes</a></li><li><a href="#h-the-screen" data-goto="h-the-screen">The screen</a></li><li><a href="#h-setting-the-area-of-operations" data-goto="h-setting-the-area-of-operations">Setting the area of operations</a></li><li><a href="#h-building-the-network" data-goto="h-building-the-network">Building the network</a></li><li><a href="#h-the-analysis-tools" data-goto="h-the-analysis-tools">The analysis tools</a></li><li><a href="#h-phases-and-routes" data-goto="h-phases-and-routes">Phases and routes</a></li><li><a href="#h-reading-the-results" data-goto="h-reading-the-results">Reading the results</a></li><li><a href="#h-the-path-report-and-pdf" data-goto="h-the-path-report-and-pdf">The path report and PDF</a></li><li><a href="#h-choosing-a-propagation-model" data-goto="h-choosing-a-propagation-model">Choosing a propagation model</a></li><li><a href="#h-settings-reference" data-goto="h-settings-reference">Settings reference</a></li><li><a href="#h-saving-sharing-and-security" data-goto="h-saving-sharing-and-security">Saving, sharing and security</a></li><li><a href="#h-how-the-predictions-are-made-and-their-limits" data-goto="h-how-the-predictions-are-made-and-their-limits">How the predictions are made, and their limits</a></li><li><a href="#h-troubleshooting" data-goto="h-troubleshooting">Troubleshooting</a></li></ol></nav>
 <h2 id="h-what-the-planner-does">What the planner does</h2>
 <p>The RF Coverage Planner predicts where your radios will work over real terrain, so you can plan nets, site HQs and rebros, and see your exposure to enemy direction-finding (DF) and jamming before you deploy. It runs in a web browser at <a target="_blank" rel="noopener" href="https://martin-dix.github.io/rf-planner/">martin-dix.github.io/rf-planner</a>, is free, and needs no account.</p>
 <p>How it works, in four steps:</p>
@@ -201,7 +202,7 @@ h2:first-child{margin-top:0}
 <tbody>
 <tr>
 <td>Analyse</td>
-<td>The nine planning tools and their results</td>
+<td>The ten planning tools and their results</td>
 </tr>
 <tr>
 <td>Stations</td>
@@ -414,6 +415,11 @@ h2:first-child{margin-top:0}
 <td>A moving station; who it must stay in touch with</td>
 </tr>
 <tr>
+<td>Network</td>
+<td>Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure?</td>
+<td>The top HQ</td>
+</tr>
+<tr>
 <td>Frequencies</td>
 <td>Are there co-site, harmonic, intermodulation or frequency-reuse clashes?</td>
 <td>Co-site separation; channel width</td>
@@ -430,6 +436,7 @@ h2:first-child{margin-top:0}
 <p><strong>HQ siting.</strong> The heat map shows the best ground for the HQ, scored on two things you weight with the sliders: how many of its stations it reaches with good probability, and how hard it is for enemy DF to fix. The top five sites are numbered, each with its links, fix accuracy and any stations it misses. Tap <strong>Move … here</strong> to move the HQ. Water, slopes steeper than 25% and ground inside other HQs' keep-away rings are excluded. Site the higher HQ first, because each HQ must also reach the HQ above it.</p>
 <p><strong>Rebro.</strong> Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap <strong>Add rebro here</strong> to place one with a radio on each net.</p>
 <p><strong>Jamming.</strong> Red ground is where the jammer's signal beats the wanted signal by more than the J/S threshold you set (0 dB by default). The list shows which net members still hold.</p>
+<p><strong>Network.</strong> Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists <strong>single points of failure</strong> (stations whose loss cuts others off, ringed red on the map) and <strong>critical links</strong> (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.</p>
 <p><strong>Frequencies.</strong> Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.</p>
 <p><strong>Path profile.</strong> Draws the terrain between two radios, with earth curvature, line of sight, the first Fresnel zone and the 60% clearance line. F marks the worst Fresnel point and D the worst knife-edge. Below it is the full link budget. Tap <strong>Open path report</strong> for a printable report.</p>
 <h2 id="h-phases-and-routes">Phases and routes</h2>
@@ -530,6 +537,64 @@ h2:first-child{margin-top:0}
 </ol>
 <p>The report contains: a status badge with the probability of success, a summary line, a sites table (grid reference, lat/long, ground height, antenna height), a map zoomed to the path, a critical-points table (worst Fresnel point F and worst knife-edge D), the terrain profile, the full link budget, the parameters used, and the method and limitations.</p>
 <p>If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.</p>
+<h2 id="h-choosing-a-propagation-model">Choosing a propagation model</h2>
+<p>Set the model in <strong>Settings → Propagation model</strong>. The description under the list says what each is for. Automatic suits most plans.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Use it for</th>
+<th>Frequencies</th>
+<th>Strength</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automatic</td>
+<td>Mixed networks</td>
+<td>All</td>
+<td>Standard terrain below 1 GHz, line-of-sight link from 1 GHz</td>
+<td>As the two it picks</td>
+</tr>
+<tr>
+<td>Standard terrain</td>
+<td>VHF/UHF ground nets</td>
+<td>30 MHz – 3 GHz</td>
+<td>Real terrain, earth curvature, credits hilltops; fast</td>
+<td>Can be optimistic behind several ridges</td>
+</tr>
+<tr>
+<td>Multi-ridge (Deygout)</td>
+<td>Hilly, broken ground</td>
+<td>30 MHz – 3 GHz</td>
+<td>Adds up to three separate ridges; more cautious</td>
+<td>Can over-predict where ridges are close together</td>
+</tr>
+<tr>
+<td>Line-of-sight link</td>
+<td>SHF trunk and radio relay</td>
+<td>1 – 15 GHz</td>
+<td>Free space plus diffraction; standard for point-to-point links</td>
+<td>Optimistic for low antennas at VHF/UHF</td>
+</tr>
+<tr>
+<td>Okumura-Hata / COST-231</td>
+<td>Vehicles and handhelds in and around towns</td>
+<td>150 – 2000 MHz (extended 30 MHz – 3 GHz)</td>
+<td>Built from large measurement campaigns; urban, suburban or open from land cover</td>
+<td>Ignores the terrain profile; calibrated for a 30–200 m mast to a 1–10 m antenna over 1–20 km</td>
+</tr>
+<tr>
+<td>Egli</td>
+<td>Quick cross-check</td>
+<td>40 MHz upwards</td>
+<td>Very simple; measured over irregular terrain</td>
+<td>Ignores the terrain profile; tuned to gently rolling ground</td>
+</tr>
+</tbody>
+</table></div>
+<p>The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.</p>
 <h2 id="h-settings-reference">Settings reference</h2>
 <div class="scroll"><table>
 <thead>
@@ -540,6 +605,11 @@ h2:first-child{margin-top:0}
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Propagation model</td>
+<td>Automatic</td>
+<td>Which path-loss model every tool uses</td>
+</tr>
 <tr>
 <td>Earth curvature k</td>
 <td>4/3 (standard)</td>
@@ -659,7 +729,7 @@ h2:first-child{margin-top:0}
 <p>The planner gives planning estimates, not guarantees. Confirm critical links on the ground before relying on them.</p>
 <p><strong>Model</strong></p>
 <ul>
-<li><strong>Path loss</strong> = the larger of free-space loss and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.</li>
+<li><strong>Path loss</strong> depends on the model you choose (see <em>Choosing a propagation model</em>). The standard model is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.</li>
 <li><strong>Plane earth</strong> uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.</li>
 <li><strong>Earth curvature</strong> uses the effective-earth factor k.</li>
 <li><strong>Directional antennas</strong> lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.</li>
@@ -734,7 +804,7 @@ h2:first-child{margin-top:0}
 </table></div>
 </div>
 <div class="pane" id="p-mod" hidden>
-<h2>Prototype propagation model</h2>
+<h2>Propagation model</h2><p>Choose the model in Settings. The default, Automatic, is described first below; this section explains the standard terrain model.</p>
 <p>Each path loss is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction (ITU-R P.526) over the terrain profile with earth curvature, plus a land-cover clutter loss at each end.</p>
 <dl>
 <dt>Free space</dt><dd>32.45 + 20 log f(MHz) + 20 log d(km)</dd>
@@ -745,6 +815,7 @@ h2:first-child{margin-top:0}
 <dt>Terrain</dt><dd>AWS Terrain Tiles on a 1000 × 1000 grid over the area (50 m at 50 km, up to 300 m at 300 km); coverage maps 250 × 250 cells</dd>
 </dl>
 <p>Directional antennas use the ITU-style parabolic pattern: loss = 12 (θ / beamwidth)² dB off the pointing direction, capped at the front-to-back ratio. Receivers on the coverage maps use the band's generic antenna.</p><p>Planned next: ITM (Longley-Rice) compiled to WebAssembly.</p>
+<h2>Model choices</h2><div id="modellist"></div>
 <h2>Equipment values</h2>
 <p>Band presets are generic planning figures, not the specification of any fielded radio. Replace power, gain and sensitivity with your equipment's figures in the Stations tab.</p>
 <dl id="presets"></dl>
@@ -785,7 +856,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 {
 const T=1000,R=250;let AREA=50000,CS=50,STEP=100,RCS=200;
 const elev=new Float32Array(T*T),clut=new Uint8Array(T*T);
-const buf=new Float64Array(8192);
+const buf=new Float64Array(8192);let MSET='auto';
 const cellSl=new Float32Array(R*R),cellCl=new Uint8Array(R*R);
 let emin=0,emax=1,tver=0,gen=0;
 const $=id=>document.getElementById(id);
@@ -795,7 +866,14 @@ const f1=x=>(x>=0?'+':'')+x.toFixed(1);
 const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
 const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
 const CLN=['open','woods','town','water','shrubland'];
-const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+const MODELS={auto:{n:'Automatic (by frequency)',f:'All bands',use:'Mixed networks: VHF/UHF nets and SHF trunk links together',why:'Uses Standard terrain below 1 GHz and Line-of-sight link from 1 GHz, so each band gets a suitable model.',lim:'Same limits as the two models it chooses.',how:'Standard terrain below 1 GHz; line-of-sight link (free space + Deygout) from 1 GHz.'},
+std:{n:'Standard terrain (plane earth + Bullington)',f:'30 MHz – 3 GHz',use:'VHF and UHF ground nets: CNR, HCDR, vehicle and manpack',why:'Uses the real terrain profile and earth curvature, credits hilltop sites, and is fast.',lim:'Treats all obstructions as one equivalent knife-edge, so it can be optimistic behind several ridges in a row.',how:'The larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end.'},
+dey:{n:'Multi-ridge (plane earth + Deygout)',f:'30 MHz – 3 GHz',use:'Hilly or broken ground with several crests between stations',why:'Adds the loss of up to three separate ridges (the main edge and the worst either side), so it is more cautious and often more realistic in rolling country.',lim:'Can over-predict loss where ridges are very close together.',how:'The larger of free-space and plane-earth loss, plus Deygout multiple knife-edge diffraction (up to three edges) over the profile with earth curvature, plus land-cover clutter at each end.'},
+los:{n:'Line-of-sight link (free space + Deygout)',f:'1 – 15 GHz; lower bands only with high masts',use:'SHF trunk and radio-relay links between masts',why:'Free-space loss plus diffraction on obstructions: the usual way to check a point-to-point link and its Fresnel clearance.',lim:'Optimistic for low antennas at VHF/UHF, where reflection off the ground adds loss.',how:'Free-space loss plus Deygout multiple knife-edge diffraction (up to three edges) over the profile with earth curvature, plus land-cover clutter at each end.'},
+hata:{n:'Okumura-Hata / COST-231 (empirical)',f:'150 – 2000 MHz (extended form used 30 MHz – 3 GHz)',use:'Vehicle and handheld comms in and around towns',why:'Built from large measurement campaigns; picks urban, suburban or open loss from the land cover at the lower antenna.',lim:'Ignores the actual terrain profile. Calibrated for one antenna 30–200 m high and the other 1–10 m, over 1–20 km.',how:'Extended Okumura-Hata empirical median loss (COST-231 form above 1.5 GHz), urban, suburban or open according to the land cover at the lower antenna. The terrain profile is not used.'},
+egli:{n:'Egli (empirical)',f:'40 MHz upwards, VHF and UHF',use:'Quick cross-check over gently rolling ground',why:'Very simple and based on measurements over irregular terrain.',lim:'Ignores the actual terrain profile; tuned to gently rolling ground with hills of about 15 m.',how:'Egli empirical median loss for irregular terrain, plus land-cover clutter at each end. The terrain profile is not used.'}};
+const modelDesc=k=>{const m=MODELS[k]||MODELS.auto;return `<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`};
+const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,model:'auto',layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
 
 /* ---------- propagation engine (also sent to workers) ---------- */
 function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
@@ -813,16 +891,28 @@ if(Stim<Str){for(let i=1;i<n;i++){const di=i/n*Dk,vi=(buf[i]-(hts*(Dk-di)+hrs*di
 else{let Srim=-1e9;for(let i=1;i<n;i++){const di=i/n*Dk,s=(buf[i]-hrs)/(Dk-di);if(s>Srim)Srim=s}let db=(hrs-hts+Srim*Dk)/(Stim+Srim);if(!(db>0&&db<Dk))db=Dk/2;v=(hts+Stim*db-(hts*(Dk-db)+hrs*db)/Dk)*Math.sqrt(.002*Dk/(lam*db*(Dk-db)))}
 const Ld=J(v),mean=sum/(n-1),h1=Math.max(ah,hts-mean),h2=Math.max(bh,hrs-mean);
 const fs=32.45+20*Math.log10(f*Dk),pe=40*Math.log10(D)-20*Math.log10(h1*h2),cc=endL(ax,ay,dx,dy,D,f)+endL(bx,by,-dx,-dy,D,f);
-if(out){out.fs=fs;out.pe=pe;out.Ld=Ld;out.v=v;out.cc=cc}
-return Math.max(fs,pe)+Ld+cc}
+const M=MSET==='auto'?(f>=1000?'los':'std'):MSET;let L,LD=Ld,emp=0;
+if(M==='std')L=Math.max(fs,pe)+Ld+cc;
+else if(M==='dey'||M==='los'){LD=deyg(n,Dk,lam,hts,hrs);L=(M==='dey'?Math.max(fs,pe):fs)+LD+cc}
+else if(M==='hata'){const lowA=ah<=bh,e=ct(lowA?ax:bx,lowA?ay:by),env=e===2?2:(e===1||e===4)?1:0;emp=Math.max(fs,hata(f,Dk,Math.max(h1,h2),Math.min(ah,bh),env));L=emp;LD=0}
+else{emp=Math.max(fs,egli(f,Dk,Math.max(h1,h2),Math.min(ah,bh)));L=emp+cc;LD=0}
+if(out){out.fs=fs;out.pe=pe;out.Ld=LD;out.v=v;out.cc=M==='hata'?0:cc;out.M=M;out.emp=emp}
+return L}
+function deyg(n,Dk,lam,hts,hrs){const ve=(i0,i1,h0,h1)=>{let v=-9,im=-1;if(i1-i0<2)return[v,im];const d0=i0/n*Dk,dd=(i1-i0)/n*Dk;for(let i=i0+1;i<i1;i++){const a=i/n*Dk-d0,b=dd-a,los=h0+(h1-h0)*a/dd,x=(buf[i]-los)*Math.sqrt(.002*dd/(lam*a*b));if(x>v){v=x;im=i}}return[v,im]};
+const r=ve(0,n,hts,hrs),m=r[1];let L=J(r[0]);if(r[0]>-.78&&m>0)L+=J(ve(0,m,hts,buf[m])[0])+J(ve(m,n,buf[m],hrs)[0]);return L}
+function hata(f,dkm,hb,hm,env){const lf=Math.log10(f),lh=Math.log10(Math.max(30,hb)),d=Math.max(.1,dkm),M=Math.min(10,Math.max(1,hm)),a=(1.1*lf-.7)*M-(1.56*lf-.8),sl=(44.9-6.55*lh)*Math.log10(d)-13.82*lh-a;
+let L=f<=150?69.6+26.2*Math.log10(150)-20*Math.log10(150/f)+sl:f<=1500?69.55+26.16*lf+sl:f<=2000?46.3+33.9*lf+sl:46.3+33.9*Math.log10(2000)+10*Math.log10(f/2000)+sl;
+const lc=Math.log10(Math.min(2000,Math.max(150,f)));if(env===1)L-=2*(lc-Math.log10(28))**2+5.4;else if(env===0)L-=4.78*lc*lc-18.33*lc+40.94;return L}
+function egli(f,dkm,hb,hm){const d=Math.max(.1,dkm);return 20*Math.log10(f)+40*Math.log10(d)-20*Math.log10(Math.max(1,hb))+(hm<=10?76.3-10*Math.log10(Math.max(1,hm)):83.9-20*Math.log10(hm))}
 function raster(ax,ay,ah,rh,f,k){const o=new Float32Array(R*R);for(let j=0;j<R;j++)for(let i=0;i<R;i++)o[j*R+i]=ploss(ax,ay,ah,(i+.5)*RCS,(j+.5)*RCS,rh,f,k);return o}
 
 /* ---------- worker pool ---------- */
 let workers=[],queue=[],nextId=1;const cbs=new Map(),cache=new Map();
-function runLocal(j){setTimeout(()=>j.res(raster(j.m.ax,j.m.ay,j.m.ah,j.m.rh,j.m.f,j.m.k)),0)}
+function runLocal(j){setTimeout(()=>{const sv=MSET;MSET=j.m.ms;const o=raster(j.m.ax,j.m.ay,j.m.ah,j.m.rh,j.m.f,j.m.k);MSET=sv;j.res(o)},0)}
+function runLocalOld(j){setTimeout(()=>j.res(raster(j.m.ax,j.m.ay,j.m.ah,j.m.rh,j.m.f,j.m.k)),0)}
 function killWorkers(){for(const w of workers)try{w.terminate()}catch(e){}workers=[];for(const j of cbs.values())runLocal(j);cbs.clear();for(const j of queue.splice(0))runLocal(j)}
 function startWorkers(){try{
-const src=`let T=${T},CS=${CS},STEP=${STEP},R=${R},RCS=${RCS},elev,clut;const buf=new Float64Array(8192);\n`+[el,ct,endL,J,ploss,raster].map(f=>f.toString()).join('\n')+`\nonmessage=e=>{const m=e.data;if(m.t==='ter'){elev=m.elev;clut=m.clut;return}const o=raster(m.ax,m.ay,m.ah,m.rh,m.f,m.k);postMessage({id:m.id,o},[o.buffer])}`;
+const src=`let T=${T},CS=${CS},STEP=${STEP},R=${R},RCS=${RCS},elev,clut,MSET='std';const buf=new Float64Array(8192);\n`+[el,ct,endL,J,ploss,deyg,hata,egli,raster].map(f=>f.toString()).join('\n')+`\nonmessage=e=>{const m=e.data;if(m.t==='ter'){elev=m.elev;clut=m.clut;return}MSET=m.ms;const o=raster(m.ax,m.ay,m.ah,m.rh,m.f,m.k);postMessage({id:m.id,o},[o.buffer])}`;
 const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
 const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
 for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;w.onmessage=e=>{const j=cbs.get(e.data.id);cbs.delete(e.data.id);w.busy=false;if(j)j.res(e.data.o);pump()};w.onerror=()=>killWorkers();workers.push(w)}
@@ -831,7 +921,7 @@ function restartWorkers(){for(const w of workers)try{w.terminate()}catch(e){}wor
 function sendTerrain(){for(const w of workers)w.postMessage({t:'ter',elev,clut})}
 function pump(){for(const w of workers){if(w.busy||!queue.length)continue;const j=queue.shift();w.busy=true;cbs.set(j.m.id,j);w.postMessage(j.m)}status()}
 function job(m){return new Promise(res=>{const j={m,res};m.id=nextId++;if(!workers.length){runLocal(j);return}queue.push(j);pump()})}
-function getR(s,rh,f){f=f||s.f;const key=[Math.round(s.x),Math.round(s.y),s.h,rh,f,set.k,tver].join();let p=cache.get(key);if(!p){p=job({ax:s.x,ay:s.y,ah:+s.h,rh:+rh,f:+f,k:+set.k});cache.set(key,p);if(cache.size>90)cache.delete(cache.keys().next().value)}return p}
+function getR(s,rh,f){f=f||s.f;const key=[Math.round(s.x),Math.round(s.y),s.h,rh,f,set.k,tver,set.model].join();let p=cache.get(key);if(!p){p=job({ax:s.x,ay:s.y,ah:+s.h,rh:+rh,f:+f,k:+set.k,ms:set.model});cache.set(key,p);if(cache.size>90)cache.delete(cache.keys().next().value)}return p}
 
 /* ---------- geography: area, projections, grids ---------- */
 const DEG=Math.PI/180;
@@ -949,7 +1039,7 @@ const cellKm2=()=>RCS*RCS/1e6,areaTxt=()=>`${AREA/1000} × ${AREA/1000} km`;
 /* ---------- drawing ---------- */
 let cx=$('map').getContext('2d'),H=0,VX=0,VY=0,VS=1,ZO=0,ZF=1;const cv=$('map'),base=document.createElement('canvas'),ov=document.createElement('canvas');
 base.width=base.height=T;ov.width=ov.height=R;
-let W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],probe=null,ovVal=null,ovUnit='';
+let W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],halos=[],probe=null,ovVal=null,ovUnit='';
 function renderBase(){
 const ctx=base.getContext('2d'),im=ctx.createImageData(T,T),d=im.data,rg=emax-emin||1;
 const HS=[[0,[196,214,176]],[.45,[228,222,190]],[.8,[214,192,160]],[1,[196,182,170]]];
@@ -976,6 +1066,7 @@ for(const r of rings){cx.save();cx.beginPath();cx.arc(mx(r.x),my(r.y),r.r*VS,0,7
 for(const s of st)for(const r of s.radios)if(r.bw<360){const R0=r.bw<=60?6000:4000,a0=(r.az-r.bw/2-90)*Math.PI/180,a1=(r.az+r.bw/2-90)*Math.PI/180;cx.save();cx.beginPath();cx.moveTo(mx(s.x),my(s.y));cx.arc(mx(s.x),my(s.y),R0*VS,a0,a1);cx.closePath();const en=ROLES[s.role].e;cx.fillStyle=en?'rgba(200,16,46,.22)':'rgba(31,95,191,.25)';cx.fill();cx.strokeStyle=en?'#c8102e':'#1f5fbf';cx.lineWidth=1.8*z;cx.stroke();cx.restore()}
 for(const q of ells){cx.save();cx.beginPath();cx.ellipse(mx(q.x),my(q.y),Math.max(3*z,q.A*VS),Math.max(3*z,q.B*VS),q.ang,0,7);cx.fillStyle='rgba(255,255,255,.35)';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=5*z;cx.stroke();cx.strokeStyle='#000';cx.lineWidth=2.5*z;cx.setLineDash([6*z,4*z]);cx.stroke();cx.restore();tagBox({x:q.x,y:q.y-q.A*Math.abs(Math.cos(q.ang))-q.B*Math.abs(Math.sin(q.ang)),c:'#000',mid:1,t:['DF fix 95%: '+km(q.A)+' × '+km(q.B)]},z)}
 for(const p of picks){const x=mx(p.x),y=my(p.y);cx.beginPath();cx.arc(x,y,(p.r||11)*z,0,7);cx.fillStyle=p.fill||'#16201b';cx.fill();cx.lineWidth=2*z;cx.strokeStyle=p.fill?'#000':'#fff';cx.stroke();cx.fillStyle=p.ink||'#fff';cx.font=`700 ${12*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.label,x,y+.5*z);cx.textAlign='left';cx.textBaseline='alphabetic'}
+for(const h of halos){cx.save();cx.beginPath();cx.arc(mx(h.x),my(h.y),24*z,0,7);cx.lineWidth=4*z;cx.strokeStyle=h.c;if(h.dash)cx.setLineDash([5*z,4*z]);cx.stroke();cx.restore()}
 for(const s of st)sym(s,z);
 for(const t of tags)tagBox(t,z);furniture(z);const at=[LAYERS[set.layer].att,'Elevation: AWS Terrain Tiles',lcState==='ok'?'Land cover © ESA WorldCover (2021)':''].filter(Boolean).join(' · ');cx.save();cx.font=`500 ${9*z}px Barlow,sans-serif`;const aw=cx.measureText(at).width;cx.fillStyle='rgba(255,255,255,.8)';cx.fillRect(0,H-13*z,Math.min(W,aw+8*z),13*z);cx.fillStyle='#222';cx.textBaseline='bottom';cx.fillText(at,4*z,H-2*z,W-8*z);cx.restore();
 if(probe){const x=mx(probe[0]),y=my(probe[1]);cx.strokeStyle='#000';cx.lineWidth=2*z;cx.beginPath();cx.moveTo(x-8*z,y);cx.lineTo(x+8*z,y);cx.moveTo(x,y-8*z);cx.lineTo(x,y+8*z);cx.stroke()}}
@@ -1053,6 +1144,7 @@ if(kind==='m')L.innerHTML=`<i style="width:14px;height:14px;background:rgb(25,15
 else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Enemy can hear</span>';
 else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
 else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
+else if(kind==='netw')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good link</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:12px;height:12px;border:3px solid #c8102e;border-radius:50%;background:none"></i><span>Single point of failure</span>';
 else if(kind==='route')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Marginal</span><i style="width:14px;height:4px;background:#c8102e"></i><span>No comms</span>';
 else L.innerHTML=''}
 const optS=(arr,v)=>arr.map(s=>`<option value="${s.id}"${s.id==v?' selected':''}>${esc(s.name)}</option>`).join('');
@@ -1073,7 +1165,7 @@ async run(g){const e=byR(pick.r);if(!e)return none('Add a station first.');
 const L=await getR(e,set.rxh);if(g!==gen)return;const b=BANDS[e.band],v=new Float32Array(R*R);let n=0,np=0,what;
 for(let i=0;i<R*R;i++){const[x,y]=ctr(i),pa=pat(e,x,y);
 v[i]=e.role==='df'?dBm(set.refP)+e.g-pa-set.sys-L[i]-e.s:e.role==='jam'?dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-b.s:dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-e.s;const c=cls(v[i],e.f);if(c===2)n++;else if(c===1)np++}
-what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`For a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m with ${e.s} dBm sensitivity. Probability allows for location variability σ ${sigL(e.f).toFixed(1)} dB.`;
+what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`For a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m with ${e.s} dBm sensitivity. Probability allows for location variability σ ${sigL(e.f).toFixed(1)} dB. Model: ${MODELS[set.model].n}.`;
 commit(v,pcol(e.f),'dB above sensitivity');legend('m');
 out(`<p class="lead">${esc(e.name)}: ${esc(b.n)}, ${e.f} MHz, ${e.p} W, mast ${e.h} m${e.bw<360?`, ${e.bw}° beam on ${b3(e.az)}°`:', omni'}</p><div class="big">${(n*cellKm2()).toFixed(0)} km² good</div><p>${(np*cellKm2()).toFixed(0)} km² more possible. Good means at least ${set.pGood}% chance of success at a location, possible at least ${set.pMin}%. ${what}</p>`)}},
 net:{n:'Net',ctl(){const nets=[...new Set(ents(fr).map(e=>e.net))];if(!nets.includes(pick.net))pick.net=nets[0];return `<div class="grid2"><label>Net<select data-pk="net">${nets.map(n=>`<option${n===pick.net?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${nIn('rxh','Receiver height (m)',.5)}</div>`},
@@ -1139,6 +1231,25 @@ commit(v,x=>isNaN(x)?null:x>set.js?[200,20,45,170]:[60,165,75,150],'dB J/S');leg
 lines.push({a:[jm.x,jm.y],b:[t.x,t.y],c:'#c8102e',dash:true,w:2});
 const us=ents(e=>fr(e)&&e.site!==t.site&&e.net===t.net).map(u=>{const S=dBm(t.p)+t.g-pat(t,u.x,u.y)+u.g-pat(u,t.x,t.y)-set.sys-ploss(t.x,t.y,t.h,u.x,u.y,u.h,t.f,set.k),Jr=dBm(jm.p)+jm.g-pat(jm,u.x,u.y)+u.g-pat(u,jm.x,jm.y)-set.sys-ploss(jm.x,jm.y,jm.h,u.x,u.y,u.h,t.f,set.k),ok=cls(S-u.s,t.f)>=1,js=Jr-S;return `<li><span>${esc(u.site.name)}</span><span class="${!ok||js>set.js?'bad':'good'}">${!ok?'out of range anyway':js>set.js?'jammed, J/S '+f1(js)+' dB':'holds, J/S '+f1(js)+' dB'}</span></li>`}).join('');
 out(`<p class="lead">${esc(jm.name)} (${jm.p} W) against ${esc(t.name)} on ${t.f} MHz</p><div class="big">${cov?(100*jd/cov).toFixed(0):0}%</div><p>of ${esc(t.name)}'s coverage is jammed (J/S above ${set.js} dB).</p>${us?'<h2>'+esc(t.net)+' net members receiving it</h2><ul class="res">'+us+'</ul>':''}`)}},
+netw:{n:'Network',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('top',hq.find(s=>!s.up)||hq[0],s=>s.role==='hq');return `<div class="grid2">${hq.length?sSel('top','Top HQ (every station must reach it)',hq):''}</div><p class="note">Stations link where they share a net (same band and frequency). Every station is assumed able to relay between its own radios, as an HQ or rebro does. Green = good links (≥${set.pGood}%), amber = possible (≥${set.pMin}%).</p>`},
+async run(g){const top=byId(pick.top),S=st.filter(fr);ovOn=false;ovVal=null;if(!top)return none('Add an HQ to act as the top of the network.');if(S.length<2)return none('Add at least two friendly stations.');legend('netw');
+const E=[];for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){let best=null;for(const ra of S[a].radios)for(const rb of S[b].radios){if(ra.band!==rb.band||Math.abs(ra.f-rb.f)>=.0125)continue;const A=ent(S[a],ra),B=ent(S[b],rb),m=linkM(A,B),p=prob(m,A.f);if(!best||p>best.p)best={p,m,net:ra.net}}if(best&&best.p*100>=set.pMin)E.push({a:S[a],b:S[b],...best,good:best.p*100>=set.pGood})}
+if(g!==gen)return;
+const reach=(goodOnly,skipN,skipE)=>{const seen=new Set([top]),q=[top];while(q.length){const u=q.shift();for(const e of E){if(e===skipE||(goodOnly&&!e.good))continue;const v=e.a===u?e.b:e.b===u?e.a:null;if(!v||v===skipN||seen.has(v))continue;seen.add(v);q.push(v)}}return seen};
+const RG=reach(true),RP=reach(false);
+const best=new Map([[top,{p:1,h:0,prev:null}]]),done=new Set();while(true){let u=null,bp=-1;for(const[k,v]of best)if(!done.has(k)&&v.p>bp){bp=v.p;u=k}if(!u)break;done.add(u);for(const e of E){const v=e.a===u?e.b:e.b===u?e.a:null;if(!v||done.has(v))continue;const np=best.get(u).p*e.p;if(!best.has(v)||np>best.get(v).p)best.set(v,{p:np,h:best.get(u).h+1,prev:u,e})}}
+const spof=[];for(const X of RG){if(X===top)continue;const r=reach(true,X),lost=[...RG].filter(y=>y!==X&&!r.has(y));if(lost.length)spof.push({X,lost})}
+const brid=[];for(const e of E){if(!e.good||!RG.has(e.a)||!RG.has(e.b))continue;const r=reach(true,null,e),lost=[...RG].filter(y=>!r.has(y));if(lost.length)brid.push({e,lost})}
+for(const e of E)lines.push({a:[e.a.x,e.a.y],b:[e.b.x,e.b.y],c:e.good?'#1d8a43':'#d98e04',dash:!e.good,w:e.good?3.5:2});
+for(const x of spof)halos.push({x:x.X.x,y:x.X.y,c:'#c8102e'});for(const s of S)if(!RP.has(s))halos.push({x:s.x,y:s.y,c:'#555',dash:1});
+const route=s=>{const r=[];let u=s;while(u&&u!==top){r.push(u);u=best.get(u)?.prev}return r.length>1?' via '+r.slice(1).map(q=>esc(q.name)).join(' → '):''};
+const rows=S.filter(s=>s!==top).map(s=>{const b=best.get(s),inG=RG.has(s),inP=RP.has(s),dep=spof.filter(x=>x.lost.includes(s)).map(x=>esc(x.X.name));return{s,b,inG,inP,dep}}).sort((x,y)=>(x.inG-y.inG)||((x.b?x.b.p:0)-(y.b?y.b.p:0)));
+const nG=rows.filter(r=>r.inG).length;
+out(`<p class="lead">${S.length} friendly stations, ${E.length} usable links (${E.filter(e=>e.good).length} good)</p><div class="big">${nG} of ${rows.length}</div><p>stations reach ${esc(top.name)} over good links.${spof.length?` <b class="bad">${spof.length} single point${spof.length>1?'s':''} of failure.</b>`:rows.length?' <b class="good">No single point of failure.</b>':''}</p>
+<h2>Each station</h2><ul class="res">${rows.map(r=>`<li><span><b>${esc(r.s.name)}</b>${r.b?` · ${r.b.h} hop${r.b.h>1?'s':''}${route(r.s)}`:''}</span><span class="${r.inG?(r.dep.length?'warn':'good'):r.inP?'warn':'bad'}">${!r.inP?'cut off':(r.inG?'good path':'only possible links')+`, end to end ${(100*r.b.p).toFixed(0)}%`}${r.dep.length?' · depends on '+r.dep.join(', '):''}</span></li>`).join('')}</ul>
+${spof.length?`<h2>Single points of failure</h2><ul class="res">${spof.map(x=>`<li><span>Lose <b>${esc(x.X.name)}</b></span><span class="bad">cuts off ${x.lost.map(q=>esc(q.name)).join(', ')}</span></li>`).join('')}</ul>`:''}
+${brid.length?`<h2>Critical links</h2><ul class="res">${brid.map(x=>`<li><span>${esc(x.e.a.name)} ↔ ${esc(x.e.b.name)} (${esc(x.e.net)})</span><span class="bad">if it fails, cuts off ${x.lost.map(q=>esc(q.name)).join(', ')}</span></li>`).join('')}</ul>`:''}
+<p class="note">End-to-end figures multiply the link probabilities along the best route, treating links as independent. Fix a single point of failure with a second path: a rebro, a radio on another net, or moving a station (use the Rebro tool).</p>`)}},
 route:{n:'Route',ctl(){const f=st.filter(fr),pi=phases.findIndex(q=>q.id===ph),wr=f.find(s=>(s.route[ph]&&s.route[ph].length)||(pi>0&&s.pos[phases[pi-1].id]&&Math.hypot(s.pos[phases[pi-1].id][0]-s.x,s.pos[phases[pi-1].id][1]-s.y)>50&&s.route[ph]));ensureS('rs',wr||f[0],fr);if(wr&&!routeEdit&&!(byId(pick.rs).route[ph]||[]).length)pick.rs=wr.id;const s=byId(pick.rs);ensureS('rt',s&&s.up?byId(s.up):f.find(q=>q!==s),q=>fr(q)&&q!==s);
 return `<div class="grid2">${sSel('rs','Moving station',f)}${sSel('rt','Keep comms with',f.filter(q=>q!==s))}</div><div class="row"><button class="btn ${routeEdit?'pri':''}" id="redit">${routeEdit?'Done drawing':'Draw route on map'}</button><button class="btn warn" id="rclear">Clear route</button></div><p class="note">The route runs from where the station was in the previous phase, through your waypoints, to where it is in this phase. ${routeEdit?'<b>Tap the map to add waypoints.</b>':''}</p>`},
 async run(g){const s=byId(pick.rs),t=byId(pick.rt);$('redit')&&($('redit').onclick=()=>{routeEdit=!routeEdit;analyse()});$('rclear')&&($('rclear').onclick=()=>{if(s){delete s.route[ph];save();analyse()}});
@@ -1211,7 +1322,7 @@ ${mk(c.wf,'F','#f5c518','#000',`F: ${f1(fc)} m clearance at ${c.wf.d.toFixed(1)}
 function pathHTML(c){const{a,b,o}=c,fp=c.wf.c60>=0;
 return `<div class="pill" style="background:${c.col}">${c.stat} · ${pct(c.mg,c.a.f)} chance of success</div><dl>
 <dt>Distance</dt><dd>${c.Dk.toFixed(2)} km</dd><dt>Bearing (forward / reverse)</dt><dd>${b3(c.brg)}° / ${b3(c.rbrg)}°</dd>
-<dt>Free-space / plane-earth loss</dt><dd>${o.fs.toFixed(1)} / ${o.pe.toFixed(1)} dB</dd><dt>Diffraction (Bullington)</dt><dd>${o.Ld.toFixed(1)} dB (v = ${o.v.toFixed(2)})</dd><dt>Clutter, both ends</dt><dd>${o.cc} dB</dd>${c.pp>0?`<dt>Off-beam antenna loss</dt><dd>${c.pp.toFixed(1)} dB</dd>`:''}<dt>System loss</dt><dd>${set.sys} dB</dd><dt>Total path loss</dt><dd>${c.L.toFixed(1)} dB</dd>
+<dt>Propagation model</dt><dd>${esc(MODELS[o.M].n)}</dd>${o.M==='hata'||o.M==='egli'?`<dt>Empirical median loss</dt><dd>${o.emp.toFixed(1)} dB</dd><dt>Free space, for reference</dt><dd>${o.fs.toFixed(1)} dB</dd>`:`<dt>Free-space / plane-earth loss</dt><dd>${o.fs.toFixed(1)} / ${o.pe.toFixed(1)} dB</dd><dt>Diffraction (${o.M==='std'?'Bullington':'Deygout'})</dt><dd>${o.Ld.toFixed(1)} dB${o.M==='std'?` (v = ${o.v.toFixed(2)})`:''}</dd>`}<dt>Clutter, both ends</dt><dd>${o.cc.toFixed(1)} dB</dd>${c.pp>0?`<dt>Off-beam antenna loss</dt><dd>${c.pp.toFixed(1)} dB</dd>`:''}<dt>System loss</dt><dd>${set.sys} dB</dd><dt>Total path loss</dt><dd>${c.L.toFixed(1)} dB</dd>
 <dt>Received level</dt><dd>${c.rx.toFixed(1)} dBm</dd><dt>Receiver sensitivity</dt><dd>${c.thr.toFixed(1)} dBm</dd><dt>Margin above sensitivity</dt><dd style="color:${c.col}">${f1(c.mg)} dB</dd><dt>Probability of success</dt><dd style="color:${c.col}">${pct(c.mg,c.a.f)} (σ ${c.sg.toFixed(1)} dB; good ≥ ${set.pGood}% needs +${needG(c.a.f).toFixed(1)} dB)</dd>
 <dt>Fresnel 60%, worst point</dt><dd class="${fp?'good':'bad'}">${f1(c.wf.c60)} m at ${c.wf.d.toFixed(2)} km (${fp?'PASS':'FAIL'})</dd><dt>Min Tx power for "good" (${set.pGood}%)</dt><dd>${c.pmin<1?(c.pmin*1000).toFixed(1)+' mW':c.pmin.toFixed(2)+' W'} (${dBm(c.pmin).toFixed(1)} dBm)</dd></dl>
 <h2>Critical points</h2><div class="scroll"><table><thead><tr><th>Point</th><th>Grid ref</th><th>Position</th><th>Detail</th></tr></thead><tbody>
@@ -1232,7 +1343,7 @@ ${c.note?`<p class="sum"><b>${esc(c.note)}</b></p>`:''}<p class="sum">${esc(a.na
 <h2>Terrain profile: ${esc(a.name)} to ${esc(b.name)}, ${c.Dk.toFixed(2)} km</h2><div class="prof">${profLegend()}${profSvg(c,760)}</div>
 <h2>Link results</h2>${pathHTML(c).replace(/^<div class="pill"[^>]*>[^<]*<\/div>/,'')}
 <h2>Parameters used</h2><dl><dt>Frequency</dt><dd>${a.f} MHz (wavelength ${c.lam.toFixed(2)} m)</dd><dt>Tx power</dt><dd>${(+a.p).toFixed(2)} W (${dBm(a.p).toFixed(1)} dBm)</dd><dt>Antenna gain Tx / Rx</dt><dd>${a.g} / ${b.g} dBi</dd><dt>Rx sensitivity</dt><dd>${b.s} dBm</dd><dt>Signal variability σ</dt><dd>${c.sg.toFixed(1)} dB${+set.sig>0?' (set by user)':' (ITU-R P.1406, by frequency)'}</dd><dt>Thresholds</dt><dd>good ≥ ${set.pGood}%, possible ≥ ${set.pMin}%</dd><dt>System loss</dt><dd>${set.sys} dB</dd><dt>Earth curvature (k)</dt><dd>${(+set.k).toFixed(3)}</dd><dt>Fresnel requirement</dt><dd>60% of 1st zone</dd></dl>
-<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Margin is the predicted median received level minus receiver sensitivity. The chance of success treats the real level as varying around that median with a log-normal spread σ (location variability, ITU-R P.1406), so probability = Φ(margin ÷ σ). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>Terrain is from AWS Terrain Tiles (mostly SRTM-derived), resampled to a ${CS} m grid; it is mostly bare earth. ${+set.clut<0&&lcState==='ok'?'Clutter at each end comes from ESA WorldCover 2021 land cover, with Weissberger foliage loss through woodland above 230 MHz.':'Clutter at each end is fixed at '+(['open','woods','town'][+set.clut|0]||'open')+'.'} Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
+<h2>Method, data and limitations</h2><p>Model: ${esc(MODELS[o.M].n)}. ${esc(MODELS[o.M].how)} System loss is added. Plane-earth heights are taken above the mean terrain along the path. Margin is the predicted median received level minus receiver sensitivity. The chance of success treats the real level as varying around that median with a log-normal spread σ (location variability, ITU-R P.1406), so probability = Φ(margin ÷ σ). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>Terrain is from AWS Terrain Tiles (mostly SRTM-derived), resampled to a ${CS} m grid; it is mostly bare earth. ${+set.clut<0&&lcState==='ok'?'Clutter at each end comes from ESA WorldCover 2021 land cover, with Weissberger foliage loss through woodland above 230 MHz.':'Clutter at each end is fixed at '+(['open','woods','town'][+set.clut|0]||'open')+'.'} Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
 $('report').hidden=false;$('report').scrollTop=0;$('repclose').focus()}
 $('repclose').addEventListener('click',()=>{$('report').hidden=true});$('repprint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=true});
@@ -1240,7 +1351,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=t
 /* ---------- UI ---------- */
 let tmr=0;
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
-async function analyse(){if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];status.m='Ready';
+async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];status.m='Ready';
 if(!st.length){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');status();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();status();
 try{await MODES[mode].run(g)}catch(e){status('Error: '+e.message);console.error(e)}
@@ -1250,6 +1361,7 @@ $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
 else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
+else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);save();analyse()}
 else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
 else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.s){set[t.dataset.s]=+t.value;t.parentNode.firstChild.textContent=t.parentNode.firstChild.textContent.replace(/\d+$/,t.value);save();schedule()}});
@@ -1346,11 +1458,12 @@ $('areagps').addEventListener('click',()=>{if(!navigator.geolocation){$('areamsg
 $('reloadter').addEventListener('click',()=>setArea(AO.lat,AO.lon,AO.name));
 $('areasize').addEventListener('change',e=>{$('areamsg').textContent='Loading the new area size…';setSize(+e.target.value).then(()=>{$('areamsg').textContent=`Area is now ${areaTxt()}.`})});
 
+$('modellist').innerHTML=Object.values(MODELS).map(m=>`<h3 style="font-size:16px;margin:12px 0 2px">${m.n}</h3>`+`<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`).join('');
 $('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');
 
 /* boot */
 if(!restore())blank();
-setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);startWorkers();renderPhases();renderList();fillSet();$('areasize').value=String(AREA/1000);$('layer').value=set.layer;$('gridsel').value=set.grid;
+setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);startWorkers();renderPhases();renderList();fillSet();$('areasize').value=String(AREA/1000);$('modelsel').innerHTML=Object.entries(MODELS).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');$('modelsel').value=MODELS[set.model]?set.model:'auto';$('modeldesc').innerHTML=modelDesc($('modelsel').value);$('layer').value=set.layer;$('gridsel').value=set.grid;
 const ro=new ResizeObserver(size);ro.observe(cv);size();loadAll().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));
 }
 </script>
