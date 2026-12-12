@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RF coverage planner</title>
-<meta name="claude:search" content= Place friendly and enemy stations on a terrain map and see coverage heatmaps, net coverage, intercept footprints, HQ siting scores, rebroadcast site suggestions, jamming effects and point-to-point path profiles. Looks like a shaded topographic map with a grid and unit symbols beside a control panel.">
+<meta name="claude:search" content="A radio coverage planner for military communications that runs entirely in the browser. Place friendly and enemy stations on a terrain map and see coverage heatmaps, net coverage, intercept footprints, HQ siting scores, rebroadcast site suggestions, jamming effects and point-to-point path profiles. Looks like a shaded topographic map with a grid and unit symbols beside a control panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@ ul.res li{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-s
 #slist button[aria-current=true]{border-color:var(--acc);background:var(--chip)}
 #slist small{color:var(--mute);display:block;font-size:13px}
 .sy{flex:none;width:30px;height:21px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#000;border:1.5px solid #000}
-.sy.f{background:#80e0ff}.sy.e{background:#ff8080;transform:rotate(45deg) scale(.78);width:22px;height:22px}.sy.e b{transform:rotate(-45deg)}
+.sy.f{background:#80e0ff}.syt{flex:none;width:32px;height:26px}.sy.e{background:#ff8080;transform:rotate(45deg) scale(.78);width:22px;height:22px}.sy.e b{transform:rotate(-45deg)}
 h2{font-size:18px;margin:16px 0 6px}
 h2:first-child{margin-top:0}
 .prof svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:6px}
@@ -111,7 +111,7 @@ h2:first-child{margin-top:0}
 <div class="pane" id="p-stn" hidden>
 <ul id="slist"></ul>
 <div class="row" style="margin-top:0">
-<label style="flex:1 1 150px">New station<select id="newrole"><option value="unit">Sub-unit</option><option value="hq">HQ</option><option value="rebro">Rebro</option><option value="df">Enemy DF</option><option value="jam">Enemy jammer</option></select></label>
+<label style="flex:1 1 150px">New station<select id="newrole"><option value="unit">Sub-unit</option><option value="hq">HQ</option><option value="trunk">Trunk node</option><option value="rebro">Rebro</option><option value="df">Enemy DF</option><option value="jam">Enemy jammer</option></select></label>
 <button class="btn pri" id="addbtn" style="align-self:end">Add, then tap map</button>
 </div>
 <div id="edit"></div>
@@ -189,7 +189,7 @@ h2:first-child{margin-top:0}
 <li><strong>Tap empty ground</strong> for a readout under the map: grid reference, lat/long, height, and the value of the current analysis at that point.</li>
 <li><strong>Base map</strong> selector under the map: topographic, street, satellite or terrain shading.</li>
 <li><strong>Grid lines</strong> follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.</li>
-<li><strong>Symbols:</strong> blue rectangles are friendly (HQ, U sub-unit, H HCDR, TN trunk node, RB rebro); red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.</li>
+<li><strong>Symbols:</strong> blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.</li>
 </ul>
 <p><strong>Panel tabs</strong></p>
 <div class="scroll"><table>
@@ -292,7 +292,11 @@ h2:first-child{margin-top:0}
 </tr>
 <tr>
 <td>Sub-unit</td>
-<td>Companies, patrols, detachments, trunk nodes</td>
+<td>Companies, patrols, detachments</td>
+</tr>
+<tr>
+<td>Trunk node</td>
+<td>Trunk communications detachments; shown as an upside-down triangle whose bottom point is the detachment's location. New ones start with a 20° SHF trunk radio</td>
 </tr>
 <tr>
 <td>Rebro</td>
@@ -864,7 +868,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const dBm=w=>10*Math.log10(Math.max(1e-6,w)*1000);
 const f1=x=>(x>=0?'+':'')+x.toFixed(1);
 const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
-const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
+const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},trunk:{n:'Trunk node',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
 const CLN=['open','woods','town','water','shrubland'];
 const MODELS={auto:{n:'Automatic (by frequency)',f:'All bands',use:'Mixed networks: VHF/UHF nets and SHF trunk links together',why:'Uses Standard terrain below 1 GHz and Line-of-sight link from 1 GHz, so each band gets a suitable model.',lim:'Same limits as the two models it chooses.',how:'Standard terrain below 1 GHz; line-of-sight link (free space + Deygout) from 1 GHz.'},
 std:{n:'Standard terrain (plane earth + Bullington)',f:'30 MHz – 3 GHz',use:'VHF and UHF ground nets: CNR, HCDR, vehicle and manpack',why:'Uses the real terrain profile and earth curvature, credits hilltop sites, and is fast.',lim:'Treats all obstructions as one equivalent knife-edge, so it can be optimistic behind several ridges in a row.',how:'The larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end.'},
@@ -1074,13 +1078,15 @@ function tagBox(t,z){cx.save();const fs=[12*z,10.5*z];cx.font=`700 ${fs[0]}px Ba
 cx.fillStyle='rgba(255,255,255,.94)';cx.strokeStyle=t.c;cx.lineWidth=2*z;cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,5*z);else cx.rect(x,y,w,h);cx.fill();cx.stroke();cx.fillStyle='#111';cx.textAlign='center';cx.textBaseline='top';t.t.forEach((s,i)=>{cx.font=`${i?500:700} ${fs[i?1:0]}px Barlow,sans-serif`;cx.fillStyle=i?'#444':'#111';cx.fillText(s,x+w/2,y+(i?19:4)*z)});cx.restore()}
 function furniture(z){cx.save();const r=15*z,x=W-r-8*z,y=r+18*z;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();cx.strokeStyle='#16201b';cx.lineWidth=1.5*z;cx.stroke();cx.beginPath();cx.moveTo(x,y-r*.75);cx.lineTo(x+r*.42,y+r*.55);cx.lineTo(x,y+r*.25);cx.lineTo(x-r*.42,y+r*.55);cx.closePath();cx.fillStyle='#16201b';cx.fill();cx.font=`700 ${10*z}px Barlow,sans-serif`;cx.textAlign='center';cx.fillText('N',x,y-r-3*z);
 const sm=[100,200,500,1000,2000,5000,10000,20000,50000,100000].find(v=>v*VS>W/7)||100000,L=sm*VS,bx=W-L-32*z,by=H-22*z;cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(bx-4*z,by-20*z,L+40*z,26*z);cx.fillStyle='#16201b';cx.fillRect(bx,by-6*z,L,5*z);cx.textAlign='left';cx.font=`600 ${10.5*z}px Barlow,sans-serif`;cx.fillText('0',bx,by-9*z);cx.fillText(sm>=1000?sm/1000+' km':sm+' m',bx+L-6*z,by-9*z);cx.restore()}
-function code(s){const b=s.radios&&s.radios[0]?s.radios[0].band:'vhf';return s.role==='hq'?'HQ':s.role==='rebro'?'RB':s.role==='df'?'DF':s.role==='jam'?'J':b==='trunk'?'TN':b==='hcdr'?'H':'U'}
+function code(s){const b=s.radios&&s.radios[0]?s.radios[0].band:'vhf';return s.role==='hq'?'HQ':s.role==='trunk'?'TN':s.role==='rebro'?'RB':s.role==='df'?'DF':s.role==='jam'?'J':b==='trunk'?'TN':b==='hcdr'?'H':'U'}
 function sym(s,z){const x=mx(s.x),y=my(s.y),en=ROLES[s.role].e;cx.save();cx.lineWidth=1.6*z;cx.strokeStyle='#000';
 if(en){const r=12*z;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r,y);cx.lineTo(x,y+r);cx.lineTo(x-r,y);cx.closePath();cx.fillStyle='#ff8080';cx.fill();cx.stroke()}
+else if(s.role==='trunk'){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+17*z,y-28*z);cx.lineTo(x-17*z,y-28*z);cx.closePath();cx.fillStyle='#80e0ff';cx.fill();cx.lineJoin='round';cx.stroke();cx.beginPath();cx.arc(x,y,2.2*z,0,7);cx.fillStyle='#000';cx.fill()}
 else{cx.fillStyle='#80e0ff';cx.fillRect(x-14*z,y-9.5*z,28*z,19*z);cx.strokeRect(x-14*z,y-9.5*z,28*z,19*z)}
-if(s.id===sel){cx.strokeStyle='#1f5fbf';cx.lineWidth=3*z;cx.beginPath();cx.arc(x,y,20*z,0,7);cx.stroke()}
-cx.fillStyle='#000';cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 ${10.5*z}px Barlow,sans-serif`;cx.fillText(code(s),x,y+.5*z);if(s.radios.length>1){cx.font=`700 ${9.5*z}px Barlow,sans-serif`;cx.textAlign='left';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText('×'+s.radios.length,x+16*z,y-6*z);cx.fillText('×'+s.radios.length,x+16*z,y-6*z);cx.textAlign='center'}
-cx.font=`600 ${11.5*z}px Barlow,sans-serif`;cx.textBaseline='top';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText(s.name,x,y+(en?14:12)*z);cx.fillText(s.name,x,y+(en?14:12)*z);cx.restore()}
+const tr=s.role==='trunk',cy=tr?y-17*z:y;
+if(s.id===sel){cx.strokeStyle='#1f5fbf';cx.lineWidth=3*z;cx.beginPath();cx.arc(x,tr?y-14*z:y,tr?24*z:20*z,0,7);cx.stroke()}
+cx.fillStyle='#000';cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 ${10.5*z}px Barlow,sans-serif`;cx.fillText(code(s),x,cy+.5*z);if(s.radios.length>1){cx.font=`700 ${9.5*z}px Barlow,sans-serif`;cx.textAlign='left';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText('×'+s.radios.length,x+(tr?18:16)*z,cy-6*z);cx.fillText('×'+s.radios.length,x+(tr?18:16)*z,cy-6*z);cx.textAlign='center'}
+cx.font=`600 ${11.5*z}px Barlow,sans-serif`;cx.textBaseline='top';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText(s.name,x,y+(en?14:tr?5:12)*z);cx.fillText(s.name,x,y+(en?14:tr?5:12)*z);cx.restore()}
 
 /* ---------- state ---------- */
 let set={...S0},st=[],nid=1,rnid=1,sel=null,mode='cov',pick={},phases=[{id:1,name:'Phase 1'}],ph=1,pnid=2,routeEdit=false;
@@ -1093,7 +1099,7 @@ S('1 Coy','unit',13000,21500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('2 Coy','unit',35000,19500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('3 Coy','unit',23500,12000,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('Recce','unit',41000,9000,[RB('hcdr',{net:'Recce',f:310})]),
-S('Trunk node','unit',7000,44000,[RB('trunk',{net:'Trunk',f:4500,az:55,bw:20})]),
+S('Trunk node','trunk',7000,44000,[RB('trunk',{net:'Trunk',f:4500,az:55,bw:20})]),
 S('DF North','df',18000,1600,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
 S('DF East','df',48200,13000,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
 S('Jammer','jam',31000,2400,[RB('vhf',{net:'Jammer',f:52.5,p:200,g:6,h:8})])];
@@ -1192,7 +1198,7 @@ site:{n:'HQ siting',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('h',hq[0]
 async run(g){const H=byId(pick.h),dfs=ents(e=>e.role==='df');
 if(!H||H.role!=='hq')return none('Add an HQ station in the Stations tab to site it.');
 const up=H.up?byId(H.up):null;let ms=st.filter(s=>fr(s)&&s!==H&&s.up===H.id),fb=false;if(up&&fr(up))ms.push(up);
-if(!ms.length){ms=st.filter(s=>(s.role==='unit'||s.role==='rebro')&&!s.up);fb=true}
+if(!ms.length){ms=st.filter(s=>(s.role==='unit'||s.role==='trunk'||s.role==='rebro')&&!s.up);fb=true}
 const mem=[],nolink=[];for(const M of ms){const p=pair(H,M);if(p)mem.push({M,hr:p.a,mE:ent(M,p.b)});else nolink.push(M)}
 if(!mem.length)return none(`${esc(H.name)} has no radio in common with the stations it must reach.`);
 const oth=st.filter(s=>s.role==='hq'&&s!==H),sep=Math.max(0,+set.hqSep)*1000;
@@ -1369,7 +1375,7 @@ $('out').addEventListener('click',e=>{const h=e.target.closest('[data-hq]'),r=e.
 if(h){const[x,y]=ctr(+h.dataset.hq);const hq=byId(pick.h);if(!hq)return;hq.x=x;hq.y=y;sel=hq.id;save();renderList();analyse()}
 if(r){const a=byR(pick.ra),b=byR(pick.rb),[x,y]=ctr(+r.dataset.rb);if(!a||!b)return;const cp=e=>RB(e.band,{net:e.net,f:e.f,p:e.p,s:e.s,h:set.rbMast});const s=newSite('rebro','Rebro '+(st.filter(q=>q.role==='rebro').length+1),x,y,a.f===b.f&&a.net===b.net?[cp(a)]:[cp(a),cp(b)]);s.up=a.site.role==='hq'?a.site.id:a.site.up||0;sel=s.id;save();renderList();mode='net';pick.net=a.net;analyse()}});
 function newSite(role,name,x,y,radios){const s={id:nid++,name,role,x,y,up:0,pos:{},route:{},radios:radios||[defRadio(role)]};for(const p of phases)s.pos[p.id]=[x,y];st.push(s);return s}
-function defRadio(role){return role==='df'?RB('vhf',{net:'DF',h:10,g:3,s:-120}):role==='jam'?RB('vhf',{net:'Jammer',p:200,g:6,h:8}):role==='hq'||role==='rebro'?RB('vhf',{net:'Command',h:10}):RB('vhf',{net:'Command'})}
+function defRadio(role){return role==='trunk'?RB('trunk',{net:'Trunk',bw:20}):role==='df'?RB('vhf',{net:'DF',h:10,g:3,s:-120}):role==='jam'?RB('vhf',{net:'Jammer',p:200,g:6,h:8}):role==='hq'||role==='rebro'?RB('vhf',{net:'Command',h:10}):RB('vhf',{net:'Command'})}
 
 /* phases */
 function renderPhases(){$('phsel').innerHTML=phases.map(p=>`<option value="${p.id}"${p.id===ph?' selected':''}>${esc(p.name)}</option>`).join('');$('phname').value=phName();$('phdel').disabled=phases.length<2}
@@ -1387,7 +1393,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 function fillSet(){for(const i of document.querySelectorAll('#p-set [data-s]'))i.value=i.tagName==='SELECT'?String(set[i.dataset.s]):set[i.dataset.s];const ks=$('p-set').querySelector('[data-s=k]');if(![...ks.options].some(o=>o.value===String(set.k)))ks.value='1.333'}
 
 /* stations list + editor */
-function renderList(){$('slist').innerHTML=st.map(s=>{const e=ROLES[s.role].e;return `<li><button data-id="${s.id}" aria-current="${s.id===sel}"><span class="sy ${e?'e':'f'}"><b>${code(s)}</b></span><span><b>${esc(s.name)}</b><small>${ROLES[s.role].n}${s.up&&byId(s.up)?' → '+esc(byId(s.up).name):''} · ${s.radios.map(r=>esc(r.net)+' '+r.f).join(', ')} MHz · ${gr(s.x,s.y)}</small></span></button></li>`}).join('');renderEdit()}
+function renderList(){$('slist').innerHTML=st.map(s=>{const e=ROLES[s.role].e;return `<li><button data-id="${s.id}" aria-current="${s.id===sel}">${s.role==='trunk'?'<svg class="syt" viewBox="0 0 32 26" aria-hidden="true"><polygon points="1.5,1.5 30.5,1.5 16,24.5" fill="#80e0ff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><text x="16" y="11" font-size="9" font-weight="700" text-anchor="middle" fill="#000">TN</text></svg>':`<span class="sy ${e?'e':'f'}"><b>${code(s)}</b></span>`}<span><b>${esc(s.name)}</b><small>${ROLES[s.role].n}${s.up&&byId(s.up)?' → '+esc(byId(s.up).name):''} · ${s.radios.map(r=>esc(r.net)+' '+r.f).join(', ')} MHz · ${gr(s.x,s.y)}</small></span></button></li>`}).join('');renderEdit()}
 function renderEdit(){const s=byId(sel);if(!s){$('edit').innerHTML='';return}
 const rf=(r,k,l,st2)=>`<label>${l}<input type="number" step="${st2}" data-rf="${k}" data-rid="${r.id}" value="${r[k]}"></label>`;
 $('edit').innerHTML=`<h2>Edit ${esc(s.name)}</h2><div class="grid2"><label>Name<input data-f="name" value="${esc(s.name)}"></label><label>Role<select data-f="role">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===s.role?' selected':''}>${r.n}</option>`).join('')}</select></label>${fr(s)?`<label>Reports to<select data-f="up"><option value="0">None</option>${st.filter(q=>q.role==='hq'&&q!==s).map(q=>`<option value="${q.id}"${q.id===s.up?' selected':''}>${esc(q.name)}</option>`).join('')}</select></label>`:''}</div>
@@ -1420,7 +1426,7 @@ if(ptrs.size===2){drag=null;pan=null;const[a,b]=[...ptrs.values()];pinch={d:Math
 if(!terrainReady)return;const[x,y]=evm(e);
 if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);sel=s.id;addRole=null;$('addbtn').textContent='Add, then tap map';save();renderList();analyse();return}
 if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
-const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<rad&&d<bd){bd=d;hit=s}}
+const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
 if(hit){sel=hit.id;drag={s:hit,moved:false};renderList();draw()}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
 if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
