@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RF coverage planner</title>
+<meta name="claude:search" content="A working prototype of a CloudRF-style radio coverage planner that runs entirely in the browser. Place friendly and enemy stations on a terrain map and see coverage heatmaps, net coverage, intercept footprints, HQ siting scores, rebroadcast site suggestions, jamming effects and point-to-point path profiles. Looks like a shaded topographic map with a grid and unit symbols beside a control panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ece5,#0f1311);--panel:light-dark(#ffffff,#181e1b);--ink:light-dark(#16201b,#e3e9e4);--mute:light-dark(#57625b,#97a39b);--line:light-dark(#d3d9d0,#2b3430);--acc:light-dark(#1f5fbf,#79abff);--accink:light-dark(#fff,#0b1220);--red:light-dark(#b8102a,#ff7a7a);--ok:light-dark(#1d7a3a,#6fd08f);--chip:light-dark(#e2e6de,#222a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:16px 12px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<header><h1>RF coverage planner</h1><p>Prototype. All maths runs on this device; no positions leave it.</p></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:0 12px 28px}
+@media(min-width:920px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}#mapcol{position:sticky;top:10px}}
+#phasebar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}#phasebar label{flex:1 1 90px}#phasebar .btn{flex:none}
+fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 12px 12px}fieldset.radio legend{font-weight:700;padding:0 6px}
+#map{width:100%;aspect-ratio:1;display:block;border-radius:8px;touch-action:none;background:#cdd5c6;cursor:crosshair}
+#bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--mute)}
+#legend{display:flex;align-items:center;gap:8px;font-size:13px}
+#legend i{display:block;width:120px;height:10px;border-radius:5px}
+#probe{min-height:24px;font-size:14px;margin-top:6px}
+#status{font-size:14px;color:var(--mute)}
+#status.busy{color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 0}
+</style>
+<main>
+<section id="mapcol">
+<div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
+<canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas>
+<div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
+<div id="probe"></div>
+<p class="note" id="terrnote">Sample plan on synthetic demo terrain, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.</p>
+</section>
+
+<style>
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+#tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{padding:14px}
+.pane[hidden]{display:none}
+#modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mb{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer}
+.mb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute);font-weight:500}
+input,select,textarea{min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;width:100%}
+input[type=range]{padding:0;border:0;background:none}
+textarea{min-height:90px;font-size:13px}
+.btn{min-height:42px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--chip);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.btn.warn{color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.lead{font-size:17px;margin:12px 0 6px}
+.big{font-size:30px;font-weight:700;line-height:1.1}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+ul.res{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+ul.res li{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+.pk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#16201b;color:#fff;font-weight:700;font-size:14px}
+#slist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:4px}
+#slist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;min-height:46px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer}
+#slist button[aria-current=true]{border-color:var(--acc);background:var(--chip)}
+#slist small{color:var(--mute);display:block;font-size:13px}
+.sy{flex:none;width:30px;height:21px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#000;border:1.5px solid #000}
+.sy.f{background:#80e0ff}.sy.e{background:#ff8080;transform:rotate(45deg) scale(.78);width:22px;height:22px}.sy.e b{transform:rotate(-45deg)}
+h2{font-size:18px;margin:16px 0 6px}
+h2:first-child{margin-top:0}
+.prof svg{width:100%;height:auto;display:block;background:var(--bg);border-radius:6px}
+.pane p{margin:6px 0}
+</style>
+<section id="panel">
+<div id="tabs" role="tablist">
+<button role="tab" data-t="an" aria-selected="true">Analyse</button>
+<button role="tab" data-t="stn" aria-selected="false">Stations</button>
+<button role="tab" data-t="set" aria-selected="false">Settings</button>
+<button role="tab" data-t="ter" aria-selected="false">Terrain</button>
+<button role="tab" data-t="mod" aria-selected="false">Model</button>
+</div>
+
+<div class="pane" id="p-an">
+<div id="modes"></div>
+<div id="ctl"></div>
+<div id="out"></div>
+</div>
+
+<div class="pane" id="p-stn" hidden>
+<ul id="slist"></ul>
+<div class="row" style="margin-top:0">
+<label style="flex:1 1 150px">New station<select id="newrole"><option value="unit">Sub-unit</option><option value="hq">HQ</option><option value="rebro">Rebro</option><option value="df">Enemy DF</option><option value="jam">Enemy jammer</option></select></label>
+<button class="btn pri" id="addbtn" style="align-self:end">Add, then tap map</button>
+</div>
+<div id="edit"></div>
+</div>
+
+<div class="pane" id="p-set" hidden>
+<div class="grid2">
+<label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
+<label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
+<label>Fade margin (dB)<input type="number" step="1" data-s="fade"></label>
+<label>Receiver height for maps (m)<input type="number" step="0.5" min="0.5" data-s="rxh"></label>
+<label>Enemy intercept sensitivity (dBm)<input type="number" step="1" data-s="esens"></label>
+<label>Jamming threshold J/S (dB)<input type="number" step="1" data-s="js"></label>
+<label>DF bearing accuracy ±(°)<input type="number" step="0.5" data-s="dfSig"></label>
+<label>Reference emitter for DF maps (W)<input type="number" step="1" data-s="refP"></label>
+<label>Co-site separation (%)<input type="number" step="0.5" data-s="coSep"></label>
+<label>Channel width (kHz)<input type="number" step="0.5" data-s="chW"></label>
+</div>
+<h2>Plan</h2>
+<p class="note">Plans are kept in this browser only. Copy one to move it to another device.</p>
+<div class="row"><button class="btn" id="copyplan">Copy plan</button><button class="btn warn" id="resetplan">Reset to sample plan</button></div>
+<label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
+<div class="row"><button class="btn" id="loadplan">Load pasted plan</button><span id="planmsg" class="note"></span></div>
+</div>
+
+<div class="pane" id="p-ter" hidden>
+<h2>Demo terrain</h2>
+<p>Synthetic hills, a river valley, woods and three towns. Good for checking the tools; not a real place.</p>
+<div class="row"><button class="btn" id="newdemo">New demo terrain</button><span class="note" id="seedlbl"></span></div>
+<h2>Real terrain: Copernicus GLO-30</h2>
+<p>Page security stops this prototype from fetching terrain itself, so download one free 1° tile and open it here. The 50 × 50 km area is cut out around the centre you set.</p>
+<div class="grid2">
+<label>Centre latitude<input type="number" id="lat" step="0.01" value="51.2"></label>
+<label>Centre longitude<input type="number" id="lon" step="0.01" value="-1.8"></label>
+</div>
+<p class="note">Tile for this point: <a id="tilelink" href="#" target="_blank" rel="noopener"></a> (about 20–60 MB, opens outside this page). <a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html" target="_blank" rel="noopener">Dataset readme</a>.</p>
+<label style="margin-top:8px">Open the downloaded .tif<input type="file" id="tif" accept=".tif,.tiff,image/tiff"></label>
+<p class="note">Real tiles have no land-cover data in this prototype, so clutter is set to open ground; Copernicus is a surface model, so woods and buildings are partly in the heights already.</p>
+</div>
+
+<div class="pane" id="p-mod" hidden>
+<h2>Prototype propagation model</h2>
+<p>Each path loss is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction (ITU-R P.526) over the terrain profile with earth curvature, plus a land-cover clutter loss at each end.</p>
+<dl>
+<dt>Free space</dt><dd>32.45 + 20 log f(MHz) + 20 log d(km)</dd>
+<dt>Plane earth</dt><dd>40 log d(m) − 20 log h₁h₂, with heights taken above the mean terrain along the path, so hilltops count</dd>
+<dt>Diffraction</dt><dd>Bullington equivalent edge, J(v) per P.526</dd>
+<dt>Clutter</dt><dd>Woods 6 / 10 / 15 dB, towns 8 / 14 / 20 dB (VHF / UHF / SHF)</dd>
+<dt>Maps</dt><dd>200 m cells, profiles sampled every 100 m</dd>
+</dl>
+<p>Directional antennas use the ITU-style parabolic pattern: loss = 12 (θ / beamwidth)² dB off the pointing direction, capped at the front-to-back ratio. Receivers on the coverage maps use the band's generic antenna.</p><p>The full build swaps this for ITM (Longley-Rice) compiled to WebAssembly and real 30 m terrain plus ESA WorldCover.</p>
+<h2>Equipment values</h2>
+<p>Band presets are generic planning figures, not the specification of any fielded radio. Replace power, gain and sensitivity with your equipment's figures in the Stations tab.</p>
+<dl id="presets"></dl>
+<h2>What it leaves out</h2>
+<p>HF skywave, antenna patterns and azimuths, multiple-edge diffraction, time and location variability, co-site interference and frequency assignment.</p>
+</div>
+</section>
+</main>
+
+<style>
+#report{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);padding:12px}
+#report[hidden]{display:none}
+.rbar{max-width:860px;margin:0 auto 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.paper{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,4vw,40px)}
+.paper h1{font-size:clamp(26px,4.5vw,34px)}
+.paper h2{border-bottom:2px solid var(--acc);padding-bottom:4px;margin-top:26px}
+.rh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.rh p{margin:2px 0;color:var(--mute)}
+.sum{font-size:15px;margin:12px 0}
+.rmap{margin:0}.rmap img{width:100%;display:block;border:1px solid var(--line);border-radius:4px}
+.rmap figcaption{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.rmap i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:5px}
+.dot{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid #000;font-size:10px;margin-right:5px;color:#000}
+.pill{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:4px 12px;margin:10px 0 2px}
+.pill.big2{font-size:22px;text-align:center;padding:8px 18px;margin:0}.pill small{display:block;font-size:11px;font-weight:600;opacity:.9}
+.plg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:4px 0 6px}
+.plg i{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:5px}
+.plg i.dl{height:0;border-top:2px dashed;background:none}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#16201b;color:#fff;text-align:left;padding:8px;font-weight:600}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+</style>
+<div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b>Path report</b><span class="note">Use a screenshot to keep it for now: this preview can't print or download. The GitHub Pages build will export PDF like your current tool.</span><button class="btn pri" id="repclose">Close report</button></div><article class="paper" id="repbody"></article></div>
+
+<script>
+{
+const T=500,CS=100,R=250,RCS=200,AREA=50000;
+const elev=new Float32Array(T*T),clut=new Uint8Array(T*T);
+const buf=new Float64Array(2048);
+const cellSl=new Float32Array(R*R),cellCl=new Uint8Array(R*R);
+let emin=0,emax=1,geo=null,tver=0,gen=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dBm=w=>10*Math.log10(Math.max(1e-6,w)*1000);
+const f1=x=>(x>=0?'+':'')+x.toFixed(1);
+const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
+const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
+const CLN=['open','woods','town','water'];
+const S0={k:1.333,sys:3,fade:10,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,rbMast:10,seed:7,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+
+/* ---------- propagation engine (also sent to workers) ---------- */
+function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
+function cl(x,y,f){const c=Math.min(T-1,Math.max(0,x/CS|0)),r=Math.min(T-1,Math.max(0,y/CS|0)),t=clut[r*T+c],bi=f<200?0:f<1000?1:2;return t===1?[6,10,15][bi]:t===2?[8,14,20][bi]:0}
+function J(v){return v>-0.78?6.9+20*Math.log10(Math.sqrt((v-.1)*(v-.1)+1)+v-.1):0}
+function ploss(ax,ay,ah,bx,by,bh,f,k,out){
+const dx=bx-ax,dy=by-ay;let D=Math.hypot(dx,dy);if(D<30)D=30;
+const n=Math.max(2,Math.ceil(D/CS)),Dk=D/1000,lam=299.792458/f,ae=6371*k,hts=el(ax,ay)+ah,hrs=el(bx,by)+bh;
+let Stim=-1e9,sum=0;
+for(let i=1;i<n;i++){const t=i/n,di=t*Dk,h=el(ax+dx*t,ay+dy*t);sum+=h;const hc=h+500*di*(Dk-di)/ae;buf[i]=hc;const s=(hc-hts)/di;if(s>Stim)Stim=s}
+const Str=(hrs-hts)/Dk;let v=-9;
+if(Stim<Str){for(let i=1;i<n;i++){const di=i/n*Dk,vi=(buf[i]-(hts*(Dk-di)+hrs*di)/Dk)*Math.sqrt(.002*Dk/(lam*di*(Dk-di)));if(vi>v)v=vi}}
+else{let Srim=-1e9;for(let i=1;i<n;i++){const di=i/n*Dk,s=(buf[i]-hrs)/(Dk-di);if(s>Srim)Srim=s}let db=(hrs-hts+Srim*Dk)/(Stim+Srim);if(!(db>0&&db<Dk))db=Dk/2;v=(hts+Stim*db-(hts*(Dk-db)+hrs*db)/Dk)*Math.sqrt(.002*Dk/(lam*db*(Dk-db)))}
+const Ld=J(v),mean=sum/(n-1),h1=Math.max(ah,hts-mean),h2=Math.max(bh,hrs-mean);
+const fs=32.45+20*Math.log10(f*Dk),pe=40*Math.log10(D)-20*Math.log10(h1*h2),cc=cl(ax,ay,f)+cl(bx,by,f);
+if(out){out.fs=fs;out.pe=pe;out.Ld=Ld;out.v=v;out.cc=cc}
+return Math.max(fs,pe)+Ld+cc}
+function raster(ax,ay,ah,rh,f,k){const o=new Float32Array(R*R);for(let j=0;j<R;j++)for(let i=0;i<R;i++)o[j*R+i]=ploss(ax,ay,ah,(i+.5)*RCS,(j+.5)*RCS,rh,f,k);return o}
+
+/* ---------- worker pool ---------- */
+let workers=[],queue=[],nextId=1;const cbs=new Map(),cache=new Map();
+function runLocal(j){setTimeout(()=>j.res(raster(j.m.ax,j.m.ay,j.m.ah,j.m.rh,j.m.f,j.m.k)),0)}
+function killWorkers(){for(const w of workers)try{w.terminate()}catch(e){}workers=[];for(const j of cbs.values())runLocal(j);cbs.clear();for(const j of queue.splice(0))runLocal(j)}
+function startWorkers(){try{
+const src=`let T=${T},CS=${CS},R=${R},RCS=${RCS},elev,clut;const buf=new Float64Array(2048);\n`+[el,cl,J,ploss,raster].map(f=>f.toString()).join('\n')+`\nonmessage=e=>{const m=e.data;if(m.t==='ter'){elev=m.elev;clut=m.clut;return}const o=raster(m.ax,m.ay,m.ah,m.rh,m.f,m.k);postMessage({id:m.id,o},[o.buffer])}`;
+const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
+for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;w.onmessage=e=>{const j=cbs.get(e.data.id);cbs.delete(e.data.id);w.busy=false;if(j)j.res(e.data.o);pump()};w.onerror=()=>killWorkers();workers.push(w)}
+}catch(e){workers=[]}}
+function sendTerrain(){for(const w of workers)w.postMessage({t:'ter',elev,clut})}
+function pump(){for(const w of workers){if(w.busy||!queue.length)continue;const j=queue.shift();w.busy=true;cbs.set(j.m.id,j);w.postMessage(j.m)}status()}
+function job(m){return new Promise(res=>{const j={m,res};m.id=nextId++;if(!workers.length){runLocal(j);return}queue.push(j);pump()})}
+function getR(s,rh,f){f=f||s.f;const key=[Math.round(s.x),Math.round(s.y),s.h,rh,f,set.k,tver].join();let p=cache.get(key);if(!p){p=job({ax:s.x,ay:s.y,ah:+s.h,rh:+rh,f:+f,k:+set.k});cache.set(key,p);if(cache.size>90)cache.delete(cache.keys().next().value)}return p}
+
+/* ---------- terrain ---------- */
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function demo(seed){
+const r=rng(seed);
+const lat=n=>{const a=new Float32Array((n+1)*(n+1));for(let i=0;i<a.length;i++)a[i]=r();return{n,a}};
+const sm=(L,u,v)=>{const w=L.n+1,x=u*L.n,y=v*L.n,x0=Math.min(L.n-1,x|0),y0=Math.min(L.n-1,y|0),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),A=L.a;const a=A[y0*w+x0]+(A[y0*w+x0+1]-A[y0*w+x0])*sx,b=A[(y0+1)*w+x0]+(A[(y0+1)*w+x0+1]-A[(y0+1)*w+x0])*sx;return a+(b-a)*sy};
+const oc=[3,6,12,24,48,96].map(lat),rid=lat(5),fo=lat(14),ph=r()*6.3,ph2=r()*6.3;
+const rv=u=>.56+.11*Math.sin(u*4.6+ph)+.035*Math.sin(u*15+ph2);
+const towns=[.18,.5,.82].map(u=>({u:u+(r()-.5)*.06,v:rv(u)+(r()-.5)*.02,rad:.012+r()*.012}));
+for(let y=0;y<T;y++)for(let x=0;x<T;x++){
+const u=(x+.5)/T,v=(y+.5)/T;let h=0,amp=1,tot=0;for(const L of oc){h+=sm(L,u,v)*amp;tot+=amp;amp*=.52}h/=tot;
+const rg=1-Math.abs(2*sm(rid,u,v)-1);h=h*.75+rg*rg*.35;
+const dr=Math.abs(v-rv(u));h*=.3+.7*Math.min(1,dr/.13);
+const i=y*T+x;elev[i]=35+430*Math.pow(Math.max(0,h),1.35);
+let c=0;if(dr<.0016)c=3;else{if(sm(fo,u,v)>.6&&dr>.01)c=1;for(const t of towns)if(Math.hypot(u-t.u,v-t.v)<t.rad)c=2}
+clut[i]=c;if(c===3)elev[i]=Math.min(elev[i],35+430*Math.pow(.3*Math.max(0,h),1.35))}
+geo=null;
+}
+function terrainChanged(){
+emin=1e9;emax=-1e9;for(let i=0;i<T*T;i++){if(elev[i]<emin)emin=elev[i];if(elev[i]>emax)emax=elev[i]}
+for(let j=0;j<R;j++)for(let i=0;i<R;i++){const x=(i+.5)*RCS,y=(j+.5)*RCS;cellSl[j*R+i]=Math.hypot(el(x+100,y)-el(x-100,y),el(x,y+100)-el(x,y-100))/200;cellCl[j*R+i]=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)]}
+tver++;cache.clear();sendTerrain();renderBase();
+$('terrnote').textContent=geo?`Copernicus GLO-30 terrain around ${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.`:'Sample plan on synthetic demo terrain, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.';
+$('seedlbl').textContent=geo?'':'Demo seed '+set.seed;
+}
+
+/* ---------- drawing ---------- */
+let cx=$('map').getContext('2d'),H=0,VX=0,VY=0,VS=1,ZO=0;const cv=$('map'),base=document.createElement('canvas'),ov=document.createElement('canvas');
+base.width=base.height=T;ov.width=ov.height=R;
+let W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],probe=null,ovVal=null,ovUnit='';
+function renderBase(){
+const ctx=base.getContext('2d'),im=ctx.createImageData(T,T),d=im.data,rg=emax-emin||1;
+const HS=[[0,[196,214,176]],[.45,[228,222,190]],[.8,[214,192,160]],[1,[196,182,170]]];
+const L=[-.55,-.55,.63];
+for(let y=0;y<T;y++)for(let x=0;x<T;x++){const i=y*T+x;
+const dzx=(elev[y*T+Math.min(T-1,x+1)]-elev[y*T+Math.max(0,x-1)])/(2*CS)*3,dzy=(elev[Math.min(T-1,y+1)*T+x]-elev[Math.max(0,y-1)*T+x])/(2*CS)*3;
+const nl=Math.hypot(dzx,dzy,1),sh=Math.max(0,(-dzx*L[0]-dzy*L[1]+L[2])/nl),fct=.5+.62*sh;
+let c=ramp(HS,(elev[i]-emin)/rg);const t=clut[i];
+if(t===1)c=mix(c,[112,156,98],.6);else if(t===2)c=mix(c,[168,160,156],.75);else if(t===3)c=[110,165,210];
+const ff=t===3?1:fct;d[i*4]=c[0]*ff;d[i*4+1]=c[1]*ff;d[i*4+2]=c[2]*ff;d[i*4+3]=255}
+ctx.putImageData(im,0,0);draw()}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function ramp(S,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<S.length;i++)if(t<=S[i][0]){const a=S[i-1],b=S[i];return mix(a[1],b[1],(t-a[0])/(b[0]-a[0]))}return S[S.length-1][1]}
+const MR=[[0,[240,170,40]],[.35,[60,165,75]],[1,[20,95,190]]];
+const mcol=m=>m<0||isNaN(m)?null:[...ramp(MR,m/30),170];
+function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
+function size(){const w=cv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);W=H=cv.width;VS=W/AREA;VX=VY=0;draw()}
+const mx=m=>(m-VX)*VS,my=m=>(m-VY)*VS;
+function draw(){if(!W)return;const z=ZO||W/cv.clientWidth,vw=W/VS,vh=H/VS;
+cx.imageSmoothingEnabled=true;cx.drawImage(base,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);if(ovOn)cx.drawImage(ov,VX/RCS,VY/RCS,vw/RCS,vh/RCS,0,0,W,H);
+cx.lineWidth=1*z;cx.strokeStyle='rgba(20,30,25,.22)';cx.fillStyle='rgba(20,30,25,.7)';cx.font=`600 ${10*z}px Barlow,sans-serif`;
+for(let km=5;km<50;km+=5){const p=mx(km*1000),q=my(km*1000);cx.beginPath();cx.moveTo(p,0);cx.lineTo(p,H);cx.moveTo(0,q);cx.lineTo(W,q);cx.stroke();if(p>14*z&&p<W-20*z)cx.fillText(String(km).padStart(2,'0'),p+2*z,11*z);if(q>16*z&&q<H)cx.fillText(String(50-km).padStart(2,'0'),2*z,q-3*z)}
+for(const l of lines){cx.save();cx.strokeStyle=l.c;cx.lineWidth=(l.w||2.5)*z;if(l.dash)cx.setLineDash([7*z,5*z]);cx.beginPath();cx.moveTo(mx(l.a[0]),my(l.a[1]));cx.lineTo(mx(l.b[0]),my(l.b[1]));cx.stroke();cx.restore()}
+for(const r of rings){cx.save();cx.beginPath();cx.arc(mx(r.x),my(r.y),r.r*VS,0,7);cx.fillStyle='rgba(31,95,191,.08)';cx.fill();cx.setLineDash([6*z,5*z]);cx.strokeStyle='#1f5fbf';cx.lineWidth=2*z;cx.stroke();cx.restore()}
+for(const s of st)for(const r of s.radios)if(r.bw<360){const R0=r.bw<=60?6000:4000,a0=(r.az-r.bw/2-90)*Math.PI/180,a1=(r.az+r.bw/2-90)*Math.PI/180;cx.save();cx.beginPath();cx.moveTo(mx(s.x),my(s.y));cx.arc(mx(s.x),my(s.y),R0*VS,a0,a1);cx.closePath();const en=ROLES[s.role].e;cx.fillStyle=en?'rgba(200,16,46,.22)':'rgba(31,95,191,.25)';cx.fill();cx.strokeStyle=en?'#c8102e':'#1f5fbf';cx.lineWidth=1.8*z;cx.stroke();cx.restore()}
+for(const q of ells){cx.save();cx.beginPath();cx.ellipse(mx(q.x),my(q.y),Math.max(3*z,q.A*VS),Math.max(3*z,q.B*VS),q.ang,0,7);cx.fillStyle='rgba(255,255,255,.35)';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=5*z;cx.stroke();cx.strokeStyle='#000';cx.lineWidth=2.5*z;cx.setLineDash([6*z,4*z]);cx.stroke();cx.restore();tagBox({x:q.x,y:q.y-q.A*Math.abs(Math.cos(q.ang))-q.B*Math.abs(Math.sin(q.ang)),c:'#000',mid:1,t:['DF fix 95%: '+km(q.A)+' × '+km(q.B)]},z)}
+for(const p of picks){const x=mx(p.x),y=my(p.y);cx.beginPath();cx.arc(x,y,(p.r||11)*z,0,7);cx.fillStyle=p.fill||'#16201b';cx.fill();cx.lineWidth=2*z;cx.strokeStyle=p.fill?'#000':'#fff';cx.stroke();cx.fillStyle=p.ink||'#fff';cx.font=`700 ${12*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.label,x,y+.5*z);cx.textAlign='left';cx.textBaseline='alphabetic'}
+for(const s of st)sym(s,z);
+for(const t of tags)tagBox(t,z);furniture(z);
+if(probe){const x=mx(probe[0]),y=my(probe[1]);cx.strokeStyle='#000';cx.lineWidth=2*z;cx.beginPath();cx.moveTo(x-8*z,y);cx.lineTo(x+8*z,y);cx.moveTo(x,y-8*z);cx.lineTo(x,y+8*z);cx.stroke()}}
+function tagBox(t,z){cx.save();const fs=[12*z,10.5*z];cx.font=`700 ${fs[0]}px Barlow,sans-serif`;let w=0;t.t.forEach((s,i)=>{cx.font=`${i?500:700} ${fs[i?1:0]}px Barlow,sans-serif`;w=Math.max(w,cx.measureText(s).width)});w+=14*z;const h=(t.t.length>1?34:20)*z;let x=mx(t.x)-w/2,y=t.mid?my(t.y)-h-8*z:my(t.y)-h-24*z;if(y<4*z)y=my(t.y)+24*z;x=Math.max(4*z,Math.min(W-w-4*z,x));
+cx.fillStyle='rgba(255,255,255,.94)';cx.strokeStyle=t.c;cx.lineWidth=2*z;cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,5*z);else cx.rect(x,y,w,h);cx.fill();cx.stroke();cx.fillStyle='#111';cx.textAlign='center';cx.textBaseline='top';t.t.forEach((s,i)=>{cx.font=`${i?500:700} ${fs[i?1:0]}px Barlow,sans-serif`;cx.fillStyle=i?'#444':'#111';cx.fillText(s,x+w/2,y+(i?19:4)*z)});cx.restore()}
+function furniture(z){cx.save();const r=15*z,x=W-r-8*z,y=r+18*z;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();cx.strokeStyle='#16201b';cx.lineWidth=1.5*z;cx.stroke();cx.beginPath();cx.moveTo(x,y-r*.75);cx.lineTo(x+r*.42,y+r*.55);cx.lineTo(x,y+r*.25);cx.lineTo(x-r*.42,y+r*.55);cx.closePath();cx.fillStyle='#16201b';cx.fill();cx.font=`700 ${10*z}px Barlow,sans-serif`;cx.textAlign='center';cx.fillText('N',x,y-r-3*z);
+const L=5000*VS,bx=W-L-32*z,by=H-12*z;cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(bx-4*z,by-20*z,L+40*z,26*z);cx.fillStyle='#16201b';cx.fillRect(bx,by-6*z,L,5*z);cx.textAlign='left';cx.font=`600 ${10.5*z}px Barlow,sans-serif`;cx.fillText('0',bx,by-9*z);cx.fillText('5 km',bx+L-6*z,by-9*z);cx.restore()}
+function code(s){const b=s.radios&&s.radios[0]?s.radios[0].band:'vhf';return s.role==='hq'?'HQ':s.role==='rebro'?'RB':s.role==='df'?'DF':s.role==='jam'?'J':b==='trunk'?'TN':b==='hcdr'?'H':'U'}
+function sym(s,z){const x=mx(s.x),y=my(s.y),en=ROLES[s.role].e;cx.save();cx.lineWidth=1.6*z;cx.strokeStyle='#000';
+if(en){const r=12*z;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r,y);cx.lineTo(x,y+r);cx.lineTo(x-r,y);cx.closePath();cx.fillStyle='#ff8080';cx.fill();cx.stroke()}
+else{cx.fillStyle='#80e0ff';cx.fillRect(x-14*z,y-9.5*z,28*z,19*z);cx.strokeRect(x-14*z,y-9.5*z,28*z,19*z)}
+if(s.id===sel){cx.strokeStyle='#1f5fbf';cx.lineWidth=3*z;cx.beginPath();cx.arc(x,y,20*z,0,7);cx.stroke()}
+cx.fillStyle='#000';cx.textAlign='center';cx.textBaseline='middle';cx.font=`700 ${10.5*z}px Barlow,sans-serif`;cx.fillText(code(s),x,y+.5*z);if(s.radios.length>1){cx.font=`700 ${9.5*z}px Barlow,sans-serif`;cx.textAlign='left';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText('×'+s.radios.length,x+16*z,y-6*z);cx.fillText('×'+s.radios.length,x+16*z,y-6*z);cx.textAlign='center'}
+cx.font=`600 ${11.5*z}px Barlow,sans-serif`;cx.textBaseline='top';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.strokeText(s.name,x,y+(en?14:12)*z);cx.fillText(s.name,x,y+(en?14:12)*z);cx.restore()}
+
+/* ---------- state ---------- */
+let set={...S0},st=[],nid=1,rnid=1,sel=null,mode='cov',pick={},phases=[{id:1,name:'Phase 1'}],ph=1,pnid=2,routeEdit=false;
+const RB=(band,o={})=>{const b=BANDS[band];return{id:rnid++,net:b.n,band,f:b.f,p:b.p,g:b.g,s:b.s,h:b.h,az:0,bw:360,fb:20,...o}};
+function sample(){nid=1;rnid=1;pnid=3;phases=[{id:1,name:'Occupy'},{id:2,name:'Advance'}];ph=1;
+const S=(name,role,x,y,radios)=>({id:nid++,name,role,x,y,up:0,pos:{1:[x,y],2:[x,y]},route:{},radios});
+st=[S('Bde HQ','hq',25500,31000,[RB('vhf',{net:'Bde cmd',f:46.25,h:10}),RB('hcdr',{net:'Recce',f:310,h:8}),RB('trunk',{net:'Trunk',f:4500,h:15,az:235,bw:20})]),
+S('Bn HQ','hq',21000,19500,[RB('vhf',{net:'Bde cmd',f:46.25,h:8}),RB('vhf',{net:'Bn cmd',f:52.5,h:8})]),
+S('1 Coy','unit',13000,21500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('2 Coy','unit',35000,19500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('3 Coy','unit',23500,12000,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('Recce','unit',41000,9000,[RB('hcdr',{net:'Recce',f:310})]),
+S('Trunk node','unit',7000,44000,[RB('trunk',{net:'Trunk',f:4500,az:55,bw:20})]),
+S('DF North','df',18000,1600,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
+S('DF East','df',48200,13000,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
+S('Jammer','jam',31000,2400,[RB('vhf',{net:'Jammer',f:52.5,p:200,g:6,h:8})])];
+const N=n=>st.find(q=>q.name===n);
+N('Bn HQ').up=N('Bde HQ').id;for(const n of['1 Coy','2 Coy','3 Coy'])N(n).up=N('Bn HQ').id;for(const n of['Recce','Trunk node'])N(n).up=N('Bde HQ').id;
+const mv={'Bn HQ':[22000,14500],'1 Coy':[14000,14500],'2 Coy':[33000,12500],'3 Coy':[24500,6500]};for(const n in mv)N(n).pos[2]=mv[n];
+N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
+sel=1;pick={}}
+function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
+function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
+function save(){syncPos();try{localStorage.setItem('rfplanner.v3',JSON.stringify(plan()))}catch(e){}}
+function plan(){syncPos();return{v:3,st,set,mode,pick,sel,phases,ph,pnid}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v3')||'null');if(o&&o.v===3&&Array.isArray(o.st)&&o.st.length){apply(o);return true}}catch(e){}return false}
+function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
+st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},
+radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
+set={...S0,...(o.set||{})};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
+phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
+ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
+for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}}
+const byId=id=>st.find(s=>s.id==id);
+const fr=s=>!ROLES[s.role].e;
+const ent=(s,r)=>({...r,rid:r.id,x:s.x,y:s.y,site:s,role:s.role,name:s.radios.length>1?`${s.name} · ${r.net}`:s.name});
+const ents=f=>st.flatMap(s=>s.radios.map(r=>ent(s,r))).filter(e=>!f||f(e));
+function byR(rid){for(const s of st)for(const r of s.radios)if(r.id==rid)return ent(s,r);return null}
+const rxG=e=>BANDS[e.band].g;
+function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
+function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s-set.fade}
+function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
+function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
+function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
+const det=a*c-b*b;if(!(det>1e-30))return{A:1e6,B:1e6,ang:0};const xx=c/det,yy=a/det,xy=-b/det,tr=(xx+yy)/2,ds2=Math.sqrt((xx-yy)**2/4+xy*xy),k=2.4477;return{A:k*Math.sqrt(tr+ds2),B:k*Math.sqrt(Math.max(0,tr-ds2)),ang:.5*Math.atan2(2*xy,xx-yy)}}
+const km=m=>m>=1e5?'>100 km':m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';
+
+/* ---------- status / helpers ---------- */
+function status(msg){const el2=$('status');const n=queue.length+cbs.size;if(msg!==undefined)status.m=msg;if(n){el2.textContent=`Computing… ${n} coverage map${n>1?'s':''} to go`;el2.className='busy'}else{el2.textContent=status.m||'Ready';el2.className=''}}
+function gr(x,y){let s='GR '+String(Math.round(x/100)).padStart(3,'0')+' '+String(Math.round((AREA-y)/100)).padStart(3,'0');if(geo){const ll=toLL(x,y);s+=` · ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`}return s}
+function toLL(x,y){return[geo.top-y*geo.dlat,geo.left+x*geo.dlon]}
+const ci=(x,y)=>Math.min(R-1,Math.max(0,y/RCS|0))*R+Math.min(R-1,Math.max(0,x/RCS|0));
+const ctr=i=>[(i%R+.5)*RCS,((i/R|0)+.5)*RCS];
+function legend(kind){const L=$('legend');
+if(kind==='m')L.innerHTML='<span>0</span><i style="background:linear-gradient(90deg,rgb(240,170,40),rgb(60,165,75) 35%,rgb(20,95,190))"></i><span>30+ dB margin</span>';
+else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Enemy can hear</span>';
+else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
+else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
+else if(kind==='route')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Marginal</span><i style="width:14px;height:4px;background:#c8102e"></i><span>No comms</span>';
+else L.innerHTML=''}
+const optS=(arr,v)=>arr.map(s=>`<option value="${s.id}"${s.id==v?' selected':''}>${esc(s.name)}</option>`).join('');
+const optE=(arr,v)=>arr.map(e=>`<option value="${e.rid}"${e.rid==v?' selected':''}>${esc(e.name)} (${e.f} MHz)</option>`).join('');
+const sSel=(key,label,arr)=>`<label>${label}<select data-pk="${key}">${optS(arr,pick[key])}</select></label>`;
+const eSel=(key,label,arr)=>`<label>${label}<select data-pk="${key}">${optE(arr,pick[key])}</select></label>`;
+const nIn=(key,label,step)=>`<label>${label}<input type="number" step="${step||1}" data-s="${key}" value="${set[key]}"></label>`;
+function out(h){$('out').innerHTML=h}
+function commit(v,col,unit){ovVal=v;ovUnit=unit;paint(i=>col(v[i]))}
+function ensureS(k,def,ok){const s=byId(pick[k]);if(!s||(ok&&!ok(s)))pick[k]=def?def.id:null}
+function ensureE(k,def,ok){const e=byR(pick[k]);if(!e||(ok&&!ok(e)))pick[k]=def?def.rid:null}
+const none=(m)=>{ovOn=false;ovVal=null;legend();out(`<p class="lead">${m}</p>`)};
+
+/* ---------- modes ---------- */
+const MODES={
+cov:{n:'Coverage',ctl(){const E=ents();ensureE('r',E[0]);return `<div class="grid2">${eSel('r','Radio',E)}${nIn('rxh','Receiver height (m)',.5)}</div>`},
+async run(g){const e=byR(pick.r);if(!e)return none('Add a station first.');
+const L=await getR(e,set.rxh);if(g!==gen)return;const b=BANDS[e.band],v=new Float32Array(R*R);let n=0,what;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i),pa=pat(e,x,y);
+v[i]=e.role==='df'?dBm(set.refP)+e.g-pa-set.sys-L[i]-e.s:e.role==='jam'?dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-b.s:dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-e.s-set.fade;if(v[i]>=0)n++}
+what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`Margin above ${e.s} dBm sensitivity plus ${set.fade} dB fade margin, for a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m.`;
+commit(v,mcol,'dB margin');legend('m');
+out(`<p class="lead">${esc(e.name)}: ${esc(b.n)}, ${e.f} MHz, ${e.p} W, mast ${e.h} m${e.bw<360?`, ${e.bw}° beam on ${b3(e.az)}°`:', omni'}</p><div class="big">${(n*.04).toFixed(0)} km²</div><p>covered, ${(100*n/(R*R)).toFixed(0)}% of the area. ${what}</p>`)}},
+net:{n:'Net',ctl(){const nets=[...new Set(ents(fr).map(e=>e.net))];if(!nets.includes(pick.net))pick.net=nets[0];return `<div class="grid2"><label>Net<select data-pk="net">${nets.map(n=>`<option${n===pick.net?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${nIn('rxh','Receiver height (m)',.5)}</div>`},
+async run(g){const m=ents(e=>fr(e)&&e.net===pick.net);if(!m.length)return none('No friendly radios on this net.');
+const Ls=await Promise.all(m.map(e=>getR(e,set.rxh)));if(g!==gen)return;
+const v=new Float32Array(R*R).fill(-999);let n=0;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let best=-999;for(let j=0;j<m.length;j++){const e=m[j],q=dBm(e.p)+e.g-pat(e,x,y)+rxG(e)-set.sys-e.s-set.fade-Ls[j][i];if(q>best)best=q}v[i]=best;if(best>=0)n++}
+commit(v,mcol,'dB best margin');legend('m');
+const pairs=[];for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++){const A=m[a],B=m[b],mg=linkM(A,B);pairs.push({A,B,mg});lines.push({a:[A.x,A.y],b:[B.x,B.y],c:mg>=0?'#1d7a3a':'#c8102e',dash:mg<0,w:2})}
+pairs.sort((p,q)=>q.mg-p.mg);
+out(`<p class="lead">${esc(pick.net)} net, ${m.length} radio${m.length>1?'s':''}</p><div class="big">${(100-100*n/(R*R)).toFixed(0)}%</div><p>of the area has no coverage from any net member (dead ground).</p>${pairs.length?'<h2>Direct links</h2><ul class="res">'+pairs.map(p=>`<li><span>${esc(p.A.site.name)} ↔ ${esc(p.B.site.name)}</span><span class="${p.mg>=0?'good':'bad'}">${f1(p.mg)} dB ${p.mg>=0?'works':'fails'}</span></li>`).join('')+'</ul>':''}`)}},
+int:{n:'Intercept',ctl(){const f=st.filter(fr);ensureS('s',byId(sel)&&fr(byId(sel))?byId(sel):f[0],fr);return `<div class="grid2">${sSel('s','Friendly station (all its radios)',f)}${nIn('esens','Enemy receiver sensitivity (dBm)')}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div>`},
+async run(g){const s=byId(pick.s);if(!s||!fr(s))return none('Pick a friendly station.');
+const R0=s.radios.map(r=>ent(s,r)),Ls=await Promise.all(R0.map(e=>getR(e,set.rxh)));if(g!==gen)return;
+const v=new Float32Array(R*R).fill(-999);let n=0;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let b=-999;for(let j=0;j<R0.length;j++){const e=R0[j],q=dBm(e.p)+e.g-pat(e,x,y)-set.sys-Ls[j][i]-set.esens;if(q>b)b=q}v[i]=b;if(b>=0)n++}
+commit(v,x=>x>=0?[200,20,45,Math.min(190,70+x*6)]:null,'dB above enemy sensitivity');legend('int');
+const dfs=ents(e=>e.role==='df'),hear=[];
+const li=dfs.map(d=>{let best=-999,by=null;for(const e of R0){const rx=dBm(e.p)+e.g-pat(e,d.x,d.y)+d.g-pat(d,e.x,e.y)-set.sys-ploss(e.x,e.y,e.h,d.x,d.y,d.h,e.f,set.k);if(rx>best){best=rx;by=e}}const h=best>=d.s;if(h)hear.push(d);lines.push({a:[d.x,d.y],b:[s.x,s.y],c:h?'#c8102e':'rgba(40,40,40,.45)',dash:!h,w:h?2.5:1.5});return `<li><span>${esc(d.site.name)}</span><span class="${h?'bad':'good'}">${h?'hears '+esc(by.net):'cannot hear'} (${best.toFixed(0)} dBm vs ${d.s})</span></li>`}).join('');
+const fx=fixEll(s.x,s.y,hear);if(fx&&fx.A<2e5)ells.push({x:s.x,y:s.y,...fx});
+const fixTxt=!hear.length?'<p class="good">No enemy DF site hears this station.</p>':hear.length===1?`<p><b>One DF site hears it:</b> a bearing only, no fix.</p>`:`<p><b>Fix by ${hear.length} DF sites:</b> 95% error ellipse ${km(fx.A)} × ${km(fx.B)} (bearings ±${set.dfSig}°). ${fx.A<500?'<span class="bad">Precise enough to target.</span>':fx.A<2000?'Good enough to cue a search.':'Too coarse to target directly.'}</p>`;
+out(`<p class="lead">${esc(s.name)}: ${R0.length} radio${R0.length>1?'s':''}</p><div class="big">${(n*.04).toFixed(0)} km²</div><p>where an enemy receiver at ${set.rxh} m (${set.esens} dBm) can detect at least one of its radios.</p>${fixTxt}${dfs.length?'<h2>Enemy DF sites</h2><ul class="res">'+li+'</ul>':''}<p class="note">Lower power or mast, point beams away, or site behind a crest to shrink the footprint.</p>`)}},
+site:{n:'HQ siting',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('h',hq[0],s=>s.role==='hq');return `<div class="grid2">${hq.length?sSel('h','HQ to site',hq):''}${hq.length>1?nIn('hqSep','Keep away from other HQs (km)',.5):''}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div><div class="grid2" style="margin-top:10px">${['wL','wS','wC'].map((k,i)=>`<label>${['Links to its stations','Hard for enemy DF to fix','Cover (woods, town)'][i]}: ${set[k]}<input type="range" min="0" max="100" data-s="${k}" value="${set[k]}"></label>`).join('')}</div>`},
+async run(g){const H=byId(pick.h),dfs=ents(e=>e.role==='df');
+if(!H||H.role!=='hq')return none('Add an HQ station in the Stations tab to site it.');
+const up=H.up?byId(H.up):null;let ms=st.filter(s=>fr(s)&&s!==H&&s.up===H.id),fb=false;if(up&&fr(up))ms.push(up);
+if(!ms.length){ms=st.filter(s=>(s.role==='unit'||s.role==='rebro')&&!s.up);fb=true}
+const mem=[],nolink=[];for(const M of ms){const p=pair(H,M);if(p)mem.push({M,hr:p.a,mE:ent(M,p.b)});else nolink.push(M)}
+if(!mem.length)return none(`${esc(H.name)} has no radio in common with the stations it must reach.`);
+const oth=st.filter(s=>s.role==='hq'&&s!==H),sep=Math.max(0,+set.hqSep)*1000;
+const Ls=await Promise.all(mem.map(m=>getR(m.mE,m.hr.h,m.mE.f))),Ld=await Promise.all(H.radios.map(r=>Promise.all(dfs.map(d=>getR(d,r.h,r.f)))));if(g!==gen)return;
+const n=mem.length+nolink.length,sc=new Float32Array(R*R).fill(NaN),okA=new Uint8Array(R*R),wt=(+set.wL)+(+set.wS)+(+set.wC)||1;let lo=1e9,hi=-1e9;
+const evalCell=(i,x,y)=>{let ok=0;const miss=[];for(let j=0;j<mem.length;j++){const{hr,mE}=mem[j],h={...hr,x,y},L=Ls[j][i];if(Math.min(dirM(mE,h,L),dirM(h,mE,L))>=0)ok++;else miss.push(mem[j].M.name)}
+const hd=[];for(let k=0;k<dfs.length;k++){const d=dfs[k];for(let q=0;q<H.radios.length;q++){const r=H.radios[q];if(dBm(r.p)+r.g-pat({...r,x,y},d.x,d.y)+d.g-set.sys-Ld[q][k][i]>=d.s){hd.push(d);break}}}
+const fx=fixEll(x,y,hd),sig=!hd.length?1:hd.length===1?.8:.7*Math.max(0,Math.min(1,Math.log10(fx.A/250)/Math.log10(20)));return{ok,miss:[...miss,...nolink.map(s=>s.name)],hd,fx,sig}};
+for(let i=0;i<R*R;i++){if(cellCl[i]===3||cellSl[i]>.25)continue;const[x,y]=ctr(i);if(oth.some(q=>Math.hypot(q.x-x,q.y-y)<sep))continue;
+const c=evalCell(i,x,y);okA[i]=c.ok;if(!c.ok)continue;const cov=cellCl[i]===1||cellCl[i]===2?1:0;
+const v=(set.wL*c.ok/n+set.wS*c.sig+set.wC*cov)/wt*100;sc[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
+const C=[[0,[253,235,200]],[1,[217,72,15]]];commit(sc,x=>isNaN(x)?null:[...ramp(C,(x-lo)/((hi-lo)||1)),185],'siting score');legend('site');
+rings=sep?oth.map(q=>({x:q.x,y:q.y,r:sep})):[];
+const idx=[];for(let i=0;i<R*R;i++)if(!isNaN(sc[i]))idx.push(i);idx.sort((a,b)=>sc[b]-sc[a]);
+const chosen=[];for(const i of idx){const[x,y]=ctr(i);if(x<1500||y<1500||x>AREA-1500||y>AREA-1500)continue;if(chosen.every(c=>Math.hypot(c.x-x,c.y-y)>2500))chosen.push({i,x,y,...evalCell(i,x,y)});if(chosen.length>=5)break}
+picks=chosen.map((c,k)=>({x:c.x,y:c.y,label:String(k+1)}));
+for(const m of mem)lines.push({a:[H.x,H.y],b:[m.M.x,m.M.y],c:'rgba(31,95,191,.55)',dash:true,w:1.5});
+const desc=c=>`links ${c.ok}/${n} · ${!c.hd.length?'no DF hears it':c.hd.length===1?'1 DF, bearing only':'fix '+km(c.fx.A)+' (95%)'}${c.miss.length?' · misses '+c.miss.map(esc).join(', '):''}`;
+const ci0=ci(H.x,H.y),near=oth.filter(q=>Math.hypot(q.x-H.x,q.y-H.y)<sep),cc=evalCell(ci0,H.x,H.y);
+out(`<p class="lead">Best sites for ${esc(H.name)} (${H.radios.length} radio${H.radios.length>1?'s':''}): ${n} station${n>1?'s':''} to reach${up?' including '+esc(up.name)+' above it':''}, ${dfs.length} enemy DF site${dfs.length===1?'':'s'}${oth.length&&sep?`, at least ${set.hqSep} km from ${oth.map(q=>esc(q.name)).join(', ')}`:''}</p>${fb?'<p class="note"><b>Nothing is set to report to this HQ, so it is sited against every unassigned sub-unit. Set "Reports to" in the Stations tab.</b></p>':''}
+<p>Where it is now: ${near.length?'inside the keep-away ring of '+near.map(q=>esc(q.name)).join(', ')+'; ':''}${desc(cc)}.</p><ul class="res">${chosen.map((c,k)=>`<li><span><span class="pk">${k+1}</span> ${gr(c.x,c.y)}</span><span>score ${sc[c.i].toFixed(0)} · ${desc(c)} · ${CLN[cellCl[c.i]]} · ${el(c.x,c.y).toFixed(0)} m</span><button class="btn" data-hq="${c.i}">Move ${esc(H.name)} here</button></li>`).join('')||'<li>No site reaches any of its stations. Raise masts or power, or shrink the keep-away distance.</li>'}</ul><p class="note">Signature is scored on how precisely the enemy DF sites could fix any of the HQ's radios (bearings ±${set.dfSig}°), using its antenna directions. Water and slopes over 25% are excluded.</p>`)}},
+rebro:{n:'Rebro',ctl(){const f=ents(fr);ensureE('ra',f[0],fr);ensureE('rb',f.find(e=>e.rid!=pick.ra&&e.site.id!==byR(pick.ra)?.site.id),fr);return `<div class="grid2">${eSel('ra','From',f)}${eSel('rb','To',f)}${nIn('rbMast','Rebro mast (m)',.5)}</div>`},
+async run(g){const a=byR(pick.ra),b=byR(pick.rb);if(!a||!b||a.site===b.site)return none('Pick radios at two different stations.');
+const La=await getR(a,set.rbMast),Lb=await getR(b,set.rbMast);if(g!==gen)return;
+const md=a.band===b.band?linkM(a,b):NaN;
+const v=new Float32Array(R*R);let bi=0;for(let i=0;i<R*R;i++){const[x,y]=ctr(i);v[i]=cellCl[i]===3?-999:Math.min(dBm(a.p)+a.g-pat(a,x,y)+rxG(a)-set.sys-La[i]-a.s-set.fade,dBm(b.p)+b.g-pat(b,x,y)+rxG(b)-set.sys-Lb[i]-b.s-set.fade);if(v[i]>v[bi])bi=i}
+commit(v,mcol,'dB worse-leg margin');legend('m');
+const[x,y]=ctr(bi);picks=v[bi]>=0?[{x,y,label:'R'}]:[];lines.push({a:[a.x,a.y],b:[b.x,b.y],c:md>=0?'#1d7a3a':'#c8102e',dash:!(md>=0),w:2});if(v[bi]>=0)lines.push({a:[a.x,a.y],b:[x,y],c:'#16201b',w:2},{a:[x,y],b:[b.x,b.y],c:'#16201b',w:2});
+out(`<p class="lead">${esc(a.name)} (${a.f} MHz) → ${esc(b.name)} (${b.f} MHz)</p><dl><dt>Direct link</dt><dd class="${md>=0?'good':'bad'}">${isNaN(md)?'different bands, needs a rebro with both radios':f1(md)+' dB, '+(md>=0?'works without a rebro':'needs a rebro')}</dd><dt>Best rebro site</dt><dd>${v[bi]>=0?gr(x,y)+', '+el(x,y).toFixed(0)+' m':'none found'}</dd><dt>Worse leg there</dt><dd>${f1(v[bi])} dB</dd></dl><p>Coloured ground is everywhere a rebro on a ${set.rbMast} m mast, with one radio on each net, closes both legs.</p>${v[bi]>=0?`<div class="row"><button class="btn pri" data-rb="${bi}">Add rebro here</button></div>`:''}`)}},
+jam:{n:'Jamming',ctl(){const f=ents(fr),j=ents(e=>e.role==='jam');ensureE('tx',f[0],fr);ensureE('j',j[0],e=>e.role==='jam');return `<div class="grid2">${eSel('tx','Friendly transmitter',f)}${eSel('j','Jammer',j)}${nIn('js','Jammed when J/S above (dB)')}</div>`},
+async run(g){const t=byR(pick.tx),jm=byR(pick.j);if(!t||!jm)return none('Needs a friendly transmitter and an enemy jammer.');
+const Lt=await getR(t,set.rxh),Lj=await getR(jm,set.rxh,t.f);if(g!==gen)return;
+const v=new Float32Array(R*R).fill(NaN);let cov=0,jd=0;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i),S=dBm(t.p)+t.g-pat(t,x,y)+rxG(t)-set.sys-Lt[i];if(S-t.s-set.fade<0)continue;cov++;const Jr=dBm(jm.p)+jm.g-pat(jm,x,y)+rxG(t)-set.sys-Lj[i];v[i]=Jr-S;if(v[i]>set.js)jd++}
+commit(v,x=>isNaN(x)?null:x>set.js?[200,20,45,170]:[60,165,75,150],'dB J/S');legend('jam');
+lines.push({a:[jm.x,jm.y],b:[t.x,t.y],c:'#c8102e',dash:true,w:2});
+const us=ents(e=>fr(e)&&e.site!==t.site&&e.net===t.net).map(u=>{const S=dBm(t.p)+t.g-pat(t,u.x,u.y)+u.g-pat(u,t.x,t.y)-set.sys-ploss(t.x,t.y,t.h,u.x,u.y,u.h,t.f,set.k),Jr=dBm(jm.p)+jm.g-pat(jm,u.x,u.y)+u.g-pat(u,jm.x,jm.y)-set.sys-ploss(jm.x,jm.y,jm.h,u.x,u.y,u.h,t.f,set.k),ok=S-u.s-set.fade>=0,js=Jr-S;return `<li><span>${esc(u.site.name)}</span><span class="${!ok||js>set.js?'bad':'good'}">${!ok?'out of range anyway':js>set.js?'jammed, J/S '+f1(js)+' dB':'holds, J/S '+f1(js)+' dB'}</span></li>`}).join('');
+out(`<p class="lead">${esc(jm.name)} (${jm.p} W) against ${esc(t.name)} on ${t.f} MHz</p><div class="big">${cov?(100*jd/cov).toFixed(0):0}%</div><p>of ${esc(t.name)}'s coverage is jammed (J/S above ${set.js} dB).</p>${us?'<h2>'+esc(t.net)+' net members receiving it</h2><ul class="res">'+us+'</ul>':''}`)}},
+route:{n:'Route',ctl(){const f=st.filter(fr),pi=phases.findIndex(q=>q.id===ph),wr=f.find(s=>(s.route[ph]&&s.route[ph].length)||(pi>0&&s.pos[phases[pi-1].id]&&Math.hypot(s.pos[phases[pi-1].id][0]-s.x,s.pos[phases[pi-1].id][1]-s.y)>50&&s.route[ph]));ensureS('rs',wr||f[0],fr);if(wr&&!routeEdit&&!(byId(pick.rs).route[ph]||[]).length)pick.rs=wr.id;const s=byId(pick.rs);ensureS('rt',s&&s.up?byId(s.up):f.find(q=>q!==s),q=>fr(q)&&q!==s);
+return `<div class="grid2">${sSel('rs','Moving station',f)}${sSel('rt','Keep comms with',f.filter(q=>q!==s))}</div><div class="row"><button class="btn ${routeEdit?'pri':''}" id="redit">${routeEdit?'Done drawing':'Draw route on map'}</button><button class="btn warn" id="rclear">Clear route</button></div><p class="note">The route runs from where the station was in the previous phase, through your waypoints, to where it is in this phase. ${routeEdit?'<b>Tap the map to add waypoints.</b>':''}</p>`},
+async run(g){const s=byId(pick.rs),t=byId(pick.rt);$('redit')&&($('redit').onclick=()=>{routeEdit=!routeEdit;analyse()});$('rclear')&&($('rclear').onclick=()=>{if(s){delete s.route[ph];save();analyse()}});
+if(!s||!t||s===t)return none('Pick a moving station and one to keep comms with.');ovOn=false;ovVal=null;legend('route');
+syncPos();const wp=(s.route[ph]||[]),pi=phases.findIndex(q=>q.id===ph),pv=pi>0?s.pos[phases[pi-1].id]:null,moved=pv&&Math.hypot(pv[0]-s.x,pv[1]-s.y)>50;if(!wp.length&&!moved){return out(`<p class="lead">${esc(s.name)} doesn't move into ${esc(phName())}.</p><p>Move it in this phase, or tap "Draw route on map" and tap waypoints.</p>`)}
+const p=pair(s,t);if(!p)return none(`${esc(s.name)} and ${esc(t.name)} have no radio in common.`);
+const alts=st.filter(q=>fr(q)&&q!==s&&q!==t).map(q=>{const r=q.radios.find(r=>r.net===p.a.net&&Math.abs(r.f-p.a.f)<.0125);return r?ent(q,r):null}).filter(Boolean);
+const pts=pv?[pv,...wp,[s.x,s.y]]:[[s.x,s.y],...wp];const sm=[];let tot=0;
+for(let k=1;k<pts.length;k++){const[a0,a1]=pts[k-1],[b0,b1]=pts[k],d=Math.hypot(b0-a0,b1-a1),n=Math.max(1,Math.ceil(d/250));for(let j=(k===1?0:1);j<=n;j++){const u=j/n;sm.push({x:a0+(b0-a0)*u,y:a1+(b1-a1)*u,d:tot+d*u})}tot+=d}
+const T0=ent(t,p.b);
+for(const q of sm){const me={...p.a,x:q.x,y:q.y};q.m=linkM(me,T0);let bm=-999,bv=null;for(const a of alts){const m=linkM(me,a);if(m>bm){bm=m;bv=a}}q.alt=bm;q.via=bv}
+for(let k=1;k<sm.length;k++){const q=sm[k],c=q.m>=6?'#1d8a43':q.m>=0?'#d98e04':'#c8102e';lines.push({a:[sm[k-1].x,sm[k-1].y],b:[q.x,q.y],c,w:5})}
+picks=wp.map((w,k)=>({x:w[0],y:w[1],label:String(k+1),r:8,fill:'#fff',ink:'#000'}));
+const gaps=[];let cur=null;for(const q of sm){if(q.m<0){if(!cur){cur={a:q.d,b:q.d,alt:Infinity,via:new Set()};gaps.push(cur)}cur.b=q.d;if(q.alt>=0)q.via&&cur.via.add(q.via.site.name);else cur.alt=Math.min(cur.alt,q.alt)}else cur=null}
+const okp=sm.filter(q=>q.m>=0).length/sm.length*100;
+out(`<p class="lead">${esc(s.name)} on ${esc(p.a.net)} (${p.a.f} MHz) to ${esc(t.name)}, ${(tot/1000).toFixed(1)} km route in ${esc(phName())}</p><div class="big">${okp.toFixed(0)}%</div><p>of the route keeps comms with ${esc(t.name)}.</p>${gaps.length?'<h2>Dead stretches</h2><ul class="res">'+gaps.map(g=>`<li><span>${(g.a/1000).toFixed(1)}–${(g.b/1000).toFixed(1)} km</span><span class="${g.alt>=0||g.via.size?'':'bad'}">${g.via.size&&g.alt===Infinity?'covered via '+[...g.via].map(esc).join(', '):g.via.size?'partly covered via '+[...g.via].map(esc).join(', '):'no comms: plan a rebro or step-up'}</span></li>`).join('')+'</ul><p class="note">Use the Rebro tool to find a relay site for a gap.</p>':'<p class="good">Comms hold the whole way.</p>'}`)}},
+freq:{n:'Frequencies',ctl(){return `<div class="grid2">${nIn('coSep','Co-site separation needed (%)',.5)}${nIn('chW','Channel width (kHz)',.5)}</div>`},
+async run(g){ovOn=false;ovVal=null;legend();const iss=[],ok=[],cw=set.chW/1000;
+for(const s of st.filter(fr)){const R0=s.radios;if(R0.length<2)continue;let bad=0;
+for(let a=0;a<R0.length;a++)for(let b=a+1;b<R0.length;b++){const A=R0[a],B=R0[b],sep=Math.abs(A.f-B.f)/Math.min(A.f,B.f)*100;
+if(sep<set.coSep){iss.push(`<b>${esc(s.name)}</b>: ${esc(A.net)} ${A.f} and ${esc(B.net)} ${B.f} MHz are only ${sep.toFixed(1)}% apart (need ${set.coSep}%).`);bad++}
+for(const[X,Y]of[[A,B],[B,A]])for(let n=2;n<=5;n++)if(Math.abs(n*X.f-Y.f)<=cw*n){iss.push(`<b>${esc(s.name)}</b>: harmonic ${n}× of ${esc(X.net)} (${(n*X.f).toFixed(3)} MHz) lands on ${esc(Y.net)} ${Y.f} MHz.`);bad++}}
+for(let a=0;a<R0.length;a++)for(let b=0;b<R0.length;b++){if(a===b)continue;const im=2*R0[a].f-R0[b].f;for(let c=0;c<R0.length;c++){if(c===a||c===b)continue;if(Math.abs(im-R0[c].f)<=cw){iss.push(`<b>${esc(s.name)}</b>: intermod 2×${R0[a].f} − ${R0[b].f} = ${im.toFixed(3)} MHz lands on ${esc(R0[c].net)} ${R0[c].f} MHz.`);bad++}}}
+if(!bad)ok.push(esc(s.name))}
+const nets={};for(const e of ents(fr)){(nets[e.net]=nets[e.net]||[]).push(e)}const nn=Object.keys(nets);
+for(let a=0;a<nn.length;a++)for(let b=a+1;b<nn.length;b++){const A=nets[nn[a]],B=nets[nn[b]];if(!A.some(x=>B.some(y=>Math.abs(x.f-y.f)<cw)))continue;let reach=null;for(const x of A)for(const y of B)if(x.site!==y.site&&Math.abs(x.f-y.f)<cw){const L=ploss(x.x,x.y,x.h,y.x,y.y,y.h,x.f,set.k);if(dirM(x,y,L)>=0&&!reach)reach=[x,y]}
+iss.push(reach?`<b>${esc(nn[a])}</b> and <b>${esc(nn[b])}</b> share a frequency and overlap: ${esc(reach[0].site.name)} reaches ${esc(reach[1].site.name)}.`:`${esc(nn[a])} and ${esc(nn[b])} share a frequency but don't reach each other, so reuse looks safe.`)}
+for(const n of nn){const fs=new Set(nets[n].map(e=>e.f));if(fs.size>1)iss.push(`<b>${esc(n)}</b> net has radios on different frequencies (${[...fs].join(', ')} MHz).`)}
+out(`<p class="lead">${iss.length?iss.length+' thing'+(iss.length>1?'s':'')+' to check':'No frequency conflicts found'}</p>${iss.length?'<ul class="res">'+iss.map(t=>`<li><span>${t}</span></li>`).join('')+'</ul>':''}${ok.length?`<p class="good">Co-site clear: ${ok.join(', ')}</p>`:''}<p class="note">Checks: co-site separation between radios at the same station, harmonics 2–5×, third-order intermod (2f₁ − f₂) within one channel, and nets sharing a frequency within radio range. The separation figure is a planning rule of thumb: set it from your equipment's co-siting guidance.</p>`)}},
+prof:{n:'Path profile',ctl(){const E=ents();ensureE('pa',E.find(e=>e.site.role==='hq'&&e.band==='trunk')||E.find(e=>e.site.role==='hq')||E[0]);const A=byR(pick.pa);ensureE('pb',E.find(e=>e.band===A?.band&&e.site.id!==A?.site.id)||E.find(e=>e.site.id!==A?.site.id));return `<div class="grid2">${eSel('pa','From (transmits)',E)}${eSel('pb','To (receives)',E)}</div>`},
+async run(g){const a=byR(pick.pa),b=byR(pick.pb);ovOn=false;ovVal=null;legend();if(!a||!b||a.site===b.site)return out('<p class="lead">Pick radios at two different stations.</p>');
+const c=pathCalc(a,b);lastPath=c;pathDecor(c);
+out(`${c.note?`<p class="note"><b>${esc(c.note)}</b></p>`:''}<div class="prof">${profLegend()}${profSvg(c,Math.max(300,$('out').clientWidth||600))}</div><p class="note">Terrain sampled every ${c.step.toFixed(0)} m. Earth curvature k = ${(+set.k).toFixed(2)}.</p>${pathHTML(c)}<div class="row"><button class="btn pri" id="openrep">Open path report</button></div>`);
+$('openrep').onclick=()=>openReport(c)}}
+};
+const phName=()=>(phases.find(p=>p.id===ph)||{}).name||'';
+
+/* ---------- path analysis + report ---------- */
+let lastPath=null;
+function pathCalc(a,b){const note=a.band!==b.band?`${a.name} and ${b.name} use different bands, so this is analysed as a ${BANDS[b.band].n} link on ${b.f} MHz with ${b.name}'s radio at both ends.`:'';if(note)a={...a,f:b.f,p:b.p,g:b.g,s:b.s};const n=200,dx=b.x-a.x,dy=b.y-a.y,D=Math.max(30,Math.hypot(dx,dy)),Dk=D/1000,ae=6371*set.k,lam=299.792458/a.f;
+const hts=el(a.x,a.y)+(+a.h),hrs=el(b.x,b.y)+(+b.h),pts=[];let wf=null,wd=null;
+for(let i=0;i<=n;i++){const t=i/n,d=t*Dk,x=a.x+dx*t,y=a.y+dy*t,g=el(x,y),gc=g+500*d*(Dk-d)/ae,los=hts+(hrs-hts)*t,d1=t*D,d2=D-d1,F=i&&i<n?Math.sqrt(lam*d1*d2/D):0,p={t,d,x,y,g,gc,los,F};pts.push(p);
+if(i&&i<n){p.c60=(los-gc)-.6*F;p.v=(gc-los)*Math.sqrt(2*D/(lam*d1*d2));if(!wf||p.c60<wf.c60)wf=p;if(!wd||p.v>wd.v)wd=p}}
+const o={},L=ploss(a.x,a.y,a.h,b.x,b.y,b.h,a.f,set.k,o),pp=pat(a,b.x,b.y)+pat(b,a.x,a.y),rx=dBm(a.p)+a.g+b.g-pp-set.sys-L,thr=b.s+set.fade,mg=rx-thr;
+const stat=mg<0?'POOR':mg<6?'MARGINAL':'GOOD',col=mg<0?'#c8102e':mg<6?'#d98e04':'#1d8a43',brg=Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360)%360;
+return{a,b,pts,D,Dk,lam,hts,hrs,o,L,rx,thr,mg,stat,col,wf,wd,brg,rbrg:(brg+180)%360,pmin:a.p*Math.pow(10,-mg/10),step:D/n,when:new Date(),note,pp}}
+const b3=n=>String(n).padStart(3,'0');
+function pathDecor(c){const{a,b}=c;lines=[{a:[a.x,a.y],b:[b.x,b.y],c:c.col,w:4}];
+picks=[{x:c.wf.x,y:c.wf.y,label:'F',fill:'#f5c518',ink:'#000',r:9},{x:c.wd.x,y:c.wd.y,label:'D',fill:'#e0384f',ink:'#fff',r:9}];
+tags=[{x:a.x,y:a.y,c:'#1f5fbf',t:[gr(a.x,a.y).replace(/ ·.*/,''),`ground ${el(a.x,a.y).toFixed(0)} m · mast ${a.h} m`]},{x:b.x,y:b.y,c:'#0f766e',t:[gr(b.x,b.y).replace(/ ·.*/,''),`ground ${el(b.x,b.y).toFixed(0)} m · mast ${b.h} m`]},{x:(a.x+b.x)/2,y:(a.y+b.y)/2,c:c.col,mid:1,t:[`${c.Dk.toFixed(2)} km · ${b3(c.brg)}°`]}]}
+function profLegend(){return `<div class="plg"><span><i style="background:#b3a26e"></i>Terrain</span><span><i class="dl" style="border-color:#c8102e"></i>Terrain + earth curvature (k=${(+set.k).toFixed(2)})</span><span><i style="background:#111;height:2px"></i>Line of sight</span><span><i style="background:rgba(80,120,230,.28);border:1px solid rgba(60,100,210,.7)"></i>1st Fresnel zone (100%)</span><span><i class="dl" style="border-color:#c2185b"></i>60% required</span></div>`}
+function profSvg(c,Wd){const Hd=Math.round(Math.min(320,Math.max(230,Wd*.42))),pl=50,pr=12,pt=10,pb=42,P=c.pts;
+let lo=Math.min(...P.map(p=>p.g)),hi=Math.max(c.hts,c.hrs,...P.map(p=>p.los+p.F),...P.map(p=>p.gc));const span=hi-lo,gs=span>600?200:span>250?100:span>100?50:20;lo=Math.floor((lo-5)/gs)*gs;hi=Math.ceil((hi+5)/gs)*gs;
+const X=d=>pl+(Wd-pl-pr)*d/c.Dk,Y=h=>pt+(Hd-pt-pb)*(1-(h-lo)/(hi-lo)),f=v=>v.toFixed(1),ln=(k)=>P.map((p,i)=>`${i?'L':'M'}${f(X(p.d))},${f(Y(k(p)))}`).join('');
+const xs=c.Dk>40?10:c.Dk>20?5:c.Dk>8?2:c.Dk>3?1:.5;let gl='';
+for(let h=lo;h<=hi;h+=gs)gl+=`<line x1="${pl}" x2="${Wd-pr}" y1="${f(Y(h))}" y2="${f(Y(h))}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${f(Y(h)+4)}" font-size="11" text-anchor="end" fill="currentColor">${h}</text>`;
+for(let d=0;d<=c.Dk+1e-9;d+=xs)gl+=`<line y1="${pt}" y2="${Hd-pb}" x1="${f(X(d))}" x2="${f(X(d))}" stroke="currentColor" stroke-opacity=".12"/><text x="${f(X(d))}" y="${Hd-pb+15}" font-size="11" text-anchor="middle" fill="currentColor">${+d.toFixed(1)}</text>`;
+const fz=ln(p=>p.los+p.F)+[...P].reverse().map(p=>`L${f(X(p.d))},${f(Y(p.los-p.F))}`).join('')+'Z';
+const ter=`M${X(0)},${Y(lo)}`+P.map(p=>`L${f(X(p.d))},${f(Y(p.g))}`).join('')+`L${X(c.Dk)},${Y(lo)}Z`;
+const mk=(p,L,fill,ink,txt,dy)=>`<circle cx="${f(X(p.d))}" cy="${f(Y(p.gc))}" r="8" fill="${fill}" stroke="#000"/><text x="${f(X(p.d))}" y="${f(Y(p.gc)+4)}" font-size="11" font-weight="700" text-anchor="middle" fill="${ink}">${L}</text><text x="${f(Math.min(Wd-pr-2,Math.max(pl+2,X(p.d))))}" y="${f(Y(p.gc)+dy)}" font-size="11.5" font-weight="700" text-anchor="${X(p.d)>Wd*.6?'end':X(p.d)<Wd*.3?'start':'middle'}" fill="currentColor" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${txt}</text>`;
+const fc=c.wf.c60,dl=J(c.wd.v);
+return `<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Terrain profile from ${esc(c.a.name)} to ${esc(c.b.name)}"><defs><clipPath id="pc${Wd}"><rect x="${pl}" y="${pt}" width="${Wd-pl-pr}" height="${Hd-pt-pb}"/></clipPath></defs>${gl}<g clip-path="url(#pc${Wd})"><rect x="${pl}" y="${pt}" width="${Wd-pl-pr}" height="${Hd-pt-pb}" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+<path d="${fz}" fill="rgba(80,120,230,.22)" stroke="rgba(60,100,210,.6)"/><path d="${ln(p=>p.los+.6*p.F)}" fill="none" stroke="#c2185b" stroke-dasharray="5 4"/><path d="${ln(p=>p.los-.6*p.F)}" fill="none" stroke="#c2185b" stroke-dasharray="5 4"/>
+<path d="${ter}" fill="#b3a26e" stroke="#7d6b3c"/><path d="${ln(p=>p.gc)}" fill="none" stroke="#c8102e" stroke-width="1.3" stroke-dasharray="4 3"/>
+<line x1="${X(0)}" y1="${f(Y(c.hts))}" x2="${X(c.Dk)}" y2="${f(Y(c.hrs))}" stroke="#111" stroke-width="2"/></g>
+<text x="${X(0)+5}" y="${f(Y(c.hts)-7)}" font-size="12" font-weight="700" fill="currentColor" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(c.a.name)} ${c.a.h} m AGL · ${el(c.a.x,c.a.y).toFixed(0)} m AMSL</text>
+<text x="${X(c.Dk)-5}" y="${f(Y(c.hrs)-7)}" font-size="12" font-weight="700" text-anchor="end" fill="currentColor" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(c.b.name)} ${c.b.h} m AGL · ${el(c.b.x,c.b.y).toFixed(0)} m AMSL</text>
+${mk(c.wf,'F','#f5c518','#000',`F: ${f1(fc)} m clearance at ${c.wf.d.toFixed(1)} km`,-14)}${mk(c.wd,'D','#e0384f','#fff',`D: ${dl.toFixed(1)} dB knife-edge at ${c.wd.d.toFixed(1)} km`,24)}
+<text x="${(pl+Wd-pr)/2}" y="${Hd-6}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Distance from ${esc(c.a.name)} (km)</text><text transform="translate(13 ${(pt+Hd-pb)/2}) rotate(-90)" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Elevation AMSL (m)</text></svg>`}
+function pathHTML(c){const{a,b,o}=c,fp=c.wf.c60>=0;
+return `<div class="pill" style="background:${c.col}">${c.stat} ${f1(c.mg)} dB</div><dl>
+<dt>Distance</dt><dd>${c.Dk.toFixed(2)} km</dd><dt>Bearing (forward / reverse)</dt><dd>${b3(c.brg)}° / ${b3(c.rbrg)}°</dd>
+<dt>Free-space / plane-earth loss</dt><dd>${o.fs.toFixed(1)} / ${o.pe.toFixed(1)} dB</dd><dt>Diffraction (Bullington)</dt><dd>${o.Ld.toFixed(1)} dB (v = ${o.v.toFixed(2)})</dd><dt>Clutter, both ends</dt><dd>${o.cc} dB</dd>${c.pp>0?`<dt>Off-beam antenna loss</dt><dd>${c.pp.toFixed(1)} dB</dd>`:''}<dt>System loss</dt><dd>${set.sys} dB</dd><dt>Total path loss</dt><dd>${c.L.toFixed(1)} dB</dd>
+<dt>Received level</dt><dd>${c.rx.toFixed(1)} dBm</dd><dt>Threshold (sensitivity + fade)</dt><dd>${c.thr.toFixed(1)} dBm</dd><dt>Link margin</dt><dd style="color:${c.col}">${f1(c.mg)} dB</dd>
+<dt>Fresnel 60%, worst point</dt><dd class="${fp?'good':'bad'}">${f1(c.wf.c60)} m at ${c.wf.d.toFixed(2)} km (${fp?'PASS':'FAIL'})</dd><dt>Min Tx power for 0 dB margin</dt><dd>${c.pmin<1?(c.pmin*1000).toFixed(1)+' mW':c.pmin.toFixed(2)+' W'} (${dBm(c.pmin).toFixed(1)} dBm)</dd></dl>
+<h2>Critical points</h2><div class="scroll"><table><thead><tr><th>Point</th><th>Grid ref</th><th>Position</th><th>Detail</th></tr></thead><tbody>
+<tr><td><b>Worst Fresnel (F)</b></td><td>${gr(c.wf.x,c.wf.y)}</td><td>${c.wf.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wf.g.toFixed(0)} m AMSL</td><td>${f1(c.wf.c60)} m at the 60% zone (${fp?'PASS':'FAIL'})</td></tr>
+<tr><td><b>Worst knife-edge (D)</b></td><td>${gr(c.wd.x,c.wd.y)}</td><td>${c.wd.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wd.g.toFixed(0)} m AMSL</td><td>v = ${c.wd.v.toFixed(2)}, ${J(c.wd.v).toFixed(1)} dB on its own; terrain ${f1(c.wd.gc-c.wd.los)} m ${c.wd.gc>=c.wd.los?'above':'relative to'} the line of sight (incl. curvature)</td></tr></tbody></table></div>`}
+function mapCrop(c){const{a,b}=c,px=[Math.min(a.x,b.x),Math.max(a.x,b.x)],py=[Math.min(a.y,b.y),Math.max(a.y,b.y)],pad=Math.max(2500,.2*Math.max(px[1]-px[0],py[1]-py[0]));
+let w=Math.max(px[1]-px[0]+2*pad,1.5*(py[1]-py[0]+2*pad),9000);w=Math.min(AREA,w);let h=w/1.5;
+let x0=(px[0]+px[1])/2-w/2,y0=(py[0]+py[1])/2-h/2;x0=Math.max(0,Math.min(AREA-w,x0));y0=Math.max(0,Math.min(AREA-h,y0));
+const o=document.createElement('canvas');o.width=1500;o.height=1000;const sv={cx,W,H,VX,VY,VS,ZO,probe};
+cx=o.getContext('2d');W=1500;H=1000;VX=x0;VY=y0;VS=1500/w;ZO=1.7;probe=null;
+try{draw()}finally{({cx,W,H,VX,VY,VS,ZO,probe}=sv)}return o.toDataURL('image/jpeg',.9)}
+function openReport(c){draw();const{a,b,o}=c,img=mapCrop(c),ll=s=>geo?toLL(s.x,s.y).map(v=>v.toFixed(5)).join(', '):'—';
+const site=(lab,s,rx)=>`<tr><td><b>${lab}</b> ${esc(s.name)}</td><td>${gr(s.x,s.y).replace(/ ·.*/,'')}</td><td>${ll(s)}</td><td>${el(s.x,s.y).toFixed(0)} m AMSL</td><td>${s.h} m above ground<br>${(el(s.x,s.y)+(+s.h)).toFixed(0)} m AMSL at antenna</td></tr>`;
+$('repbody').innerHTML=`<header class="rh"><div><h1>RF path analysis report</h1><p>${esc(a.name)} to ${esc(b.name)} · ${c.when.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><p><b>${a.f} MHz · ${(+a.p).toFixed(2)} W</b></p></div><div class="pill big2" style="background:${c.col}">${c.stat}<small>direct path</small></div></header>
+${c.note?`<p class="sum"><b>${esc(c.note)}</b></p>`:''}<p class="sum">${esc(a.name)} to ${esc(b.name)}: ${c.Dk.toFixed(2)} km · bearing ${b3(c.brg)}° (reverse ${b3(c.rbrg)}°)<br>Received ${c.rx.toFixed(1)} dBm vs threshold ${c.thr.toFixed(1)} dBm = margin ${f1(c.mg)} dB<br>Fresnel 60%: ${c.wf.c60>=0?'PASS':'FAIL'} (worst ${f1(c.wf.c60)} m, ${c.wf.d.toFixed(1)} km from ${esc(a.name)})</p>
+<h2>Sites</h2><div class="scroll"><table><thead><tr><th>Site</th><th>Grid ref</th><th>Lat, long</th><th>Ground</th><th>Antenna</th></tr></thead><tbody>${site('Tx',a)}${site('Rx',b)}</tbody></table></div>
+<h2>Map</h2><figure class="rmap"><img src="${img}" alt="Map of the path from ${esc(a.name)} to ${esc(b.name)}"><figcaption><span><i style="background:#1d8a43"></i>Link good</span><span><i style="background:#d98e04"></i>Link marginal</span><span><i style="background:#c8102e"></i>Link poor</span><span><b class="dot" style="background:#f5c518">F</b>Worst Fresnel point</span><span><b class="dot" style="background:#e0384f;color:#fff">D</b>Worst knife-edge point</span><br>${geo?'Copernicus GLO-30 terrain':'Synthetic demo terrain'}, 5 km grid squares, north up.</figcaption></figure>
+<h2>Terrain profile: ${esc(a.name)} to ${esc(b.name)}, ${c.Dk.toFixed(2)} km</h2><div class="prof">${profLegend()}${profSvg(c,760)}</div>
+<h2>Link results</h2>${pathHTML(c).replace(/^<div class="pill"[^>]*>[^<]*<\/div>/,'')}
+<h2>Parameters used</h2><dl><dt>Frequency</dt><dd>${a.f} MHz (wavelength ${c.lam.toFixed(2)} m)</dd><dt>Tx power</dt><dd>${(+a.p).toFixed(2)} W (${dBm(a.p).toFixed(1)} dBm)</dd><dt>Antenna gain Tx / Rx</dt><dd>${a.g} / ${b.g} dBi</dd><dt>Rx sensitivity</dt><dd>${b.s} dBm</dd><dt>Fade margin</dt><dd>${set.fade} dB</dd><dt>System loss</dt><dd>${set.sys} dB</dd><dt>Earth curvature (k)</dt><dd>${(+set.k).toFixed(3)}</dd><dt>Fresnel requirement</dt><dd>60% of 1st zone</dd></dl>
+<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Link margin is the received level minus (sensitivity + fade margin). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>${geo?'Terrain is Copernicus GLO-30, a surface model, resampled to 100 m; trees and buildings may be in the heights.':'Terrain is synthetic demo terrain, not a real place.'} Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
+$('report').hidden=false;$('report').scrollTop=0;$('repclose').focus()}
+$('repclose').addEventListener('click',()=>{$('report').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=true});
+
+/* ---------- UI ---------- */
+let tmr=0;
+function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
+async function analyse(){const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];status.m='Ready';
+renderModes();$('ctl').innerHTML=MODES[mode].ctl();status();
+try{await MODES[mode].run(g)}catch(e){status('Error: '+e.message);console.error(e)}
+if(g===gen){status();draw();showProbe()}}
+function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;save();analyse()});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();schedule()}
+else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.s){set[t.dataset.s]=+t.value;t.parentNode.firstChild.textContent=t.parentNode.firstChild.textContent.replace(/\d+$/,t.value);save();schedule()}});
+$('out').addEventListener('click',e=>{const h=e.target.closest('[data-hq]'),r=e.target.closest('[data-rb]');
+if(h){const[x,y]=ctr(+h.dataset.hq);const hq=byId(pick.h);if(!hq)return;hq.x=x;hq.y=y;sel=hq.id;save();renderList();analyse()}
+if(r){const a=byR(pick.ra),b=byR(pick.rb),[x,y]=ctr(+r.dataset.rb);if(!a||!b)return;const cp=e=>RB(e.band,{net:e.net,f:e.f,p:e.p,s:e.s,h:set.rbMast});const s=newSite('rebro','Rebro '+(st.filter(q=>q.role==='rebro').length+1),x,y,a.f===b.f&&a.net===b.net?[cp(a)]:[cp(a),cp(b)]);s.up=a.site.role==='hq'?a.site.id:a.site.up||0;sel=s.id;save();renderList();mode='net';pick.net=a.net;analyse()}});
+function newSite(role,name,x,y,radios){const s={id:nid++,name,role,x,y,up:0,pos:{},route:{},radios:radios||[defRadio(role)]};for(const p of phases)s.pos[p.id]=[x,y];st.push(s);return s}
+function defRadio(role){return role==='df'?RB('vhf',{net:'DF',h:10,g:3,s:-120}):role==='jam'?RB('vhf',{net:'Jammer',p:200,g:6,h:8}):role==='hq'||role==='rebro'?RB('vhf',{net:'Command',h:10}):RB('vhf',{net:'Command'})}
+
+/* phases */
+function renderPhases(){$('phsel').innerHTML=phases.map(p=>`<option value="${p.id}"${p.id===ph?' selected':''}>${esc(p.name)}</option>`).join('');$('phname').value=phName();$('phdel').disabled=phases.length<2}
+$('phsel').addEventListener('change',e=>{setPhase(+e.target.value);routeEdit=false;save();renderPhases();renderList();analyse()});
+$('phname').addEventListener('change',e=>{const p=phases.find(p=>p.id===ph);if(p&&e.target.value.trim()){p.name=e.target.value.trim().slice(0,40);save();renderPhases();if(mode==='route')analyse()}});
+$('phadd').addEventListener('click',()=>{syncPos();const id=pnid++;phases.push({id,name:'Phase '+(phases.length+1)});for(const s of st)s.pos[id]=[s.x,s.y];ph=id;save();renderPhases();renderList();analyse()});
+$('phdel').addEventListener('click',()=>{if(phases.length<2)return;const id=ph;phases=phases.filter(p=>p.id!==id);for(const s of st){delete s.pos[id];delete s.route[id]}ph=phases[0].id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}}save();renderPhases();renderList();analyse()});
+
+/* tabs */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+b.dataset.t;if(b.dataset.t==='set')fillSet()});
+function fillSet(){for(const i of document.querySelectorAll('#p-set [data-s]'))i.value=i.tagName==='SELECT'?String(set[i.dataset.s]):set[i.dataset.s];const ks=$('p-set').querySelector('[data-s=k]');if(![...ks.options].some(o=>o.value===String(set.k)))ks.value='1.333'}
+
+/* stations list + editor */
+function renderList(){$('slist').innerHTML=st.map(s=>{const e=ROLES[s.role].e;return `<li><button data-id="${s.id}" aria-current="${s.id===sel}"><span class="sy ${e?'e':'f'}"><b>${code(s)}</b></span><span><b>${esc(s.name)}</b><small>${ROLES[s.role].n}${s.up&&byId(s.up)?' → '+esc(byId(s.up).name):''} · ${s.radios.map(r=>esc(r.net)+' '+r.f).join(', ')} MHz · ${gr(s.x,s.y)}</small></span></button></li>`}).join('');renderEdit()}
+function renderEdit(){const s=byId(sel);if(!s){$('edit').innerHTML='';return}
+const rf=(r,k,l,st2)=>`<label>${l}<input type="number" step="${st2}" data-rf="${k}" data-rid="${r.id}" value="${r[k]}"></label>`;
+$('edit').innerHTML=`<h2>Edit ${esc(s.name)}</h2><div class="grid2"><label>Name<input data-f="name" value="${esc(s.name)}"></label><label>Role<select data-f="role">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===s.role?' selected':''}>${r.n}</option>`).join('')}</select></label>${fr(s)?`<label>Reports to<select data-f="up"><option value="0">None</option>${st.filter(q=>q.role==='hq'&&q!==s).map(q=>`<option value="${q.id}"${q.id===s.up?' selected':''}>${esc(q.name)}</option>`).join('')}</select></label>`:''}</div>
+<p class="note">${gr(s.x,s.y)}, ground ${el(s.x,s.y).toFixed(0)} m, ${CLN[clut[Math.min(T-1,s.y/CS|0)*T+Math.min(T-1,s.x/CS|0)]]}. Position is for ${esc(phName())}; drag it on the map to move.</p>
+${s.radios.map((r,i)=>`<fieldset class="radio"><legend>Radio ${i+1}${r.bw<360?` · ${r.bw}° beam`:' · omni'}</legend><div class="grid2"><label>Net<input data-rf="net" data-rid="${r.id}" value="${esc(r.net)}"></label><label>Band preset<select data-rf="band" data-rid="${r.id}">${Object.entries(BANDS).map(([k,b])=>`<option value="${k}"${k===r.band?' selected':''}>${b.n} (${b.lo}–${b.hi} MHz)</option>`).join('')}</select></label>${rf(r,'f','Frequency (MHz)',.0125)}${rf(r,'p','Power (W)',1)}${rf(r,'h','Mast height (m)',.5)}${rf(r,'g','Antenna gain (dBi)',.5)}${rf(r,'s','Sensitivity (dBm)',1)}${rf(r,'bw','Beamwidth (°, 360 = omni)',1)}${r.bw<360?rf(r,'az','Pointing (° true)',1)+rf(r,'fb','Front-to-back (dB)',1):''}</div>${s.radios.length>1?`<div class="row"><button class="btn warn" data-delr="${r.id}">Remove this radio</button></div>`:''}</fieldset>`).join('')}
+<div class="row"><button class="btn" id="addr">Add a radio</button><button class="btn warn" id="delbtn">Delete station</button></div>`;
+$('delbtn').onclick=()=>{st=st.filter(q=>q.id!==s.id);for(const q of st)if(q.up===s.id)q.up=0;sel=st[0]?st[0].id:null;save();renderList();analyse()};
+$('addr').onclick=()=>{s.radios.push(RB('vhf',{net:'New net'}));save();renderList();analyse()};
+for(const b of $('edit').querySelectorAll('[data-delr]'))b.onclick=()=>{s.radios=s.radios.filter(r=>r.id!=b.dataset.delr);save();renderList();analyse()}}
+function editField(t){const s=byId(sel);if(!s)return;const k=t.dataset.f;
+if(k==='name')s.name=t.value.slice(0,40)||s.name;else if(k==='role')s.role=t.value;else if(k==='up')s.up=+t.value||0;
+save();renderList();analyse()}
+function editRadio(t){const s=byId(sel);if(!s)return;const r=s.radios.find(r=>r.id==t.dataset.rid);if(!r)return;const k=t.dataset.rf;
+if(k==='band'){const b=BANDS[t.value];Object.assign(r,{band:t.value,f:b.f,p:b.p,g:b.g,s:s.role==='df'?-120:b.s});if(fr(s))r.h=b.h}
+else if(k==='net')r.net=t.value.trim().slice(0,30)||r.net;
+else{let v=+t.value;if(!isFinite(v))return;if(k==='f'){const b=BANDS[r.band];if(v<b.lo||v>b.hi){v=Math.min(b.hi,Math.max(b.lo,v));t.value=v}}if((k==='p'||k==='h')&&v<=0)v=.1;if(k==='bw')v=Math.min(360,Math.max(1,v));if(k==='az')v=((v%360)+360)%360;if(k==='fb')v=Math.max(0,v);r[k]=v}
+save();renderList();analyse()}
+$('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=+b.dataset.id;const s=byId(sel);if(mode==='cov'&&s)pick.r=s.radios[0].id;save();renderList();draw();if(mode==='cov')analyse()});
+let addRole=null;
+$('addbtn').addEventListener('click',()=>{addRole=addRole?null:$('newrole').value;$('addbtn').textContent=addRole?'Tap the map to place…':'Add, then tap map';status(addRole?'Tap the map to place the new station':'Ready')});
+
+/* map pointer */
+let drag=null;
+function evm(e){const r=cv.getBoundingClientRect();return[Math.min(AREA-1,Math.max(1,(e.clientX-r.left)/r.width*AREA)),Math.min(AREA-1,Math.max(1,(e.clientY-r.top)/r.height*AREA)),r.width]}
+cv.addEventListener('pointerdown',e=>{const[x,y,w]=evm(e);
+if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);sel=s.id;addRole=null;$('addbtn').textContent='Add, then tap map';save();renderList();analyse();return}
+if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
+const rad=20/w*AREA;let hit=null,bd=1e9;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<rad&&d<bd){bd=d;hit=s}}
+if(hit){sel=hit.id;drag={s:hit,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(err){}renderList();draw()}
+else{probe=[x,y];showProbe();draw()}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;draw()});
+const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m){save();renderList();analyse()}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);let t=`${gr(x,y)} · ${el(x,y).toFixed(0)} m · ${CLN[clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)]]}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','')}$('probe').textContent=t}
+
+/* plan copy / load / reset */
+$('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
+$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(o.v!==3||!Array.isArray(o.st))throw 0;const seed=set.seed;apply(o);if(!geo&&set.seed!==seed){demo(set.seed);terrainChanged()}save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('resetplan').addEventListener('click',()=>{const seed=set.seed;set={...S0,seed};sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
+$('newdemo').addEventListener('click',()=>{set.seed=(set.seed|0)+1;demo(set.seed);terrainChanged();save();renderList();analyse()});
+
+/* Copernicus */
+function tileName(lat,lon){const a=Math.floor(lat),o=Math.floor(lon);return `Copernicus_DSM_COG_10_${a<0?'S':'N'}${String(Math.abs(a)).padStart(2,'0')}_00_${o<0?'W':'E'}${String(Math.abs(o)).padStart(3,'0')}_00_DEM`}
+function tileLink(){const lat=+$('lat').value,lon=+$('lon').value;if(!isFinite(lat)||!isFinite(lon))return;const n=tileName(lat,lon);const a=$('tilelink');a.href=`https://copernicus-dem-30m.s3.amazonaws.com/${n}/${n}.tif`;a.textContent=n+'.tif'}
+$('lat').addEventListener('input',tileLink);$('lon').addEventListener('input',tileLink);
+function loadLib(){return new Promise((res,rej)=>{if(window.GeoTIFF)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/geotiff@2.1.3';s.onload=()=>window.GeoTIFF?res():rej(new Error('GeoTIFF library did not load'));s.onerror=()=>rej(new Error('GeoTIFF library did not load'));document.head.appendChild(s)})}
+$('tif').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;
+try{status('Loading the GeoTIFF reader…');await loadLib();status('Reading '+file.name+'…');
+const tiff=await GeoTIFF.fromArrayBuffer(await file.arrayBuffer()),img=await tiff.getImage(),[ox,oy]=img.getOrigin(),[rx,ry]=img.getResolution(),w=img.getWidth(),h=img.getHeight();
+const lat=+$('lat').value,lon=+$('lon').value,hLat=25000/111320,hLon=25000/(111320*Math.cos(lat*Math.PI/180));
+let x0=(lon-hLon-ox)/rx,x1=(lon+hLon-ox)/rx,y0=(lat+hLat-oy)/ry,y1=(lat-hLat-oy)/ry;
+if(x1-x0>w||y1-y0>h)throw new Error('the tile is smaller than 50 km here');
+if(x0<0){x1-=x0;x0=0}if(x1>w){x0-=x1-w;x1=w}if(y0<0){y1-=y0;y0=0}if(y1>h){y0-=y1-h;y1=h}
+if(x1<1||y1<1||x0>w-1||y0>h-1)throw new Error('that centre is not inside this tile');
+const win=[Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1)];
+const ras=await img.readRasters({window:win,width:T,height:T,resampleMethod:'bilinear',interleave:true});
+for(let i=0;i<T*T;i++){const v=ras[i];elev[i]=isFinite(v)&&v>-500?v:0;clut[i]=elev[i]<=.5?3:0}
+const top=oy+win[1]*ry,left=ox+win[0]*rx;geo={top,left,dlat:(win[3]-win[1])*-ry/AREA,dlon:(win[2]-win[0])*rx/AREA,lat:top-(win[3]-win[1])*-ry/2,lon:left+(win[2]-win[0])*rx/2};
+terrainChanged();renderList();analyse();status('Real terrain loaded')}
+catch(err){status('Could not load the tile: '+err.message)}});
+
+$('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');
+
+/* boot */
+if(!restore())sample();
+demo(set.seed);startWorkers();terrainChanged();tileLink();renderPhases();renderList();fillSet();
+const ro=new ResizeObserver(size);ro.observe(cv);size();analyse();
+}
+</script>
+</body>
+</html>
