@@ -75,7 +75,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font-si
 dt{color:var(--mute)}dd{margin:0;font-weight:600}
 ul.res{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
 ul.res li{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
-.good{color:var(--ok);font-weight:700}.bad{color:var(--red);font-weight:700}
+.good{color:var(--ok);font-weight:700}.warn{color:light-dark(#a86400,#ffc14d);font-weight:700}.bad{color:var(--red);font-weight:700}
 .pk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#16201b;color:#fff;font-weight:700;font-size:14px}
 #slist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:4px}
 #slist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;min-height:46px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:none;cursor:pointer}
@@ -116,7 +116,9 @@ h2:first-child{margin-top:0}
 <div class="grid2">
 <label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
 <label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
-<label>Fade margin (dB)<input type="number" step="1" data-s="fade"></label>
+<label>"Good" needs success probability of (%)<input type="number" step="1" min="51" max="99.9" data-s="pGood"></label>
+<label>"Possible" needs at least (%)<input type="number" step="1" min="1" max="98" data-s="pMin"></label>
+<label>Signal variability σ (dB, 0 = ITU-R P.1406 by frequency)<input type="number" step="0.5" min="0" data-s="sig"></label>
 <label>Receiver height for maps (m)<input type="number" step="0.5" min="0.5" data-s="rxh"></label>
 <label>Enemy intercept sensitivity (dBm)<input type="number" step="1" data-s="esens"></label>
 <label>Jamming threshold J/S (dB)<input type="number" step="1" data-s="js"></label>
@@ -152,6 +154,7 @@ h2:first-child{margin-top:0}
 <dt>Free space</dt><dd>32.45 + 20 log f(MHz) + 20 log d(km)</dd>
 <dt>Plane earth</dt><dd>40 log d(m) − 20 log h₁h₂, with heights taken above the mean terrain along the path, so hilltops count</dd>
 <dt>Diffraction</dt><dd>Bullington equivalent edge, J(v) per P.526</dd>
+<dt>Probability</dt><dd>Chance the received level beats sensitivity at a location: Φ(margin ÷ σ), with σ = 5.25 + 0.42 log(f/100) + 1.01 log²(f/100) dB (ITU-R P.1406, clamped to 100–3000 MHz). 0 dB margin = 50%; +1.28σ = 90%; +1.64σ = 95%.</dd>
 <dt>Clutter</dt><dd>Woods 6 / 10 / 15 dB, towns 8 / 14 / 20 dB (VHF / UHF / SHF)</dd>
 <dt>Terrain</dt><dd>AWS Terrain Tiles (zoom 12), 50 m grid; coverage maps 200 m cells, paths sampled every 100 m</dd>
 </dl>
@@ -206,7 +209,7 @@ const f1=x=>(x>=0?'+':'')+x.toFixed(1);
 const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
 const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
 const CLN=['open','woods','town','water'];
-const S0={k:1.333,sys:3,fade:10,rxh:2,esens:-120,js:0,wL:60,wS:40,wC:0,rbMast:10,layer:'topo',grid:'auto',clut:0,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:40,wC:0,rbMast:10,layer:'topo',grid:'auto',clut:0,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
 
 /* ---------- propagation engine (also sent to workers) ---------- */
 function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
@@ -411,7 +414,14 @@ const ents=f=>st.flatMap(s=>s.radios.map(r=>ent(s,r))).filter(e=>!f||f(e));
 function byR(rid){for(const s of st)for(const r of s.radios)if(r.id==rid)return ent(s,r);return null}
 const rxG=e=>BANDS[e.band].g;
 function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
-function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s-set.fade}
+function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s}
+function sigL(f){if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
+function zq(p){let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2}
+const prob=(m,f)=>Phi(m/sigL(f)),needG=f=>zq(Math.min(.999,Math.max(.501,set.pGood/100)))*sigL(f),needP=f=>zq(Math.min(.99,Math.max(.01,set.pMin/100)))*sigL(f);
+const cls=(m,f)=>isNaN(m)?0:m>=needG(f)?2:m>=needP(f)?1:0,pct=(m,f)=>{const v=100*prob(m,f);return(v>99.5?'>99':v<.5?'<1':v.toFixed(0))+'%'};
+const pcol=f=>m=>{const c=cls(m,f);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
+const CC=['#c8102e','#d98e04','#1d8a43'],CW=['fails','possible','good'],CK=['bad','warn','good'];
 function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
 function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
 function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
@@ -423,7 +433,7 @@ function status(msg){const el2=$('status');const n=queue.length+cbs.size;if(msg!
 const ci=(x,y)=>Math.min(R-1,Math.max(0,y/RCS|0))*R+Math.min(R-1,Math.max(0,x/RCS|0));
 const ctr=i=>[(i%R+.5)*RCS,((i/R|0)+.5)*RCS];
 function legend(kind){const L=$('legend');
-if(kind==='m')L.innerHTML='<span>0</span><i style="background:linear-gradient(90deg,rgb(240,170,40),rgb(60,165,75) 35%,rgb(20,95,190))"></i><span>30+ dB margin</span>';
+if(kind==='m')L.innerHTML=`<i style="width:14px;height:14px;background:rgb(25,150,60)"></i><span>Good (≥${set.pGood}%)</span><i style="width:14px;height:14px;background:rgb(245,160,0)"></i><span>Possible (≥${set.pMin}%)</span>`;
 else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Enemy can hear</span>';
 else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
 else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
@@ -444,21 +454,21 @@ const none=(m)=>{ovOn=false;ovVal=null;legend();out(`<p class="lead">${m}</p>`)}
 const MODES={
 cov:{n:'Coverage',ctl(){const E=ents();ensureE('r',E[0]);return `<div class="grid2">${eSel('r','Radio',E)}${nIn('rxh','Receiver height (m)',.5)}</div>`},
 async run(g){const e=byR(pick.r);if(!e)return none('Add a station first.');
-const L=await getR(e,set.rxh);if(g!==gen)return;const b=BANDS[e.band],v=new Float32Array(R*R);let n=0,what;
+const L=await getR(e,set.rxh);if(g!==gen)return;const b=BANDS[e.band],v=new Float32Array(R*R);let n=0,np=0,what;
 for(let i=0;i<R*R;i++){const[x,y]=ctr(i),pa=pat(e,x,y);
-v[i]=e.role==='df'?dBm(set.refP)+e.g-pa-set.sys-L[i]-e.s:e.role==='jam'?dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-b.s:dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-e.s-set.fade;if(v[i]>=0)n++}
-what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`Margin above ${e.s} dBm sensitivity plus ${set.fade} dB fade margin, for a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m.`;
-commit(v,mcol,'dB margin');legend('m');
-out(`<p class="lead">${esc(e.name)}: ${esc(b.n)}, ${e.f} MHz, ${e.p} W, mast ${e.h} m${e.bw<360?`, ${e.bw}° beam on ${b3(e.az)}°`:', omni'}</p><div class="big">${(n*.04).toFixed(0)} km²</div><p>covered, ${(100*n/(R*R)).toFixed(0)}% of the area. ${what}</p>`)}},
+v[i]=e.role==='df'?dBm(set.refP)+e.g-pa-set.sys-L[i]-e.s:e.role==='jam'?dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-b.s:dBm(e.p)+e.g-pa+b.g-set.sys-L[i]-e.s;const c=cls(v[i],e.f);if(c===2)n++;else if(c===1)np++}
+what=e.role==='df'?`Where a friendly ${set.refP} W emitter at ${set.rxh} m would be heard by this DF.`:e.role==='jam'?`Where the jammer arrives above a ${b.n} receiver's sensitivity (${b.s} dBm).`:`For a ${b.n} receiver (${b.g} dBi) at ${set.rxh} m with ${e.s} dBm sensitivity. Probability allows for location variability σ ${sigL(e.f).toFixed(1)} dB.`;
+commit(v,pcol(e.f),'dB above sensitivity');legend('m');
+out(`<p class="lead">${esc(e.name)}: ${esc(b.n)}, ${e.f} MHz, ${e.p} W, mast ${e.h} m${e.bw<360?`, ${e.bw}° beam on ${b3(e.az)}°`:', omni'}</p><div class="big">${(n*.04).toFixed(0)} km² good</div><p>${(np*.04).toFixed(0)} km² more possible. Good means at least ${set.pGood}% chance of success at a location, possible at least ${set.pMin}%. ${what}</p>`)}},
 net:{n:'Net',ctl(){const nets=[...new Set(ents(fr).map(e=>e.net))];if(!nets.includes(pick.net))pick.net=nets[0];return `<div class="grid2"><label>Net<select data-pk="net">${nets.map(n=>`<option${n===pick.net?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${nIn('rxh','Receiver height (m)',.5)}</div>`},
 async run(g){const m=ents(e=>fr(e)&&e.net===pick.net);if(!m.length)return none('No friendly radios on this net.');
 const Ls=await Promise.all(m.map(e=>getR(e,set.rxh)));if(g!==gen)return;
 const v=new Float32Array(R*R).fill(-999);let n=0;
-for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let best=-999;for(let j=0;j<m.length;j++){const e=m[j],q=dBm(e.p)+e.g-pat(e,x,y)+rxG(e)-set.sys-e.s-set.fade-Ls[j][i];if(q>best)best=q}v[i]=best;if(best>=0)n++}
-commit(v,mcol,'dB best margin');legend('m');
-const pairs=[];for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++){const A=m[a],B=m[b],mg=linkM(A,B);pairs.push({A,B,mg});lines.push({a:[A.x,A.y],b:[B.x,B.y],c:mg>=0?'#1d7a3a':'#c8102e',dash:mg<0,w:2})}
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let best=-999;for(let j=0;j<m.length;j++){const e=m[j],q=dBm(e.p)+e.g-pat(e,x,y)+rxG(e)-set.sys-e.s-Ls[j][i];if(q>best)best=q}v[i]=best;if(cls(best,m[0].f))n++}
+commit(v,pcol(m[0].f),'dB above sensitivity, best member');legend('m');
+const pairs=[];for(let a=0;a<m.length;a++)for(let b=a+1;b<m.length;b++){const A=m[a],B=m[b],mg=linkM(A,B),c=cls(mg,A.f);pairs.push({A,B,mg,c});lines.push({a:[A.x,A.y],b:[B.x,B.y],c:CC[c],dash:c<2,w:2})}
 pairs.sort((p,q)=>q.mg-p.mg);
-out(`<p class="lead">${esc(pick.net)} net, ${m.length} radio${m.length>1?'s':''}</p><div class="big">${(100-100*n/(R*R)).toFixed(0)}%</div><p>of the area has no coverage from any net member (dead ground).</p>${pairs.length?'<h2>Direct links</h2><ul class="res">'+pairs.map(p=>`<li><span>${esc(p.A.site.name)} ↔ ${esc(p.B.site.name)}</span><span class="${p.mg>=0?'good':'bad'}">${f1(p.mg)} dB ${p.mg>=0?'works':'fails'}</span></li>`).join('')+'</ul>':''}`)}},
+out(`<p class="lead">${esc(pick.net)} net, ${m.length} radio${m.length>1?'s':''}</p><div class="big">${(100-100*n/(R*R)).toFixed(0)}%</div><p>of the area is below "possible" from every net member (dead ground).</p>${pairs.length?'<h2>Direct links</h2><ul class="res">'+pairs.map(p=>`<li><span>${esc(p.A.site.name)} ↔ ${esc(p.B.site.name)}</span><span class="${CK[p.c]}">${CW[p.c]}: ${pct(p.mg,p.A.f)} (${f1(p.mg)} dB)</span></li>`).join('')+'</ul>':''}`)}},
 int:{n:'Intercept',ctl(){const f=st.filter(fr);ensureS('s',byId(sel)&&fr(byId(sel))?byId(sel):f[0],fr);return `<div class="grid2">${sSel('s','Friendly station (all its radios)',f)}${nIn('esens','Enemy receiver sensitivity (dBm)')}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div>`},
 async run(g){const s=byId(pick.s);if(!s||!fr(s))return none('Pick a friendly station.');
 const R0=s.radios.map(r=>ent(s,r)),Ls=await Promise.all(R0.map(e=>getR(e,set.rxh)));if(g!==gen)return;
@@ -480,7 +490,7 @@ if(!mem.length)return none(`${esc(H.name)} has no radio in common with the stati
 const oth=st.filter(s=>s.role==='hq'&&s!==H),sep=Math.max(0,+set.hqSep)*1000;
 const Ls=await Promise.all(mem.map(m=>getR(m.mE,m.hr.h,m.mE.f))),Ld=await Promise.all(H.radios.map(r=>Promise.all(dfs.map(d=>getR(d,r.h,r.f)))));if(g!==gen)return;
 const n=mem.length+nolink.length,sc=new Float32Array(R*R).fill(NaN),okA=new Uint8Array(R*R),wt=(+set.wL)+(+set.wS)+(+set.wC)||1;let lo=1e9,hi=-1e9;
-const evalCell=(i,x,y)=>{let ok=0;const miss=[];for(let j=0;j<mem.length;j++){const{hr,mE}=mem[j],h={...hr,x,y},L=Ls[j][i];if(Math.min(dirM(mE,h,L),dirM(h,mE,L))>=0)ok++;else miss.push(mem[j].M.name)}
+const evalCell=(i,x,y)=>{let ok=0;const miss=[];for(let j=0;j<mem.length;j++){const{hr,mE}=mem[j],h={...hr,x,y},L=Ls[j][i];if(Math.min(dirM(mE,h,L),dirM(h,mE,L))>=needG(mE.f))ok++;else miss.push(mem[j].M.name)}
 const hd=[];for(let k=0;k<dfs.length;k++){const d=dfs[k];for(let q=0;q<H.radios.length;q++){const r=H.radios[q];if(dBm(r.p)+r.g-pat({...r,x,y},d.x,d.y)+d.g-set.sys-Ld[q][k][i]>=d.s){hd.push(d);break}}}
 const fx=fixEll(x,y,hd),sig=!hd.length?1:hd.length===1?.8:.7*Math.max(0,Math.min(1,Math.log10(fx.A/250)/Math.log10(20)));return{ok,miss:[...miss,...nolink.map(s=>s.name)],hd,fx,sig}};
 for(let i=0;i<R*R;i++){if(cellCl[i]===3||cellSl[i]>.25)continue;const[x,y]=ctr(i);if(oth.some(q=>Math.hypot(q.x-x,q.y-y)<sep))continue;
@@ -500,18 +510,18 @@ rebro:{n:'Rebro',ctl(){const f=ents(fr);ensureE('ra',f[0],fr);ensureE('rb',f.fin
 async run(g){const a=byR(pick.ra),b=byR(pick.rb);if(!a||!b||a.site===b.site)return none('Pick radios at two different stations.');
 const La=await getR(a,set.rbMast),Lb=await getR(b,set.rbMast);if(g!==gen)return;
 const md=a.band===b.band?linkM(a,b):NaN;
-const v=new Float32Array(R*R);let bi=0;for(let i=0;i<R*R;i++){const[x,y]=ctr(i);v[i]=cellCl[i]===3?-999:Math.min(dBm(a.p)+a.g-pat(a,x,y)+rxG(a)-set.sys-La[i]-a.s-set.fade,dBm(b.p)+b.g-pat(b,x,y)+rxG(b)-set.sys-Lb[i]-b.s-set.fade);if(v[i]>v[bi])bi=i}
-commit(v,mcol,'dB worse-leg margin');legend('m');
-const[x,y]=ctr(bi);picks=v[bi]>=0?[{x,y,label:'R'}]:[];lines.push({a:[a.x,a.y],b:[b.x,b.y],c:md>=0?'#1d7a3a':'#c8102e',dash:!(md>=0),w:2});if(v[bi]>=0)lines.push({a:[a.x,a.y],b:[x,y],c:'#16201b',w:2},{a:[x,y],b:[b.x,b.y],c:'#16201b',w:2});
-out(`<p class="lead">${esc(a.name)} (${a.f} MHz) → ${esc(b.name)} (${b.f} MHz)</p><dl><dt>Direct link</dt><dd class="${md>=0?'good':'bad'}">${isNaN(md)?'different bands, needs a rebro with both radios':f1(md)+' dB, '+(md>=0?'works without a rebro':'needs a rebro')}</dd><dt>Best rebro site</dt><dd>${v[bi]>=0?gr(x,y)+', '+el(x,y).toFixed(0)+' m':'none found'}</dd><dt>Worse leg there</dt><dd>${f1(v[bi])} dB</dd></dl><p>Coloured ground is everywhere a rebro on a ${set.rbMast} m mast, with one radio on each net, closes both legs.</p>${v[bi]>=0?`<div class="row"><button class="btn pri" data-rb="${bi}">Add rebro here</button></div>`:''}`)}},
+const v=new Float32Array(R*R);let bi=0;for(let i=0;i<R*R;i++){const[x,y]=ctr(i);v[i]=cellCl[i]===3?-999:Math.min(dBm(a.p)+a.g-pat(a,x,y)+rxG(a)-set.sys-La[i]-a.s,dBm(b.p)+b.g-pat(b,x,y)+rxG(b)-set.sys-Lb[i]-b.s);if(v[i]>v[bi])bi=i}
+commit(v,pcol(Math.max(a.f,b.f)),'dB above sensitivity, worse leg');legend('m');const rc=cls(v[bi],Math.max(a.f,b.f)),dc=isNaN(md)?0:cls(md,a.f);
+const[x,y]=ctr(bi);picks=rc?[{x,y,label:'R'}]:[];lines.push({a:[a.x,a.y],b:[b.x,b.y],c:CC[dc],dash:dc<2,w:2});if(rc)lines.push({a:[a.x,a.y],b:[x,y],c:'#16201b',w:2},{a:[x,y],b:[b.x,b.y],c:'#16201b',w:2});
+out(`<p class="lead">${esc(a.name)} (${a.f} MHz) → ${esc(b.name)} (${b.f} MHz)</p><dl><dt>Direct link</dt><dd class="${CK[dc]}">${isNaN(md)?'different bands, needs a rebro with both radios':CW[dc]+': '+pct(md,a.f)+' ('+f1(md)+' dB)'+(dc===2?', no rebro needed':'')}</dd><dt>Best rebro site</dt><dd>${rc?gr(x,y)+', '+el(x,y).toFixed(0)+' m':'none found'}</dd><dt>Worse leg there</dt><dd class="${CK[rc]}">${CW[rc]}: ${pct(v[bi],Math.max(a.f,b.f))} (${f1(v[bi])} dB)</dd></dl><p>Green ground: a rebro on a ${set.rbMast} m mast, with one radio on each net, closes both legs with good probability; amber: possible.</p>${rc?`<div class="row"><button class="btn pri" data-rb="${bi}">Add rebro here</button></div>`:''}`)}},
 jam:{n:'Jamming',ctl(){const f=ents(fr),j=ents(e=>e.role==='jam');ensureE('tx',f[0],fr);ensureE('j',j[0],e=>e.role==='jam');return `<div class="grid2">${eSel('tx','Friendly transmitter',f)}${eSel('j','Jammer',j)}${nIn('js','Jammed when J/S above (dB)')}</div>`},
 async run(g){const t=byR(pick.tx),jm=byR(pick.j);if(!t||!jm)return none('Needs a friendly transmitter and an enemy jammer.');
 const Lt=await getR(t,set.rxh),Lj=await getR(jm,set.rxh,t.f);if(g!==gen)return;
 const v=new Float32Array(R*R).fill(NaN);let cov=0,jd=0;
-for(let i=0;i<R*R;i++){const[x,y]=ctr(i),S=dBm(t.p)+t.g-pat(t,x,y)+rxG(t)-set.sys-Lt[i];if(S-t.s-set.fade<0)continue;cov++;const Jr=dBm(jm.p)+jm.g-pat(jm,x,y)+rxG(t)-set.sys-Lj[i];v[i]=Jr-S;if(v[i]>set.js)jd++}
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i),S=dBm(t.p)+t.g-pat(t,x,y)+rxG(t)-set.sys-Lt[i];if(cls(S-t.s,t.f)<1)continue;cov++;const Jr=dBm(jm.p)+jm.g-pat(jm,x,y)+rxG(t)-set.sys-Lj[i];v[i]=Jr-S;if(v[i]>set.js)jd++}
 commit(v,x=>isNaN(x)?null:x>set.js?[200,20,45,170]:[60,165,75,150],'dB J/S');legend('jam');
 lines.push({a:[jm.x,jm.y],b:[t.x,t.y],c:'#c8102e',dash:true,w:2});
-const us=ents(e=>fr(e)&&e.site!==t.site&&e.net===t.net).map(u=>{const S=dBm(t.p)+t.g-pat(t,u.x,u.y)+u.g-pat(u,t.x,t.y)-set.sys-ploss(t.x,t.y,t.h,u.x,u.y,u.h,t.f,set.k),Jr=dBm(jm.p)+jm.g-pat(jm,u.x,u.y)+u.g-pat(u,jm.x,jm.y)-set.sys-ploss(jm.x,jm.y,jm.h,u.x,u.y,u.h,t.f,set.k),ok=S-u.s-set.fade>=0,js=Jr-S;return `<li><span>${esc(u.site.name)}</span><span class="${!ok||js>set.js?'bad':'good'}">${!ok?'out of range anyway':js>set.js?'jammed, J/S '+f1(js)+' dB':'holds, J/S '+f1(js)+' dB'}</span></li>`}).join('');
+const us=ents(e=>fr(e)&&e.site!==t.site&&e.net===t.net).map(u=>{const S=dBm(t.p)+t.g-pat(t,u.x,u.y)+u.g-pat(u,t.x,t.y)-set.sys-ploss(t.x,t.y,t.h,u.x,u.y,u.h,t.f,set.k),Jr=dBm(jm.p)+jm.g-pat(jm,u.x,u.y)+u.g-pat(u,jm.x,jm.y)-set.sys-ploss(jm.x,jm.y,jm.h,u.x,u.y,u.h,t.f,set.k),ok=cls(S-u.s,t.f)>=1,js=Jr-S;return `<li><span>${esc(u.site.name)}</span><span class="${!ok||js>set.js?'bad':'good'}">${!ok?'out of range anyway':js>set.js?'jammed, J/S '+f1(js)+' dB':'holds, J/S '+f1(js)+' dB'}</span></li>`}).join('');
 out(`<p class="lead">${esc(jm.name)} (${jm.p} W) against ${esc(t.name)} on ${t.f} MHz</p><div class="big">${cov?(100*jd/cov).toFixed(0):0}%</div><p>of ${esc(t.name)}'s coverage is jammed (J/S above ${set.js} dB).</p>${us?'<h2>'+esc(t.net)+' net members receiving it</h2><ul class="res">'+us+'</ul>':''}`)}},
 route:{n:'Route',ctl(){const f=st.filter(fr),pi=phases.findIndex(q=>q.id===ph),wr=f.find(s=>(s.route[ph]&&s.route[ph].length)||(pi>0&&s.pos[phases[pi-1].id]&&Math.hypot(s.pos[phases[pi-1].id][0]-s.x,s.pos[phases[pi-1].id][1]-s.y)>50&&s.route[ph]));ensureS('rs',wr||f[0],fr);if(wr&&!routeEdit&&!(byId(pick.rs).route[ph]||[]).length)pick.rs=wr.id;const s=byId(pick.rs);ensureS('rt',s&&s.up?byId(s.up):f.find(q=>q!==s),q=>fr(q)&&q!==s);
 return `<div class="grid2">${sSel('rs','Moving station',f)}${sSel('rt','Keep comms with',f.filter(q=>q!==s))}</div><div class="row"><button class="btn ${routeEdit?'pri':''}" id="redit">${routeEdit?'Done drawing':'Draw route on map'}</button><button class="btn warn" id="rclear">Clear route</button></div><p class="note">The route runs from where the station was in the previous phase, through your waypoints, to where it is in this phase. ${routeEdit?'<b>Tap the map to add waypoints.</b>':''}</p>`},
@@ -524,11 +534,11 @@ const pts=pv?[pv,...wp,[s.x,s.y]]:[[s.x,s.y],...wp];const sm=[];let tot=0;
 for(let k=1;k<pts.length;k++){const[a0,a1]=pts[k-1],[b0,b1]=pts[k],d=Math.hypot(b0-a0,b1-a1),n=Math.max(1,Math.ceil(d/250));for(let j=(k===1?0:1);j<=n;j++){const u=j/n;sm.push({x:a0+(b0-a0)*u,y:a1+(b1-a1)*u,d:tot+d*u})}tot+=d}
 const T0=ent(t,p.b);
 for(const q of sm){const me={...p.a,x:q.x,y:q.y};q.m=linkM(me,T0);let bm=-999,bv=null;for(const a of alts){const m=linkM(me,a);if(m>bm){bm=m;bv=a}}q.alt=bm;q.via=bv}
-for(let k=1;k<sm.length;k++){const q=sm[k],c=q.m>=6?'#1d8a43':q.m>=0?'#d98e04':'#c8102e';lines.push({a:[sm[k-1].x,sm[k-1].y],b:[q.x,q.y],c,w:5})}
+const pf=p.a.f,PM=needP(pf);for(let k=1;k<sm.length;k++){const q=sm[k],c=CC[cls(q.m,pf)];lines.push({a:[sm[k-1].x,sm[k-1].y],b:[q.x,q.y],c,w:5})}
 picks=wp.map((w,k)=>({x:w[0],y:w[1],label:String(k+1),r:8,fill:'#fff',ink:'#000'}));
-const gaps=[];let cur=null;for(const q of sm){if(q.m<0){if(!cur){cur={a:q.d,b:q.d,alt:Infinity,via:new Set()};gaps.push(cur)}cur.b=q.d;if(q.alt>=0)q.via&&cur.via.add(q.via.site.name);else cur.alt=Math.min(cur.alt,q.alt)}else cur=null}
-const okp=sm.filter(q=>q.m>=0).length/sm.length*100;
-out(`<p class="lead">${esc(s.name)} on ${esc(p.a.net)} (${p.a.f} MHz) to ${esc(t.name)}, ${(tot/1000).toFixed(1)} km route in ${esc(phName())}</p><div class="big">${okp.toFixed(0)}%</div><p>of the route keeps comms with ${esc(t.name)}.</p>${gaps.length?'<h2>Dead stretches</h2><ul class="res">'+gaps.map(g=>`<li><span>${(g.a/1000).toFixed(1)}–${(g.b/1000).toFixed(1)} km</span><span class="${g.alt>=0||g.via.size?'':'bad'}">${g.via.size&&g.alt===Infinity?'covered via '+[...g.via].map(esc).join(', '):g.via.size?'partly covered via '+[...g.via].map(esc).join(', '):'no comms: plan a rebro or step-up'}</span></li>`).join('')+'</ul><p class="note">Use the Rebro tool to find a relay site for a gap.</p>':'<p class="good">Comms hold the whole way.</p>'}`)}},
+const gaps=[];let cur=null;for(const q of sm){if(q.m<PM){if(!cur){cur={a:q.d,b:q.d,alt:Infinity,via:new Set()};gaps.push(cur)}cur.b=q.d;if(q.alt>=PM)q.via&&cur.via.add(q.via.site.name);else cur.alt=Math.min(cur.alt,q.alt)}else cur=null}
+const okp=sm.filter(q=>q.m>=PM).length/sm.length*100,okg=sm.filter(q=>q.m>=needG(pf)).length/sm.length*100;
+out(`<p class="lead">${esc(s.name)} on ${esc(p.a.net)} (${p.a.f} MHz) to ${esc(t.name)}, ${(tot/1000).toFixed(1)} km route in ${esc(phName())}</p><div class="big">${okp.toFixed(0)}%</div><p>of the route has at least a possible link to ${esc(t.name)} (${okg.toFixed(0)}% good).</p>${gaps.length?'<h2>Dead stretches</h2><ul class="res">'+gaps.map(g=>`<li><span>${(g.a/1000).toFixed(1)}–${(g.b/1000).toFixed(1)} km</span><span class="${g.alt>=PM||g.via.size?'':'bad'}">${g.via.size&&g.alt===Infinity?'covered via '+[...g.via].map(esc).join(', '):g.via.size?'partly covered via '+[...g.via].map(esc).join(', '):'no comms: plan a rebro or step-up'}</span></li>`).join('')+'</ul><p class="note">Use the Rebro tool to find a relay site for a gap.</p>':'<p class="good">Comms hold the whole way.</p>'}`)}},
 freq:{n:'Frequencies',ctl(){return `<div class="grid2">${nIn('coSep','Co-site separation needed (%)',.5)}${nIn('chW','Channel width (kHz)',.5)}</div>`},
 async run(g){ovOn=false;ovVal=null;legend();const iss=[],ok=[],cw=set.chW/1000;
 for(const s of st.filter(fr)){const R0=s.radios;if(R0.length<2)continue;let bad=0;
@@ -556,9 +566,9 @@ function pathCalc(a,b){const note=a.band!==b.band?`${a.name} and ${b.name} use d
 const hts=el(a.x,a.y)+(+a.h),hrs=el(b.x,b.y)+(+b.h),pts=[];let wf=null,wd=null;
 for(let i=0;i<=n;i++){const t=i/n,d=t*Dk,x=a.x+dx*t,y=a.y+dy*t,g=el(x,y),gc=g+500*d*(Dk-d)/ae,los=hts+(hrs-hts)*t,d1=t*D,d2=D-d1,F=i&&i<n?Math.sqrt(lam*d1*d2/D):0,p={t,d,x,y,g,gc,los,F};pts.push(p);
 if(i&&i<n){p.c60=(los-gc)-.6*F;p.v=(gc-los)*Math.sqrt(2*D/(lam*d1*d2));if(!wf||p.c60<wf.c60)wf=p;if(!wd||p.v>wd.v)wd=p}}
-const o={},L=ploss(a.x,a.y,a.h,b.x,b.y,b.h,a.f,set.k,o),pp=pat(a,b.x,b.y)+pat(b,a.x,a.y),rx=dBm(a.p)+a.g+b.g-pp-set.sys-L,thr=b.s+set.fade,mg=rx-thr;
-const stat=mg<0?'POOR':mg<6?'MARGINAL':'GOOD',col=mg<0?'#c8102e':mg<6?'#d98e04':'#1d8a43',brg=Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360)%360;
-return{a,b,pts,D,Dk,lam,hts,hrs,o,L,rx,thr,mg,stat,col,wf,wd,brg,rbrg:(brg+180)%360,pmin:a.p*Math.pow(10,-mg/10),step:D/n,when:new Date(),note,pp}}
+const o={},L=ploss(a.x,a.y,a.h,b.x,b.y,b.h,a.f,set.k,o),pp=pat(a,b.x,b.y)+pat(b,a.x,a.y),rx=dBm(a.p)+a.g+b.g-pp-set.sys-L,thr=b.s,mg=rx-thr,ps=prob(mg,a.f),sg=sigL(a.f),ng=needG(a.f);
+const kc=cls(mg,a.f),stat=['POOR','MARGINAL','GOOD'][kc],col=CC[kc],brg=Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360)%360;
+return{a,b,pts,D,Dk,lam,hts,hrs,o,L,rx,thr,mg,stat,col,wf,wd,brg,rbrg:(brg+180)%360,pmin:a.p*Math.pow(10,(ng-mg)/10),ps,sg,step:D/n,when:new Date(),note,pp}}
 const b3=n=>String(n).padStart(3,'0');
 function pathDecor(c){const{a,b}=c;lines=[{a:[a.x,a.y],b:[b.x,b.y],c:c.col,w:4}];
 picks=[{x:c.wf.x,y:c.wf.y,label:'F',fill:'#f5c518',ink:'#000',r:9},{x:c.wd.x,y:c.wd.y,label:'D',fill:'#e0384f',ink:'#fff',r:9}];
@@ -583,11 +593,11 @@ return `<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Terrain profile fr
 ${mk(c.wf,'F','#f5c518','#000',`F: ${f1(fc)} m clearance at ${c.wf.d.toFixed(1)} km`,-14)}${mk(c.wd,'D','#e0384f','#fff',`D: ${dl.toFixed(1)} dB knife-edge at ${c.wd.d.toFixed(1)} km`,24)}
 <text x="${(pl+Wd-pr)/2}" y="${Hd-6}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Distance from ${esc(c.a.name)} (km)</text><text transform="translate(13 ${(pt+Hd-pb)/2}) rotate(-90)" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Elevation AMSL (m)</text></svg>`}
 function pathHTML(c){const{a,b,o}=c,fp=c.wf.c60>=0;
-return `<div class="pill" style="background:${c.col}">${c.stat} ${f1(c.mg)} dB</div><dl>
+return `<div class="pill" style="background:${c.col}">${c.stat} · ${pct(c.mg,c.a.f)} chance of success</div><dl>
 <dt>Distance</dt><dd>${c.Dk.toFixed(2)} km</dd><dt>Bearing (forward / reverse)</dt><dd>${b3(c.brg)}° / ${b3(c.rbrg)}°</dd>
 <dt>Free-space / plane-earth loss</dt><dd>${o.fs.toFixed(1)} / ${o.pe.toFixed(1)} dB</dd><dt>Diffraction (Bullington)</dt><dd>${o.Ld.toFixed(1)} dB (v = ${o.v.toFixed(2)})</dd><dt>Clutter, both ends</dt><dd>${o.cc} dB</dd>${c.pp>0?`<dt>Off-beam antenna loss</dt><dd>${c.pp.toFixed(1)} dB</dd>`:''}<dt>System loss</dt><dd>${set.sys} dB</dd><dt>Total path loss</dt><dd>${c.L.toFixed(1)} dB</dd>
-<dt>Received level</dt><dd>${c.rx.toFixed(1)} dBm</dd><dt>Threshold (sensitivity + fade)</dt><dd>${c.thr.toFixed(1)} dBm</dd><dt>Link margin</dt><dd style="color:${c.col}">${f1(c.mg)} dB</dd>
-<dt>Fresnel 60%, worst point</dt><dd class="${fp?'good':'bad'}">${f1(c.wf.c60)} m at ${c.wf.d.toFixed(2)} km (${fp?'PASS':'FAIL'})</dd><dt>Min Tx power for 0 dB margin</dt><dd>${c.pmin<1?(c.pmin*1000).toFixed(1)+' mW':c.pmin.toFixed(2)+' W'} (${dBm(c.pmin).toFixed(1)} dBm)</dd></dl>
+<dt>Received level</dt><dd>${c.rx.toFixed(1)} dBm</dd><dt>Receiver sensitivity</dt><dd>${c.thr.toFixed(1)} dBm</dd><dt>Margin above sensitivity</dt><dd style="color:${c.col}">${f1(c.mg)} dB</dd><dt>Probability of success</dt><dd style="color:${c.col}">${pct(c.mg,c.a.f)} (σ ${c.sg.toFixed(1)} dB; good ≥ ${set.pGood}% needs +${needG(c.a.f).toFixed(1)} dB)</dd>
+<dt>Fresnel 60%, worst point</dt><dd class="${fp?'good':'bad'}">${f1(c.wf.c60)} m at ${c.wf.d.toFixed(2)} km (${fp?'PASS':'FAIL'})</dd><dt>Min Tx power for "good" (${set.pGood}%)</dt><dd>${c.pmin<1?(c.pmin*1000).toFixed(1)+' mW':c.pmin.toFixed(2)+' W'} (${dBm(c.pmin).toFixed(1)} dBm)</dd></dl>
 <h2>Critical points</h2><div class="scroll"><table><thead><tr><th>Point</th><th>Grid ref</th><th>Position</th><th>Detail</th></tr></thead><tbody>
 <tr><td><b>Worst Fresnel (F)</b></td><td>${gr(c.wf.x,c.wf.y)}</td><td>${c.wf.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wf.g.toFixed(0)} m AMSL</td><td>${f1(c.wf.c60)} m at the 60% zone (${fp?'PASS':'FAIL'})</td></tr>
 <tr><td><b>Worst knife-edge (D)</b></td><td>${gr(c.wd.x,c.wd.y)}</td><td>${c.wd.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wd.g.toFixed(0)} m AMSL</td><td>v = ${c.wd.v.toFixed(2)}, ${J(c.wd.v).toFixed(1)} dB on its own; terrain ${f1(c.wd.gc-c.wd.los)} m ${c.wd.gc>=c.wd.los?'above':'relative to'} the line of sight (incl. curvature)</td></tr></tbody></table></div>`}
@@ -600,13 +610,13 @@ try{await preloadTiles();draw();try{url=o.toDataURL('image/jpeg',.9)}catch(err){
 async function openReport(c){status('Preparing report map…');const{a,b,o}=c,img=await mapCrop(c),ll=s=>llTxt(s.x,s.y);status('Ready');
 const site=(lab,s,rx)=>`<tr><td><b>${lab}</b> ${esc(s.name)}</td><td>${gr(s.x,s.y).replace(/ ·.*/,'')}</td><td>${ll(s)}</td><td>${el(s.x,s.y).toFixed(0)} m AMSL</td><td>${s.h} m above ground<br>${(el(s.x,s.y)+(+s.h)).toFixed(0)} m AMSL at antenna</td></tr>`;
 $('repbody').innerHTML=`<header class="rh"><div><h1>RF path analysis report</h1><p>${esc(a.name)} to ${esc(b.name)} · ${c.when.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><p><b>${a.f} MHz · ${(+a.p).toFixed(2)} W</b></p></div><div class="pill big2" style="background:${c.col}">${c.stat}<small>direct path</small></div></header>
-${c.note?`<p class="sum"><b>${esc(c.note)}</b></p>`:''}<p class="sum">${esc(a.name)} to ${esc(b.name)}: ${c.Dk.toFixed(2)} km · bearing ${b3(c.brg)}° (reverse ${b3(c.rbrg)}°)<br>Received ${c.rx.toFixed(1)} dBm vs threshold ${c.thr.toFixed(1)} dBm = margin ${f1(c.mg)} dB<br>Fresnel 60%: ${c.wf.c60>=0?'PASS':'FAIL'} (worst ${f1(c.wf.c60)} m, ${c.wf.d.toFixed(1)} km from ${esc(a.name)})</p>
+${c.note?`<p class="sum"><b>${esc(c.note)}</b></p>`:''}<p class="sum">${esc(a.name)} to ${esc(b.name)}: ${c.Dk.toFixed(2)} km · bearing ${b3(c.brg)}° (reverse ${b3(c.rbrg)}°)<br>Received ${c.rx.toFixed(1)} dBm vs sensitivity ${c.thr.toFixed(1)} dBm = margin ${f1(c.mg)} dB, ${pct(c.mg,a.f)} chance of success<br>Fresnel 60%: ${c.wf.c60>=0?'PASS':'FAIL'} (worst ${f1(c.wf.c60)} m, ${c.wf.d.toFixed(1)} km from ${esc(a.name)})</p>
 <h2>Sites</h2><div class="scroll"><table><thead><tr><th>Site</th><th>Grid ref</th><th>Lat, long</th><th>Ground</th><th>Antenna</th></tr></thead><tbody>${site('Tx',a)}${site('Rx',b)}</tbody></table></div>
 <h2>Map</h2><figure class="rmap"><img src="${img}" alt="Map of the path from ${esc(a.name)} to ${esc(b.name)}"><figcaption><span><i style="background:#1d8a43"></i>Link good</span><span><i style="background:#d98e04"></i>Link marginal</span><span><i style="background:#c8102e"></i>Link poor</span><span><b class="dot" style="background:#f5c518">F</b>Worst Fresnel point</span><span><b class="dot" style="background:#e0384f;color:#fff">D</b>Worst knife-edge point</span><br>${esc(LAYERS[set.layer].n)} base map, ${gridSys()==='bng'?'OS National Grid':gridSys()==='ll'?'latitude/longitude':'MGRS/UTM'} grid, north up. ${esc(LAYERS[set.layer].att)}</figcaption></figure>
 <h2>Terrain profile: ${esc(a.name)} to ${esc(b.name)}, ${c.Dk.toFixed(2)} km</h2><div class="prof">${profLegend()}${profSvg(c,760)}</div>
 <h2>Link results</h2>${pathHTML(c).replace(/^<div class="pill"[^>]*>[^<]*<\/div>/,'')}
-<h2>Parameters used</h2><dl><dt>Frequency</dt><dd>${a.f} MHz (wavelength ${c.lam.toFixed(2)} m)</dd><dt>Tx power</dt><dd>${(+a.p).toFixed(2)} W (${dBm(a.p).toFixed(1)} dBm)</dd><dt>Antenna gain Tx / Rx</dt><dd>${a.g} / ${b.g} dBi</dd><dt>Rx sensitivity</dt><dd>${b.s} dBm</dd><dt>Fade margin</dt><dd>${set.fade} dB</dd><dt>System loss</dt><dd>${set.sys} dB</dd><dt>Earth curvature (k)</dt><dd>${(+set.k).toFixed(3)}</dd><dt>Fresnel requirement</dt><dd>60% of 1st zone</dd></dl>
-<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Link margin is the received level minus (sensitivity + fade margin). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>Terrain is from AWS Terrain Tiles (zoom 12, mostly SRTM-derived), resampled to a 50 m grid; it is mostly bare earth, so woods and buildings are covered only by the clutter allowance (${['open','woods','town'][set.clut|0]}). Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
+<h2>Parameters used</h2><dl><dt>Frequency</dt><dd>${a.f} MHz (wavelength ${c.lam.toFixed(2)} m)</dd><dt>Tx power</dt><dd>${(+a.p).toFixed(2)} W (${dBm(a.p).toFixed(1)} dBm)</dd><dt>Antenna gain Tx / Rx</dt><dd>${a.g} / ${b.g} dBi</dd><dt>Rx sensitivity</dt><dd>${b.s} dBm</dd><dt>Signal variability σ</dt><dd>${c.sg.toFixed(1)} dB${+set.sig>0?' (set by user)':' (ITU-R P.1406, by frequency)'}</dd><dt>Thresholds</dt><dd>good ≥ ${set.pGood}%, possible ≥ ${set.pMin}%</dd><dt>System loss</dt><dd>${set.sys} dB</dd><dt>Earth curvature (k)</dt><dd>${(+set.k).toFixed(3)}</dd><dt>Fresnel requirement</dt><dd>60% of 1st zone</dd></dl>
+<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Margin is the predicted median received level minus receiver sensitivity. The chance of success treats the real level as varying around that median with a log-normal spread σ (location variability, ITU-R P.1406), so probability = Φ(margin ÷ σ). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>Terrain is from AWS Terrain Tiles (zoom 12, mostly SRTM-derived), resampled to a 50 m grid; it is mostly bare earth, so woods and buildings are covered only by the clutter allowance (${['open','woods','town'][set.clut|0]}). Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
 $('report').hidden=false;$('report').scrollTop=0;$('repclose').focus()}
 $('repclose').addEventListener('click',()=>{$('report').hidden=true});$('repprint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=true});
