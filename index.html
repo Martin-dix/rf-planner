@@ -202,7 +202,7 @@ h2:first-child{margin-top:0}
 <tbody>
 <tr>
 <td>Analyse</td>
-<td>The ten planning tools and their results</td>
+<td>The eleven planning tools and their results</td>
 </tr>
 <tr>
 <td>Stations</td>
@@ -419,6 +419,11 @@ h2:first-child{margin-top:0}
 <td>A moving station; who it must stay in touch with</td>
 </tr>
 <tr>
+<td>Power advisor</td>
+<td>What is the lowest power each radio can use and still keep good links, and how much does that cut its signature?</td>
+<td>A station, or all stations; which links must stay good; your radios' power settings</td>
+</tr>
+<tr>
 <td>Network</td>
 <td>Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure?</td>
 <td>The top HQ</td>
@@ -440,6 +445,7 @@ h2:first-child{margin-top:0}
 <p><strong>HQ siting.</strong> The heat map shows the best ground for the HQ, scored on two things you weight with the sliders: how many of its stations it reaches with good probability, and how hard it is for enemy DF to fix. The top five sites are numbered, each with its links, fix accuracy and any stations it misses. Tap <strong>Move … here</strong> to move the HQ. Water, slopes steeper than 25% and ground inside other HQs' keep-away rings are excluded. Site the higher HQ first, because each HQ must also reach the HQ above it.</p>
 <p><strong>Rebro.</strong> Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap <strong>Add rebro here</strong> to place one with a radio on each net.</p>
 <p><strong>Jamming.</strong> Red ground is where the jammer's signal beats the wanted signal by more than the J/S threshold you set (0 dB by default). The list shows which net members still hold.</p>
+<p><strong>Power advisor.</strong> For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows the intercept footprint after the cut in red and the ground the cut removes in pink, with the DF picture before and after. Tap <strong>Set</strong> for one radio or <strong>Apply all</strong> to change the power settings in the plan. Choose <strong>All friendly stations</strong> for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.</p>
 <p><strong>Network.</strong> Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists <strong>single points of failure</strong> (stations whose loss cuts others off, ringed red on the map) and <strong>critical links</strong> (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.</p>
 <p><strong>Frequencies.</strong> Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.</p>
 <p><strong>Path profile.</strong> Draws the terrain between two radios, with earth curvature, line of sight, the first Fresnel zone and the 60% clearance line. F marks the worst Fresnel point and D the worst knife-edge. Below it is the full link budget. Tap <strong>Open path report</strong> for a printable report.</p>
@@ -877,7 +883,7 @@ los:{n:'Line-of-sight link (free space + Deygout)',f:'1 – 15 GHz; lower bands 
 hata:{n:'Okumura-Hata / COST-231 (empirical)',f:'150 – 2000 MHz (extended form used 30 MHz – 3 GHz)',use:'Vehicle and handheld comms in and around towns',why:'Built from large measurement campaigns; picks urban, suburban or open loss from the land cover at the lower antenna.',lim:'Ignores the actual terrain profile. Calibrated for one antenna 30–200 m high and the other 1–10 m, over 1–20 km.',how:'Extended Okumura-Hata empirical median loss (COST-231 form above 1.5 GHz), urban, suburban or open according to the land cover at the lower antenna. The terrain profile is not used.'},
 egli:{n:'Egli (empirical)',f:'40 MHz upwards, VHF and UHF',use:'Quick cross-check over gently rolling ground',why:'Very simple and based on measurements over irregular terrain.',lim:'Ignores the actual terrain profile; tuned to gently rolling ground with hills of about 15 m.',how:'Egli empirical median loss for irregular terrain, plus land-cover clutter at each end. The terrain profile is not used.'}};
 const modelDesc=k=>{const m=MODELS[k]||MODELS.auto;return `<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`};
-const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,model:'auto',layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+const S0={k:1.333,sys:3,pGood:90,pMin:50,sig:0,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,areaKm:50,rbMast:10,model:'auto',steps:'0.25, 0.5, 1, 2, 5, 10, 20, 50',reach:'chain',layer:'topo',grid:'auto',clut:-1,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
 
 /* ---------- propagation engine (also sent to workers) ---------- */
 function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
@@ -1151,6 +1157,7 @@ else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rg
 else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
 else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
 else if(kind==='netw')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good link</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:12px;height:12px;border:3px solid #c8102e;border-radius:50%;background:none"></i><span>Single point of failure</span>';
+else if(kind==='emc')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Still detectable</span><i style="width:14px;height:14px;background:rgb(255,170,180)"></i><span>Removed by power cut</span>';
 else if(kind==='route')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Marginal</span><i style="width:14px;height:4px;background:#c8102e"></i><span>No comms</span>';
 else L.innerHTML=''}
 const optS=(arr,v)=>arr.map(s=>`<option value="${s.id}"${s.id==v?' selected':''}>${esc(s.name)}</option>`).join('');
@@ -1237,6 +1244,36 @@ commit(v,x=>isNaN(x)?null:x>set.js?[200,20,45,170]:[60,165,75,150],'dB J/S');leg
 lines.push({a:[jm.x,jm.y],b:[t.x,t.y],c:'#c8102e',dash:true,w:2});
 const us=ents(e=>fr(e)&&e.site!==t.site&&e.net===t.net).map(u=>{const S=dBm(t.p)+t.g-pat(t,u.x,u.y)+u.g-pat(u,t.x,t.y)-set.sys-ploss(t.x,t.y,t.h,u.x,u.y,u.h,t.f,set.k),Jr=dBm(jm.p)+jm.g-pat(jm,u.x,u.y)+u.g-pat(u,jm.x,jm.y)-set.sys-ploss(jm.x,jm.y,jm.h,u.x,u.y,u.h,t.f,set.k),ok=cls(S-u.s,t.f)>=1,js=Jr-S;return `<li><span>${esc(u.site.name)}</span><span class="${!ok||js>set.js?'bad':'good'}">${!ok?'out of range anyway':js>set.js?'jammed, J/S '+f1(js)+' dB':'holds, J/S '+f1(js)+' dB'}</span></li>`}).join('');
 out(`<p class="lead">${esc(jm.name)} (${jm.p} W) against ${esc(t.name)} on ${t.f} MHz</p><div class="big">${cov?(100*jd/cov).toFixed(0):0}%</div><p>of ${esc(t.name)}'s coverage is jammed (J/S above ${set.js} dB).</p>${us?'<h2>'+esc(t.net)+' net members receiving it</h2><ul class="res">'+us+'</ul>':''}`)}},
+emcon:{n:'Power advisor',ctl(){const f=st.filter(fr);if(pick.es!==0)ensureS('es',byId(sel)&&fr(byId(sel))?byId(sel):(f.find(s=>s.role==='hq')||f[0]),fr);
+return `<div class="grid2"><label>Station<select data-pk="es"><option value="0"${pick.es===0?' selected':''}>All friendly stations (power only)</option>${optS(f,pick.es)}</select></label><label>Each radio must keep "good" links to<select id="reachsel"><option value="chain"${set.reach==='chain'?' selected':''}>Its chain of command on that net</option><option value="all"${set.reach==='all'?' selected':''}>Every station on that net</option></select></label><label>Power settings available (W)<input id="pwsteps" value="${esc(set.steps)}" inputmode="decimal"></label>${nIn('esens','Enemy receiver sensitivity (dBm)')}</div><p class="note">Finds the lowest power setting that still gives each required link at least ${set.pGood}% chance of success, then shows how much that shrinks the enemy's intercept footprint and DF fix.</p>`},
+async run(g){const steps=String(set.steps).split(/[\s,;]+/).map(Number).filter(v=>v>0).sort((a,b)=>a-b);if(!steps.length)return none('Enter the power settings your radios have, e.g. 0.5, 5, 50.');
+const plan=s=>s.radios.map(r=>{const A=ent(s,r),others=ents(e=>fr(e)&&e.site!==s&&e.band===r.band&&Math.abs(e.f-r.f)<.0125);let req=set.reach==='all'?others:others.filter(e=>e.site.id===s.up||e.site.up===s.id);if(!req.length)req=others;
+const need=needG(r.f),mem=req.map(B=>{const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k),m=dirM(A,B,L);return{B,m,preq:r.p*Math.pow(10,(need-m)/10)}});
+const preq=mem.length?Math.max(...mem.map(x=>x.preq)):0,rec=mem.length?(steps.find(v=>v>=preq*.999)??null):null;
+let mast=null;if(mem.length){for(const h of [2,3,4,5,6,8,10,12,15,18,20,25,30].filter(h=>h<r.h)){const ok=req.every(B=>{const L=ploss(A.x,A.y,h,B.x,B.y,B.h,A.f,set.k);return dirM({...A,h},B,L)>=need});if(ok){mast=h;break}}}
+return{r,A,mem,preq,rec,mast,need}});
+const P=v=>v>=1000?'more than 1 kW':v<1?(v*1000).toFixed(0)+' mW':(+v.toFixed(2))+' W';
+if(pick.es===0){const S=st.filter(fr),rows=[];for(const s of S)for(const x of plan(s))rows.push({s,...x});ovOn=false;ovVal=null;legend();
+const cut=rows.filter(x=>x.rec!==null&&x.rec<x.r.p),bad=rows.filter(x=>x.mem.length&&(x.rec===null||x.preq>x.r.p*1.001));
+out(`<p class="lead">${rows.length} radios on ${S.length} stations</p><div class="big">${cut.length} can turn down</div><p>${bad.length?`<b class="bad">${bad.length} cannot reach "good" even at current power.</b> `:''}Recommended settings keep every required link at ${set.pGood}% or better.</p>
+<ul class="res">${rows.map(x=>`<li><span><b>${esc(x.s.name)}</b> · ${esc(x.r.net)} ${x.r.f} MHz</span><span>${!x.mem.length?'no other station on this net':x.rec===null?`<span class="bad">needs ${P(x.preq)}, above your highest setting</span>`:x.preq>x.r.p*1.001?`<span class="bad">needs ${P(x.rec)}, more than its ${P(x.r.p)}</span>`:x.rec<x.r.p?`<span class="good">${P(x.r.p)} → ${P(x.rec)} (−${(10*Math.log10(x.r.p/x.rec)).toFixed(1)} dB)</span>`:`<span>${P(x.r.p)}, already the lowest that works</span>`}</span></li>`).join('')}</ul>
+${cut.length?`<div class="row"><button class="btn pri" data-apall="${cut.map(x=>x.r.id+':'+x.rec).join(',')}">Apply all ${cut.length} power cuts</button></div>`:''}<p class="note">Pick a single station above to see its intercept footprint and DF fix before and after.</p>`);return}
+const s=byId(pick.es);if(!s||!fr(s))return none('Pick a friendly station.');
+const R0=plan(s),Ls=await Promise.all(R0.map(x=>getR(x.A,set.rxh)));if(g!==gen)return;
+const newP=x=>x.rec!==null&&x.rec<x.r.p?x.rec:x.r.p;
+const v=new Float32Array(R*R).fill(-999);let nb=0,na=0;
+for(let i=0;i<R*R;i++){const[x,y]=ctr(i);let b=-999,a=-999;for(let j=0;j<R0.length;j++){const e=R0[j].A,base=e.g-pat(e,x,y)-set.sys-Ls[j][i]-set.esens;b=Math.max(b,dBm(e.p)+base);a=Math.max(a,dBm(newP(R0[j]))+base)}if(b>=0)nb++;if(a>=0)na++;v[i]=a>=0?1:b>=0?0:-1}
+commit(v,x=>x===1?[200,20,45,170]:x===0?[255,170,180,150]:null,'');ovVal=null;legend('emc');
+const dfs=ents(e=>e.role==='df'),hear=pw=>dfs.filter(d=>R0.some((x,j)=>{const e=x.A,p=pw(x);return dBm(p)+e.g-pat(e,d.x,d.y)+d.g-pat(d,e.x,e.y)-set.sys-ploss(e.x,e.y,e.h,d.x,d.y,d.h,e.f,set.k)>=d.s}));
+const hb=hear(x=>x.r.p),ha=hear(newP),fb=fixEll(s.x,s.y,hb),fa=fixEll(s.x,s.y,ha),fx=(h,f)=>!h.length?'no DF hears it':h.length===1?'1 DF, bearing only':`${h.length} DF, fix ${km(f.A)} × ${km(f.B)}`;
+for(const d of dfs){const a=ha.includes(d),b=hb.includes(d);lines.push({a:[d.x,d.y],b:[s.x,s.y],c:a?'#c8102e':b?'#d98e04':'rgba(40,40,40,.4)',dash:!a,w:a?2.5:1.5})}
+if(fa&&fa.A<2e5)ells.push({x:s.x,y:s.y,...fa});
+const cuts=R0.filter(x=>x.rec!==null&&x.rec<x.r.p);
+out(`<p class="lead">${esc(s.name)}: ${R0.length} radio${R0.length>1?'s':''}</p><div class="big">${(nb*cellKm2()).toFixed(0)} → ${(na*cellKm2()).toFixed(0)} km²</div><p>intercept footprint at the recommended settings${nb?` (${(100*(1-na/nb)).toFixed(0)}% smaller)`:''}. DF: ${fx(hb,fb)} → <b>${fx(ha,fa)}</b>.</p>
+${R0.map(x=>`<h2>${esc(x.r.net)} · ${x.r.f} MHz · now ${P(x.r.p)}, mast ${x.r.h} m</h2>${!x.mem.length?'<p>No other station on this net.</p>':`<ul class="res">${x.mem.map(m=>`<li><span>to ${esc(m.B.site.name)}</span><span class="${CK[cls(m.m,x.r.f)]}">${pct(m.m,x.r.f)} now · needs ${P(m.preq)} for ${set.pGood}%</span></li>`).join('')}</ul>
+<p>${x.rec===null?`<b class="bad">Needs ${P(x.preq)}, above your highest power setting.</b>`:x.preq>x.r.p*1.001?`<b class="bad">Needs ${P(x.rec)}, more than its current ${P(x.r.p)}: raise power or mast, or add a rebro.</b>`:x.rec<x.r.p?`<b class="good">Turn down to ${P(x.rec)}</b> (−${(10*Math.log10(x.r.p/x.rec)).toFixed(1)} dB).`:'Already at the lowest setting that works.'}${x.mast!==null?` Or keep ${P(x.r.p)} and lower the mast to ${x.mast} m.`:''}</p>${x.rec!==null&&x.rec<x.r.p?`<div class="row"><button class="btn" data-apw="${x.r.id}:${x.rec}">Set ${esc(x.r.net)} to ${P(x.rec)}</button></div>`:''}`}`).join('')}
+${cuts.length>1?`<div class="row"><button class="btn pri" data-apall="${cuts.map(x=>x.r.id+':'+x.rec).join(',')}">Apply all ${cuts.length} power cuts</button></div>`:''}
+<p class="note">Map: red is still detectable at the recommended power; pink is ground the power cut takes out of the enemy's reach. Lines to DF sites: red still hears you, amber no longer does.</p>`)}},
 netw:{n:'Network',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('top',hq.find(s=>!s.up)||hq[0],s=>s.role==='hq');return `<div class="grid2">${hq.length?sSel('top','Top HQ (every station must reach it)',hq):''}</div><p class="note">Stations link where they share a net (same band and frequency). Every station is assumed able to relay between its own radios, as an HQ or rebro does. Green = good links (≥${set.pGood}%), amber = possible (≥${set.pMin}%).</p>`},
 async run(g){const top=byId(pick.top),S=st.filter(fr);ovOn=false;ovVal=null;if(!top)return none('Add an HQ to act as the top of the network.');if(S.length<2)return none('Add at least two friendly stations.');legend('netw');
 const E=[];for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){let best=null;for(const ra of S[a].radios)for(const rb of S[b].radios){if(ra.band!==rb.band||Math.abs(ra.f-rb.f)>=.0125)continue;const A=ent(S[a],ra),B=ent(S[b],rb),m=linkM(A,B),p=prob(m,A.f);if(!best||p>best.p)best={p,m,net:ra.net}}if(best&&best.p*100>=set.pMin)E.push({a:S[a],b:S[b],...best,good:best.p*100>=set.pGood})}
@@ -1366,12 +1403,14 @@ function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
+else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
+else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
 else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
 else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);save();analyse()}
 else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
 else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.s){set[t.dataset.s]=+t.value;t.parentNode.firstChild.textContent=t.parentNode.firstChild.textContent.replace(/\d+$/,t.value);save();schedule()}});
-$('out').addEventListener('click',e=>{const h=e.target.closest('[data-hq]'),r=e.target.closest('[data-rb]');
+$('out').addEventListener('click',e=>{const ap=e.target.closest('[data-apw],[data-apall]');if(ap){const list=(ap.dataset.apw||ap.dataset.apall).split(',');for(const it of list){const[rid,w]=it.split(':');for(const s2 of st)for(const r of s2.radios)if(r.id==rid&&+w>0)r.p=+w}save();renderList();analyse();return}const h=e.target.closest('[data-hq]'),r=e.target.closest('[data-rb]');
 if(h){const[x,y]=ctr(+h.dataset.hq);const hq=byId(pick.h);if(!hq)return;hq.x=x;hq.y=y;sel=hq.id;save();renderList();analyse()}
 if(r){const a=byR(pick.ra),b=byR(pick.rb),[x,y]=ctr(+r.dataset.rb);if(!a||!b)return;const cp=e=>RB(e.band,{net:e.net,f:e.f,p:e.p,s:e.s,h:set.rbMast});const s=newSite('rebro','Rebro '+(st.filter(q=>q.role==='rebro').length+1),x,y,a.f===b.f&&a.net===b.net?[cp(a)]:[cp(a),cp(b)]);s.up=a.site.role==='hq'?a.site.id:a.site.up||0;sel=s.id;save();renderList();mode='net';pick.net=a.net;analyse()}});
 function newSite(role,name,x,y,radios){const s={id:nid++,name,role,x,y,up:0,pos:{},route:{},radios:radios||[defRadio(role)]};for(const p of phases)s.pos[p.id]=[x,y];st.push(s);return s}
