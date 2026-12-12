@@ -24,13 +24,14 @@ header{max-width:1240px;margin:0 auto;padding:16px 12px 10px;display:flex;flex-w
 h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
 header p{margin:0;color:var(--mute);font-size:15px}
 </style>
-<header><h1>RF coverage planner</h1><p>Prototype. All maths runs on this device; no positions leave it.</p></header>
+<header><h1>RF coverage planner</h1><p>All calculations run on this device. Map and terrain downloads show which area you are viewing, never your stations.</p></header>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:0 12px 28px}
 @media(min-width:920px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}#mapcol{position:sticky;top:10px}}
 #phasebar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}#phasebar label{flex:1 1 90px}#phasebar .btn{flex:none}
 fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 12px 12px}fieldset.radio legend{font-weight:700;padding:0 6px}
+#mapwrap{position:relative}.zb{position:absolute;right:8px;top:64px;display:grid;gap:6px}.zb .btn{width:44px;padding:0;font-size:22px;background:rgba(255,255,255,.92);color:#16201b;border-color:#9aa}
 #map{width:100%;aspect-ratio:1;display:block;border-radius:8px;touch-action:none;background:#cdd5c6;cursor:crosshair}
 #bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--mute)}
 #legend{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -43,10 +44,10 @@ fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;pa
 <main>
 <section id="mapcol">
 <div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
-<canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas>
+<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button></div></div><div class="row" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label></div>
 <div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
 <div id="probe"></div>
-<p class="note" id="terrnote">Sample plan on synthetic demo terrain, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.</p>
+<p class="note" id="terrnote">Loading terrain…</p>
 </section>
 
 <style>
@@ -92,7 +93,7 @@ h2:first-child{margin-top:0}
 <button role="tab" data-t="an" aria-selected="true">Analyse</button>
 <button role="tab" data-t="stn" aria-selected="false">Stations</button>
 <button role="tab" data-t="set" aria-selected="false">Settings</button>
-<button role="tab" data-t="ter" aria-selected="false">Terrain</button>
+<button role="tab" data-t="ter" aria-selected="false">Area</button>
 <button role="tab" data-t="mod" aria-selected="false">Model</button>
 </div>
 
@@ -119,6 +120,8 @@ h2:first-child{margin-top:0}
 <label>Receiver height for maps (m)<input type="number" step="0.5" min="0.5" data-s="rxh"></label>
 <label>Enemy intercept sensitivity (dBm)<input type="number" step="1" data-s="esens"></label>
 <label>Jamming threshold J/S (dB)<input type="number" step="1" data-s="js"></label>
+<label>Clutter at each end<select data-s="clut"><option value="0">Open ground (0 dB)</option><option value="1">Woods (6 / 10 / 15 dB)</option><option value="2">Town (8 / 14 / 20 dB)</option></select></label>
+<label>Grid references<select id="gridsel"><option value="auto">Automatic (OS grid in GB, else MGRS)</option><option value="bng">OS National Grid</option><option value="mgrs">MGRS</option><option value="ll">Latitude, longitude</option></select></label>
 <label>DF bearing accuracy ±(°)<input type="number" step="0.5" data-s="dfSig"></label>
 <label>Reference emitter for DF maps (W)<input type="number" step="1" data-s="refP"></label>
 <label>Co-site separation (%)<input type="number" step="0.5" data-s="coSep"></label>
@@ -132,18 +135,14 @@ h2:first-child{margin-top:0}
 </div>
 
 <div class="pane" id="p-ter" hidden>
-<h2>Demo terrain</h2>
-<p>Synthetic hills, a river valley, woods and three towns. Good for checking the tools; not a real place.</p>
-<div class="row"><button class="btn" id="newdemo">New demo terrain</button><span class="note" id="seedlbl"></span></div>
-<h2>Real terrain: Copernicus GLO-30</h2>
-<p>Page security stops this prototype from fetching terrain itself, so download one free 1° tile and open it here. The 50 × 50 km area is cut out around the centre you set.</p>
-<div class="grid2">
-<label>Centre latitude<input type="number" id="lat" step="0.01" value="51.2"></label>
-<label>Centre longitude<input type="number" id="lon" step="0.01" value="-1.8"></label>
-</div>
-<p class="note">Tile for this point: <a id="tilelink" href="#" target="_blank" rel="noopener"></a> (about 20–60 MB, opens outside this page). <a href="https://copernicus-dem-30m.s3.amazonaws.com/readme.html" target="_blank" rel="noopener">Dataset readme</a>.</p>
-<label style="margin-top:8px">Open the downloaded .tif<input type="file" id="tif" accept=".tif,.tiff,image/tiff"></label>
-<p class="note">Real tiles have no land-cover data in this prototype, so clutter is set to open ground; Copernicus is a surface model, so woods and buildings are partly in the heights already.</p>
+<h2>Area of operations</h2>
+<p>The planner works on a 50 × 50 km area. Terrain is fetched automatically from AWS Terrain Tiles for wherever you centre it.</p>
+<label>Place name, grid reference (e.g. SU 123 456 or 30U XC 12345 67890) or "lat, lon"<input id="areain" placeholder="Salisbury Plain"></label>
+<div class="row"><button class="btn pri" id="areago">Centre area here</button><button class="btn" id="areahere">Centre on last map tap</button><button class="btn" id="areagps">Use my location</button></div>
+<label class="row" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="keeplayout" style="width:22px;min-height:22px"> Bring the plan with the area (keeps the layout; otherwise stations stay at their real positions)</label>
+<p id="areamsg" class="note"></p><ul id="arealist" class="res"></ul>
+<div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
+<p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
 </div>
 
 <div class="pane" id="p-mod" hidden>
@@ -154,9 +153,9 @@ h2:first-child{margin-top:0}
 <dt>Plane earth</dt><dd>40 log d(m) − 20 log h₁h₂, with heights taken above the mean terrain along the path, so hilltops count</dd>
 <dt>Diffraction</dt><dd>Bullington equivalent edge, J(v) per P.526</dd>
 <dt>Clutter</dt><dd>Woods 6 / 10 / 15 dB, towns 8 / 14 / 20 dB (VHF / UHF / SHF)</dd>
-<dt>Maps</dt><dd>200 m cells, profiles sampled every 100 m</dd>
+<dt>Terrain</dt><dd>AWS Terrain Tiles (zoom 12), 50 m grid; coverage maps 200 m cells, paths sampled every 100 m</dd>
 </dl>
-<p>Directional antennas use the ITU-style parabolic pattern: loss = 12 (θ / beamwidth)² dB off the pointing direction, capped at the front-to-back ratio. Receivers on the coverage maps use the band's generic antenna.</p><p>The full build swaps this for ITM (Longley-Rice) compiled to WebAssembly and real 30 m terrain plus ESA WorldCover.</p>
+<p>Directional antennas use the ITU-style parabolic pattern: loss = 12 (θ / beamwidth)² dB off the pointing direction, capped at the front-to-back ratio. Receivers on the coverage maps use the band's generic antenna.</p><p>Planned next: ITM (Longley-Rice) compiled to WebAssembly, and ESA WorldCover land cover so clutter varies across the map.</p>
 <h2>Equipment values</h2>
 <p>Band presets are generic planning figures, not the specification of any fielded radio. Replace power, gain and sensitivity with your equipment's figures in the Stations tab.</p>
 <dl id="presets"></dl>
@@ -169,6 +168,7 @@ h2:first-child{margin-top:0}
 <style>
 #report{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);padding:12px}
 #report[hidden]{display:none}
+@media print{body>*:not(#report){display:none!important}#report{position:static;padding:0;background:#fff;color:#000}.rbar{display:none!important}.paper{border:0;max-width:none;padding:0;background:#fff;color:#000}.paper h2{break-after:avoid}.rmap,.prof,table{break-inside:avoid}}
 .rbar{max-width:860px;margin:0 auto 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .paper{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,4vw,40px)}
 .paper h1{font-size:clamp(26px,4.5vw,34px)}
@@ -190,15 +190,15 @@ th{background:#16201b;color:#fff;text-align:left;padding:8px;font-weight:600}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
 </style>
-<div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b>Path report</b><span class="note">Use a screenshot to keep it for now: this preview can't print or download. The GitHub Pages build will export PDF like your current tool.</span><button class="btn pri" id="repclose">Close report</button></div><article class="paper" id="repbody"></article></div>
+<div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b>Path report</b><span class="row" style="margin:0"><button class="btn" id="repprint">Print / save as PDF</button><button class="btn pri" id="repclose">Close report</button></span></div><article class="paper" id="repbody"></article></div>
 
 <script>
 {
-const T=500,CS=100,R=250,RCS=200,AREA=50000;
+const T=1000,CS=50,STEP=100,R=250,RCS=200,AREA=50000;
 const elev=new Float32Array(T*T),clut=new Uint8Array(T*T);
 const buf=new Float64Array(2048);
 const cellSl=new Float32Array(R*R),cellCl=new Uint8Array(R*R);
-let emin=0,emax=1,geo=null,tver=0,gen=0;
+let emin=0,emax=1,tver=0,gen=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dBm=w=>10*Math.log10(Math.max(1e-6,w)*1000);
@@ -206,7 +206,7 @@ const f1=x=>(x>=0?'+':'')+x.toFixed(1);
 const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
 const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
 const CLN=['open','woods','town','water'];
-const S0={k:1.333,sys:3,fade:10,rxh:2,esens:-120,js:0,wL:60,wS:30,wC:10,rbMast:10,seed:7,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
+const S0={k:1.333,sys:3,fade:10,rxh:2,esens:-120,js:0,wL:60,wS:40,wC:0,rbMast:10,layer:'topo',grid:'auto',clut:0,hqSep:3,dfSig:2,refP:50,coSep:5,chW:25};
 
 /* ---------- propagation engine (also sent to workers) ---------- */
 function el(x,y){let fx=x/CS-.5,fy=y/CS-.5;if(fx<0)fx=0;if(fy<0)fy=0;if(fx>T-1)fx=T-1;if(fy>T-1)fy=T-1;const x0=fx|0,y0=fy|0,x1=x0<T-1?x0+1:x0,y1=y0<T-1?y0+1:y0,a=fx-x0,b=fy-y0;return (elev[y0*T+x0]*(1-a)+elev[y0*T+x1]*a)*(1-b)+(elev[y1*T+x0]*(1-a)+elev[y1*T+x1]*a)*b}
@@ -214,7 +214,7 @@ function cl(x,y,f){const c=Math.min(T-1,Math.max(0,x/CS|0)),r=Math.min(T-1,Math.
 function J(v){return v>-0.78?6.9+20*Math.log10(Math.sqrt((v-.1)*(v-.1)+1)+v-.1):0}
 function ploss(ax,ay,ah,bx,by,bh,f,k,out){
 const dx=bx-ax,dy=by-ay;let D=Math.hypot(dx,dy);if(D<30)D=30;
-const n=Math.max(2,Math.ceil(D/CS)),Dk=D/1000,lam=299.792458/f,ae=6371*k,hts=el(ax,ay)+ah,hrs=el(bx,by)+bh;
+const n=Math.max(2,Math.ceil(D/STEP)),Dk=D/1000,lam=299.792458/f,ae=6371*k,hts=el(ax,ay)+ah,hrs=el(bx,by)+bh;
 let Stim=-1e9,sum=0;
 for(let i=1;i<n;i++){const t=i/n,di=t*Dk,h=el(ax+dx*t,ay+dy*t);sum+=h;const hc=h+500*di*(Dk-di)/ae;buf[i]=hc;const s=(hc-hts)/di;if(s>Stim)Stim=s}
 const Str=(hrs-hts)/Dk;let v=-9;
@@ -231,7 +231,7 @@ let workers=[],queue=[],nextId=1;const cbs=new Map(),cache=new Map();
 function runLocal(j){setTimeout(()=>j.res(raster(j.m.ax,j.m.ay,j.m.ah,j.m.rh,j.m.f,j.m.k)),0)}
 function killWorkers(){for(const w of workers)try{w.terminate()}catch(e){}workers=[];for(const j of cbs.values())runLocal(j);cbs.clear();for(const j of queue.splice(0))runLocal(j)}
 function startWorkers(){try{
-const src=`let T=${T},CS=${CS},R=${R},RCS=${RCS},elev,clut;const buf=new Float64Array(2048);\n`+[el,cl,J,ploss,raster].map(f=>f.toString()).join('\n')+`\nonmessage=e=>{const m=e.data;if(m.t==='ter'){elev=m.elev;clut=m.clut;return}const o=raster(m.ax,m.ay,m.ah,m.rh,m.f,m.k);postMessage({id:m.id,o},[o.buffer])}`;
+const src=`let T=${T},CS=${CS},STEP=${STEP},R=${R},RCS=${RCS},elev,clut;const buf=new Float64Array(2048);\n`+[el,cl,J,ploss,raster].map(f=>f.toString()).join('\n')+`\nonmessage=e=>{const m=e.data;if(m.t==='ter'){elev=m.elev;clut=m.clut;return}const o=raster(m.ax,m.ay,m.ah,m.rh,m.f,m.k);postMessage({id:m.id,o},[o.buffer])}`;
 const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
 const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
 for(let i=0;i<n;i++){const w=new Worker(url);w.busy=false;w.onmessage=e=>{const j=cbs.get(e.data.id);cbs.delete(e.data.id);w.busy=false;if(j)j.res(e.data.o);pump()};w.onerror=()=>killWorkers();workers.push(w)}
@@ -241,34 +241,94 @@ function pump(){for(const w of workers){if(w.busy||!queue.length)continue;const 
 function job(m){return new Promise(res=>{const j={m,res};m.id=nextId++;if(!workers.length){runLocal(j);return}queue.push(j);pump()})}
 function getR(s,rh,f){f=f||s.f;const key=[Math.round(s.x),Math.round(s.y),s.h,rh,f,set.k,tver].join();let p=cache.get(key);if(!p){p=job({ax:s.x,ay:s.y,ah:+s.h,rh:+rh,f:+f,k:+set.k});cache.set(key,p);if(cache.size>90)cache.delete(cache.keys().next().value)}return p}
 
-/* ---------- terrain ---------- */
-function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-function demo(seed){
-const r=rng(seed);
-const lat=n=>{const a=new Float32Array((n+1)*(n+1));for(let i=0;i<a.length;i++)a[i]=r();return{n,a}};
-const sm=(L,u,v)=>{const w=L.n+1,x=u*L.n,y=v*L.n,x0=Math.min(L.n-1,x|0),y0=Math.min(L.n-1,y|0),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),A=L.a;const a=A[y0*w+x0]+(A[y0*w+x0+1]-A[y0*w+x0])*sx,b=A[(y0+1)*w+x0]+(A[(y0+1)*w+x0+1]-A[(y0+1)*w+x0])*sx;return a+(b-a)*sy};
-const oc=[3,6,12,24,48,96].map(lat),rid=lat(5),fo=lat(14),ph=r()*6.3,ph2=r()*6.3;
-const rv=u=>.56+.11*Math.sin(u*4.6+ph)+.035*Math.sin(u*15+ph2);
-const towns=[.18,.5,.82].map(u=>({u:u+(r()-.5)*.06,v:rv(u)+(r()-.5)*.02,rad:.012+r()*.012}));
-for(let y=0;y<T;y++)for(let x=0;x<T;x++){
-const u=(x+.5)/T,v=(y+.5)/T;let h=0,amp=1,tot=0;for(const L of oc){h+=sm(L,u,v)*amp;tot+=amp;amp*=.52}h/=tot;
-const rg=1-Math.abs(2*sm(rid,u,v)-1);h=h*.75+rg*rg*.35;
-const dr=Math.abs(v-rv(u));h*=.3+.7*Math.min(1,dr/.13);
-const i=y*T+x;elev[i]=35+430*Math.pow(Math.max(0,h),1.35);
-let c=0;if(dr<.0016)c=3;else{if(sm(fo,u,v)>.6&&dr>.01)c=1;for(const t of towns)if(Math.hypot(u-t.u,v-t.v)<t.rad)c=2}
-clut[i]=c;if(c===3)elev[i]=Math.min(elev[i],35+430*Math.pow(.3*Math.max(0,h),1.35))}
-geo=null;
-}
+/* ---------- geography: area, projections, grids ---------- */
+const DEG=Math.PI/180;
+let AO={lat:51.22,lon:-1.85,name:'Salisbury Plain'},terrainReady=false;
+const mLat=p=>111132.954-559.822*Math.cos(2*p*DEG)+1.175*Math.cos(4*p*DEG),mLon=p=>111412.84*Math.cos(p*DEG)-93.5*Math.cos(3*p*DEG);
+function ll2xy(lat,lon){return[(lon-AO.lon)*mLon(lat)+AREA/2,(AO.lat-lat)*mLat(AO.lat)+AREA/2]}
+function xy2ll(x,y){const lat=AO.lat-(y-AREA/2)/mLat(AO.lat);return[lat,AO.lon+(x-AREA/2)/mLon(lat)]}
+const t2lon=(x,z)=>x/2**z*360-180,t2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))/DEG;
+const lon2t=(lon,z)=>(lon+180)/360*2**z,lat2t=(lat,z)=>(1-Math.log(Math.tan(lat*DEG)+1/Math.cos(lat*DEG))/Math.PI)/2*2**z;
+/* OS National Grid (OSGB36) via Helmert, ~5 m */
+function ell2cart(lat,lon,a,b){const e2=1-b*b/(a*a),p=lat*DEG,l=lon*DEG,s=Math.sin(p),nu=a/Math.sqrt(1-e2*s*s);return[nu*Math.cos(p)*Math.cos(l),nu*Math.cos(p)*Math.sin(l),nu*(1-e2)*s]}
+function cart2ell(x,y,z,a,b){const e2=1-b*b/(a*a),p=Math.hypot(x,y);let f=Math.atan2(z,p*(1-e2));for(let i=0;i<8;i++){const s=Math.sin(f),nu=a/Math.sqrt(1-e2*s*s);f=Math.atan2(z+e2*nu*s,p)}return[f/DEG,Math.atan2(y,x)/DEG]}
+function helm(c,k){const tx=-446.448*k,ty=125.157*k,tz=-542.060*k,s=20.4894e-6*k,rx=-.1502/3600*DEG*k,ry=-.2470/3600*DEG*k,rz=-.8421/3600*DEG*k,[x,y,z]=c;return[tx+(1+s)*x-rz*y+ry*z,ty+rz*x+(1+s)*y-rx*z,tz-ry*x+rx*y+(1+s)*z]}
+const AIRY=[6377563.396,6356256.909],WGS=[6378137,6356752.3142],F0=.9996012717,P0=49*DEG,L0=-2*DEG,E0=4e5,N0=-1e5;
+function merid(p){const[a,b]=AIRY,n=(a-b)/(a+b),n2=n*n,n3=n2*n,d=p-P0,s=p+P0;return b*F0*((1+n+1.25*n2+1.25*n3)*d-(3*n+3*n2+2.625*n3)*Math.sin(d)*Math.cos(s)+(1.875*n2+1.875*n3)*Math.sin(2*d)*Math.cos(2*s)-35/24*n3*Math.sin(3*d)*Math.cos(3*s))}
+function wgs2bng(lat,lon){const[la,lo]=cart2ell(...helm(ell2cart(lat,lon,...WGS),1),...AIRY),[a,b]=AIRY,e2=1-b*b/(a*a),p=la*DEG,l=lo*DEG,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),nu=a*F0/Math.sqrt(1-e2*s*s),rho=a*F0*(1-e2)/Math.pow(1-e2*s*s,1.5),et=nu/rho-1,dl=l-L0;
+const I=merid(p)+N0,II=nu/2*s*c,III=nu/24*s*c**3*(5-t*t+9*et),IIIA=nu/720*s*c**5*(61-58*t*t+t**4),IV=nu*c,V=nu/6*c**3*(nu/rho-t*t),VI=nu/120*c**5*(5-18*t*t+t**4+14*et-58*t*t*et);
+return[E0+IV*dl+V*dl**3+VI*dl**5,I+II*dl**2+III*dl**4+IIIA*dl**6]}
+function bng2wgs(E,N){const[a,b]=AIRY,e2=1-b*b/(a*a);let p=P0,M=0;do{p=(N-N0-M)/(a*F0)+p;M=merid(p)}while(Math.abs(N-N0-M)>1e-5);
+const s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),nu=a*F0/Math.sqrt(1-e2*s*s),rho=a*F0*(1-e2)/Math.pow(1-e2*s*s,1.5),et=nu/rho-1,sc=1/c,dE=E-E0;
+const VII=t/(2*rho*nu),VIII=t/(24*rho*nu**3)*(5+3*t*t+et-9*t*t*et),IX=t/(720*rho*nu**5)*(61+90*t*t+45*t**4),X=sc/nu,XI=sc/(6*nu**3)*(nu/rho+2*t*t),XII=sc/(120*nu**5)*(5+28*t*t+24*t**4),XIIA=sc/(5040*nu**7)*(61+662*t*t+1320*t**4+720*t**6);
+const la=(p-VII*dE**2+VIII*dE**4-IX*dE**6)/DEG,lo=(L0+X*dE-XI*dE**3+XII*dE**5-XIIA*dE**7)/DEG;return cart2ell(...helm(ell2cart(la,lo,...AIRY),-1),...WGS)}
+function bngRef(E,N,dig=5){const e=Math.floor(E/1e5),n=Math.floor(N/1e5);if(e<0||e>6||n<0||n>12)return null;let l1=(19-n)-(19-n)%5+Math.floor((e+10)/5),l2=(19-n)*5%25+e%5;if(l1>7)l1++;if(l2>7)l2++;const d=10**(5-dig),f=v=>String(Math.floor((v%1e5)/d)).padStart(dig,'0');return String.fromCharCode(65+l1,65+l2)+' '+f(E)+' '+f(N)}
+function parseBNG(s){const m=s.toUpperCase().replace(/\s+/g,' ').trim().match(/^([HNOST][A-HJ-Z])\s?(\d+)(?:\s(\d+))?$/);if(!m)return null;let d=m[3]!==undefined?[m[2],m[3]]:[m[2].slice(0,m[2].length/2),m[2].slice(m[2].length/2)];if(d[0].length!==d[1].length||!d[0].length||d[0].length>5)return null;
+let l1=m[1].charCodeAt(0)-65,l2=m[1].charCodeAt(1)-65;if(l1>7)l1--;if(l2>7)l2--;const e100=((l1-2)%5)*5+l2%5,n100=(19-Math.floor(l1/5)*5)-Math.floor(l2/5),k=10**(5-d[0].length);return bng2wgs(e100*1e5+(+d[0]+.5)*k,n100*1e5+(+d[1]+.5)*k)}
+/* UTM / MGRS (WGS84) */
+const UA=6378137,UF=1/298.257223563,UE2=UF*(2-UF),UEP=UE2/(1-UE2),K0=.9996;
+function ll2utm(lat,lon,zone){zone=zone||Math.floor((lon+180)/6)+1;const l0=((zone-1)*6-177)*DEG,p=lat*DEG,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),N=UA/Math.sqrt(1-UE2*s*s),T=t*t,C=UEP*c*c,A=c*(lon*DEG-l0),e=UE2;
+const M=UA*((1-e/4-3*e*e/64-5*e**3/256)*p-(3*e/8+3*e*e/32+45*e**3/1024)*Math.sin(2*p)+(15*e*e/256+45*e**3/1024)*Math.sin(4*p)-35*e**3/3072*Math.sin(6*p));
+const E=K0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*UEP)*A**5/120)+5e5;let Nn=K0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*UEP)*A**6/720));if(lat<0)Nn+=1e7;return{zone,E,N:Nn}}
+function utm2ll(zone,E,N,south){const x=E-5e5,y=south?N-1e7:N,e=UE2,mu=y/K0/(UA*(1-e/4-3*e*e/64-5*e**3/256)),e1=(1-Math.sqrt(1-e))/(1+Math.sqrt(1-e));
+const p1=mu+(1.5*e1-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+151*e1**3/96*Math.sin(6*mu)+1097*e1**4/512*Math.sin(8*mu),s=Math.sin(p1),c=Math.cos(p1),t=Math.tan(p1);
+const N1=UA/Math.sqrt(1-e*s*s),T1=t*t,C1=UEP*c*c,R1=UA*(1-e)/Math.pow(1-e*s*s,1.5),D=x/(N1*K0);
+const lat=p1-(N1*t/R1)*(D*D/2-(5+3*T1+10*C1-4*C1*C1-9*UEP)*D**4/24+(61+90*T1+298*C1+45*T1*T1-252*UEP-3*C1*C1)*D**6/720),lon=((zone-1)*6-177)*DEG+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*UEP+24*T1*T1)*D**5/120)/c;return[lat/DEG,lon/DEG]}
+const BANDL='CDEFGHJKLMNPQRSTUVWX',COLS=['ABCDEFGH','JKLMNPQR','STUVWXYZ'],ROWS='ABCDEFGHJKLMNPQRSTUV';
+function mgrs(lat,lon){const u=ll2utm(lat,lon),b=BANDL[Math.max(0,Math.min(19,Math.floor((lat+80)/8)))],c=COLS[(u.zone-1)%3][Math.floor(u.E/1e5)-1],r=ROWS[(Math.floor(u.N/1e5)+(u.zone%2?0:5))%20],f=v=>String(Math.floor(v%1e5)).padStart(5,'0');return `${u.zone}${b} ${c}${r} ${f(u.E)} ${f(u.N)}`}
+function parseMGRS(s){const m=s.toUpperCase().replace(/\s+/g,'').match(/^(\d{1,2})([C-HJ-NP-X])([A-HJ-NP-Z])([A-HJ-NP-V])(\d*)$/);if(!m||m[5].length%2)return null;const z=+m[1],h=m[5].length/2,k=h?10**(5-h):1e5;
+const e100=COLS[(z-1)%3].indexOf(m[3])+1,n100=(ROWS.indexOf(m[4])-(z%2?0:5)+20)%20;if(e100<1)return null;const E=e100*1e5+(h?(+m[5].slice(0,h)+.5)*k:5e4),south=m[2]<'N',bl=-80+8*BANDL.indexOf(m[2]);
+const nb=ll2utm(bl,(z-1)*6-177,z).N;let N=n100*1e5+(h?(+m[5].slice(h)+.5)*k:5e4);while(N<nb-1e5)N+=2e6;return utm2ll(z,E,N,south)}
+function parseLL(s){const m=s.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);if(!m)return null;const a=+m[1],b=+m[2];return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+const parseAny=s=>parseLL(s)||parseBNG(s)||parseMGRS(s);
+const inGB=(lat,lon)=>lat>49.8&&lat<61&&lon>-8.7&&lon<2.1;
+function gridSys(){const m=set.grid==='auto'?(inGB(AO.lat,AO.lon)?'bng':'mgrs'):set.grid;return m}
+function gr(x,y){const[lat,lon]=xy2ll(x,y),g=gridSys();if(g==='bng'&&inGB(lat,lon)){const[E,N]=wgs2bng(lat,lon),r=bngRef(E,N);if(r)return r}if(g==='ll')return lat.toFixed(5)+', '+lon.toFixed(5);return mgrs(lat,lon)}
+const llTxt=(x,y)=>{const[a,b]=xy2ll(x,y);return a.toFixed(5)+', '+b.toFixed(5)};
+/* base maps */
+const LAYERS={topo:{n:'Topographic (OpenTopoMap)',url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,max:17,att:'Map data © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA)'},
+osm:{n:'Street (OpenStreetMap)',url:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19,att:'© OpenStreetMap contributors'},
+sat:{n:'Satellite (Sentinel-2 2016)',url:(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`,max:15,att:'Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)'},
+sat24:{n:'Satellite (Sentinel-2 2024, non-commercial use)',url:(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/${z}/${y}/${x}.jpg`,max:15,att:'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'},
+shade:{n:'Terrain shading only',att:''}};
+const tiles=new Map();let tileRAF=0;
+function tileImg(url){let t=tiles.get(url);if(!t){t={img:new Image(),ok:false,bad:false};t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;if(!tileRAF)tileRAF=requestAnimationFrame(()=>{tileRAF=0;draw()})};t.img.onerror=()=>{t.bad=true};t.img.src=url;tiles.set(url,t);if(tiles.size>1500)tiles.delete(tiles.keys().next().value)}return t}
+function tileSet(z){const L=LAYERS[set.layer];if(!L||!L.url)return[];const vw=W/VS,vh=H/VS,c=[[VX,VY],[VX+vw,VY],[VX,VY+vh],[VX+vw,VY+vh]].map(p=>xy2ll(...p)),la=c.map(p=>p[0]),lo=c.map(p=>p[1]);
+const x0=Math.floor(lon2t(Math.min(...lo),z)),x1=Math.floor(lon2t(Math.max(...lo),z)),y0=Math.floor(lat2t(Math.max(...la),z)),y1=Math.floor(lat2t(Math.min(...la),z)),o=[];if((x1-x0+1)*(y1-y0+1)>400)return o;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)o.push({x,y,z,url:L.url(z,x,y)});return o}
+function tileZoom(){const L=LAYERS[set.layer],css=VS/(ZO||W/cv.clientWidth);return Math.max(8,Math.min(L.max||17,Math.round(Math.log2(156543.03*Math.cos(AO.lat*DEG)*css))))}
+function drawTiles(){const L=LAYERS[set.layer];if(!L||!L.url)return;const z=tileZoom();for(const t of tileSet(z)){const T0=tileImg(t.url);if(!T0.ok)continue;const la0=t2lat(t.y,z),la1=t2lat(t.y+1,z),lo0=t2lon(t.x,z),lo1=t2lon(t.x+1,z),lm=(la0+la1)/2,a=ll2xy(lm,lo0),b=ll2xy(lm,lo1),ya=ll2xy(la0,lo0)[1],yb=ll2xy(la1,lo0)[1];cx.drawImage(T0.img,mx(a[0]),my(ya),(b[0]-a[0])*VS+.6,(yb-ya)*VS+.6)}}
+async function preloadTiles(){const z=tileZoom(),ts=tileSet(z).map(t=>tileImg(t.url));const t0=Date.now();while(ts.some(t=>!t.ok&&!t.bad)&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,150))}
+function drawGrid(z){const g=gridSys(),vw=W/VS,vh=H/VS,corn=[[VX,VY],[VX+vw,VY],[VX,VY+vh],[VX+vw,VY+vh]].map(p=>xy2ll(...p));let fwd,inv;
+if(g==='bng'&&inGB(AO.lat,AO.lon)){fwd=(a,b)=>wgs2bng(a,b);inv=(E,N)=>bng2wgs(E,N)}else if(g==='ll'){fwd=(a,b)=>[b,a];inv=(E,N)=>[N,E]}else{const zone=Math.floor((AO.lon+180)/6)+1,south=AO.lat<0;fwd=(a,b)=>{const u=ll2utm(a,b,zone);return[u.E,u.N]};inv=(E,N)=>utm2ll(zone,E,N,south)}
+const P=corn.map(c=>fwd(...c)),Es=P.map(p=>p[0]),Ns=P.map(p=>p[1]),e0=Math.min(...Es),e1=Math.max(...Es),n0=Math.min(...Ns),n1=Math.max(...Ns),span=Math.max(e1-e0,n1-n0);
+const step=g==='ll'?([.01,.02,.05,.1,.2,.5].find(s=>span/s<=12)||1):([1000,2000,5000,10000,20000].find(s=>span/s<=12)||50000),lab=v=>g==='ll'?v.toFixed(2):String(Math.floor(v/1000)%100).padStart(2,'0');
+cx.lineWidth=1*z;cx.strokeStyle='rgba(30,60,200,.45)';cx.font=`700 ${10*z}px Barlow,sans-serif`;
+for(let E=Math.ceil(e0/step)*step;E<=e1;E+=step){cx.beginPath();for(let k=0;k<=12;k++){const[a,b]=inv(E,n0+(n1-n0)*k/12),[x,y]=ll2xy(a,b);k?cx.lineTo(mx(x),my(y)):cx.moveTo(mx(x),my(y))}cx.stroke();const[a,b]=inv(E,n1),[x]=ll2xy(a,b);if(mx(x)>14*z&&mx(x)<W-40*z)halo(lab(E),mx(x)+2*z,11*z,z)}
+for(let N=Math.ceil(n0/step)*step;N<=n1;N+=step){cx.beginPath();for(let k=0;k<=12;k++){const[a,b]=inv(e0+(e1-e0)*k/12,N),[x,y]=ll2xy(a,b);k?cx.lineTo(mx(x),my(y)):cx.moveTo(mx(x),my(y))}cx.stroke();const[a,b]=inv(e0,N),[,y]=ll2xy(a,b);if(my(y)>18*z&&my(y)<H-30*z)halo(lab(N),2*z,my(y)-3*z,z)}}
+function halo(t,x,y,z){cx.save();cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.85)';cx.strokeText(t,x,y);cx.fillStyle='rgba(20,40,160,.95)';cx.fillText(t,x,y);cx.restore()}
+
+/* ---------- terrain (AWS Terrain Tiles, Terrarium encoding) ---------- */
+async function loadTerrain(){terrainReady=false;const z=12,c=[[0,0],[AREA,0],[0,AREA],[AREA,AREA]].map(p=>xy2ll(...p)),la=c.map(p=>p[0]),lo=c.map(p=>p[1]);
+const x0=Math.floor(lon2t(Math.min(...lo),z)),x1=Math.floor(lon2t(Math.max(...lo),z)),y0=Math.floor(lat2t(Math.max(...la),z)),y1=Math.floor(lat2t(Math.min(...la),z)),list=[];for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)list.push({x,y});
+const data=new Map(),cvs=document.createElement('canvas');cvs.width=cvs.height=256;const g=cvs.getContext('2d',{willReadFrequently:true});let done=0,fail=0;
+status(`Loading terrain for ${AO.name||'the area'}: 0 / ${list.length} tiles`);
+const one=async t=>{for(let tr=0;tr<3;tr++){try{const img=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${t.x}/${t.y}.png`});g.drawImage(img,0,0);const d=g.getImageData(0,0,256,256).data,e=new Float32Array(65536);for(let i=0;i<65536;i++)e[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;data.set(t.x+'/'+t.y,e);done++;status(`Loading terrain: ${done} / ${list.length} tiles`);return}catch(err){}}fail++};
+const q=[...list];await Promise.all(Array.from({length:6},async()=>{while(q.length)await one(q.shift())}));
+if(fail)throw new Error(`${fail} terrain tile${fail>1?'s':''} failed to load. Check your connection and reload the area.`);
+for(let j=0;j<T;j++)for(let i=0;i<T;i++){const[lat,lon]=xy2ll((i+.5)*CS,(j+.5)*CS),fx=lon2t(lon,z),fy=lat2t(lat,z),tx=Math.floor(fx),ty=Math.floor(fy),e=data.get(tx+'/'+ty);let v=0;
+if(e){const px=Math.min(254.999,Math.max(0,(fx-tx)*256-.5)),py=Math.min(254.999,Math.max(0,(fy-ty)*256-.5)),a=px|0,b=py|0,u=px-a,w=py-b;v=(e[b*256+a]*(1-u)+e[b*256+a+1]*u)*(1-w)+(e[(b+1)*256+a]*(1-u)+e[(b+1)*256+a+1]*u)*w}
+const k=j*T+i;elev[k]=Math.max(0,v);clut[k]=v<=0?3:set.clut|0}
+terrainReady=true;terrainChanged()}
+function fillClutter(){for(let k=0;k<T*T;k++)clut[k]=elev[k]<=0?3:set.clut|0;terrainChanged()}
 function terrainChanged(){
 emin=1e9;emax=-1e9;for(let i=0;i<T*T;i++){if(elev[i]<emin)emin=elev[i];if(elev[i]>emax)emax=elev[i]}
 for(let j=0;j<R;j++)for(let i=0;i<R;i++){const x=(i+.5)*RCS,y=(j+.5)*RCS;cellSl[j*R+i]=Math.hypot(el(x+100,y)-el(x-100,y),el(x,y+100)-el(x,y-100))/200;cellCl[j*R+i]=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)]}
 tver++;cache.clear();sendTerrain();renderBase();
-$('terrnote').textContent=geo?`Copernicus GLO-30 terrain around ${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.`:'Sample plan on synthetic demo terrain, 50 × 50 km, 5 km grid. Tap the map for a readout; drag a station to move it.';
-$('seedlbl').textContent=geo?'':'Demo seed '+set.seed;
-}
+$('terrnote').textContent=`${AO.name?AO.name+': ':''}50 × 50 km centred on ${gr(AREA/2,AREA/2)} (${AO.lat.toFixed(4)}, ${AO.lon.toFixed(4)}). Elevation ${Math.round(emin)}–${Math.round(emax)} m. Tap the map for a readout; drag a station to move it; drag empty ground to pan.`}
+function reframe(old,keep){if(keep)return;const nw=AO;for(const s of st){const f=p=>{AO=old;const ll=xy2ll(p[0],p[1]);AO=nw;return ll2xy(...ll)};[s.x,s.y]=f([s.x,s.y]);for(const k in s.pos)s.pos[k]=f(s.pos[k]);for(const k in s.route)s.route[k]=s.route[k].map(f)}AO=nw}
 
 /* ---------- drawing ---------- */
-let cx=$('map').getContext('2d'),H=0,VX=0,VY=0,VS=1,ZO=0;const cv=$('map'),base=document.createElement('canvas'),ov=document.createElement('canvas');
+let cx=$('map').getContext('2d'),H=0,VX=0,VY=0,VS=1,ZO=0,ZF=1;const cv=$('map'),base=document.createElement('canvas'),ov=document.createElement('canvas');
 base.width=base.height=T;ov.width=ov.height=R;
 let W=0,ovOn=false,lines=[],picks=[],tags=[],rings=[],ells=[],probe=null,ovVal=null,ovUnit='';
 function renderBase(){
@@ -287,24 +347,23 @@ function ramp(S,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<S.length;i++)if(t<=
 const MR=[[0,[240,170,40]],[.35,[60,165,75]],[1,[20,95,190]]];
 const mcol=m=>m<0||isNaN(m)?null:[...ramp(MR,m/30),170];
 function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
-function size(){const w=cv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);W=H=cv.width;VS=W/AREA;VX=VY=0;draw()}
+function size(){const w=cv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);W=H=cv.width;VS=W/AREA*ZF;clampView();draw()}
 const mx=m=>(m-VX)*VS,my=m=>(m-VY)*VS;
 function draw(){if(!W)return;const z=ZO||W/cv.clientWidth,vw=W/VS,vh=H/VS;
-cx.imageSmoothingEnabled=true;cx.drawImage(base,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);if(ovOn)cx.drawImage(ov,VX/RCS,VY/RCS,vw/RCS,vh/RCS,0,0,W,H);
-cx.lineWidth=1*z;cx.strokeStyle='rgba(20,30,25,.22)';cx.fillStyle='rgba(20,30,25,.7)';cx.font=`600 ${10*z}px Barlow,sans-serif`;
-for(let km=5;km<50;km+=5){const p=mx(km*1000),q=my(km*1000);cx.beginPath();cx.moveTo(p,0);cx.lineTo(p,H);cx.moveTo(0,q);cx.lineTo(W,q);cx.stroke();if(p>14*z&&p<W-20*z)cx.fillText(String(km).padStart(2,'0'),p+2*z,11*z);if(q>16*z&&q<H)cx.fillText(String(50-km).padStart(2,'0'),2*z,q-3*z)}
+cx.imageSmoothingEnabled=true;cx.drawImage(base,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);drawTiles();if(ovOn){cx.save();cx.globalAlpha=set.layer==='shade'?1:.8;cx.drawImage(ov,VX/RCS,VY/RCS,vw/RCS,vh/RCS,0,0,W,H);cx.restore()}
+drawGrid(z);
 for(const l of lines){cx.save();cx.strokeStyle=l.c;cx.lineWidth=(l.w||2.5)*z;if(l.dash)cx.setLineDash([7*z,5*z]);cx.beginPath();cx.moveTo(mx(l.a[0]),my(l.a[1]));cx.lineTo(mx(l.b[0]),my(l.b[1]));cx.stroke();cx.restore()}
 for(const r of rings){cx.save();cx.beginPath();cx.arc(mx(r.x),my(r.y),r.r*VS,0,7);cx.fillStyle='rgba(31,95,191,.08)';cx.fill();cx.setLineDash([6*z,5*z]);cx.strokeStyle='#1f5fbf';cx.lineWidth=2*z;cx.stroke();cx.restore()}
 for(const s of st)for(const r of s.radios)if(r.bw<360){const R0=r.bw<=60?6000:4000,a0=(r.az-r.bw/2-90)*Math.PI/180,a1=(r.az+r.bw/2-90)*Math.PI/180;cx.save();cx.beginPath();cx.moveTo(mx(s.x),my(s.y));cx.arc(mx(s.x),my(s.y),R0*VS,a0,a1);cx.closePath();const en=ROLES[s.role].e;cx.fillStyle=en?'rgba(200,16,46,.22)':'rgba(31,95,191,.25)';cx.fill();cx.strokeStyle=en?'#c8102e':'#1f5fbf';cx.lineWidth=1.8*z;cx.stroke();cx.restore()}
 for(const q of ells){cx.save();cx.beginPath();cx.ellipse(mx(q.x),my(q.y),Math.max(3*z,q.A*VS),Math.max(3*z,q.B*VS),q.ang,0,7);cx.fillStyle='rgba(255,255,255,.35)';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=5*z;cx.stroke();cx.strokeStyle='#000';cx.lineWidth=2.5*z;cx.setLineDash([6*z,4*z]);cx.stroke();cx.restore();tagBox({x:q.x,y:q.y-q.A*Math.abs(Math.cos(q.ang))-q.B*Math.abs(Math.sin(q.ang)),c:'#000',mid:1,t:['DF fix 95%: '+km(q.A)+' × '+km(q.B)]},z)}
 for(const p of picks){const x=mx(p.x),y=my(p.y);cx.beginPath();cx.arc(x,y,(p.r||11)*z,0,7);cx.fillStyle=p.fill||'#16201b';cx.fill();cx.lineWidth=2*z;cx.strokeStyle=p.fill?'#000':'#fff';cx.stroke();cx.fillStyle=p.ink||'#fff';cx.font=`700 ${12*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.label,x,y+.5*z);cx.textAlign='left';cx.textBaseline='alphabetic'}
 for(const s of st)sym(s,z);
-for(const t of tags)tagBox(t,z);furniture(z);
+for(const t of tags)tagBox(t,z);furniture(z);const at=[LAYERS[set.layer].att,'Elevation: AWS Terrain Tiles'].filter(Boolean).join(' · ');cx.save();cx.font=`500 ${9*z}px Barlow,sans-serif`;const aw=cx.measureText(at).width;cx.fillStyle='rgba(255,255,255,.8)';cx.fillRect(0,H-13*z,Math.min(W,aw+8*z),13*z);cx.fillStyle='#222';cx.textBaseline='bottom';cx.fillText(at,4*z,H-2*z,W-8*z);cx.restore();
 if(probe){const x=mx(probe[0]),y=my(probe[1]);cx.strokeStyle='#000';cx.lineWidth=2*z;cx.beginPath();cx.moveTo(x-8*z,y);cx.lineTo(x+8*z,y);cx.moveTo(x,y-8*z);cx.lineTo(x,y+8*z);cx.stroke()}}
 function tagBox(t,z){cx.save();const fs=[12*z,10.5*z];cx.font=`700 ${fs[0]}px Barlow,sans-serif`;let w=0;t.t.forEach((s,i)=>{cx.font=`${i?500:700} ${fs[i?1:0]}px Barlow,sans-serif`;w=Math.max(w,cx.measureText(s).width)});w+=14*z;const h=(t.t.length>1?34:20)*z;let x=mx(t.x)-w/2,y=t.mid?my(t.y)-h-8*z:my(t.y)-h-24*z;if(y<4*z)y=my(t.y)+24*z;x=Math.max(4*z,Math.min(W-w-4*z,x));
 cx.fillStyle='rgba(255,255,255,.94)';cx.strokeStyle=t.c;cx.lineWidth=2*z;cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,5*z);else cx.rect(x,y,w,h);cx.fill();cx.stroke();cx.fillStyle='#111';cx.textAlign='center';cx.textBaseline='top';t.t.forEach((s,i)=>{cx.font=`${i?500:700} ${fs[i?1:0]}px Barlow,sans-serif`;cx.fillStyle=i?'#444':'#111';cx.fillText(s,x+w/2,y+(i?19:4)*z)});cx.restore()}
 function furniture(z){cx.save();const r=15*z,x=W-r-8*z,y=r+18*z;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='rgba(255,255,255,.92)';cx.fill();cx.strokeStyle='#16201b';cx.lineWidth=1.5*z;cx.stroke();cx.beginPath();cx.moveTo(x,y-r*.75);cx.lineTo(x+r*.42,y+r*.55);cx.lineTo(x,y+r*.25);cx.lineTo(x-r*.42,y+r*.55);cx.closePath();cx.fillStyle='#16201b';cx.fill();cx.font=`700 ${10*z}px Barlow,sans-serif`;cx.textAlign='center';cx.fillText('N',x,y-r-3*z);
-const L=5000*VS,bx=W-L-32*z,by=H-12*z;cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(bx-4*z,by-20*z,L+40*z,26*z);cx.fillStyle='#16201b';cx.fillRect(bx,by-6*z,L,5*z);cx.textAlign='left';cx.font=`600 ${10.5*z}px Barlow,sans-serif`;cx.fillText('0',bx,by-9*z);cx.fillText('5 km',bx+L-6*z,by-9*z);cx.restore()}
+const sm=[100,200,500,1000,2000,5000,10000].find(v=>v*VS>W/7)||10000,L=sm*VS,bx=W-L-32*z,by=H-22*z;cx.fillStyle='rgba(255,255,255,.88)';cx.fillRect(bx-4*z,by-20*z,L+40*z,26*z);cx.fillStyle='#16201b';cx.fillRect(bx,by-6*z,L,5*z);cx.textAlign='left';cx.font=`600 ${10.5*z}px Barlow,sans-serif`;cx.fillText('0',bx,by-9*z);cx.fillText(sm>=1000?sm/1000+' km':sm+' m',bx+L-6*z,by-9*z);cx.restore()}
 function code(s){const b=s.radios&&s.radios[0]?s.radios[0].band:'vhf';return s.role==='hq'?'HQ':s.role==='rebro'?'RB':s.role==='df'?'DF':s.role==='jam'?'J':b==='trunk'?'TN':b==='hcdr'?'H':'U'}
 function sym(s,z){const x=mx(s.x),y=my(s.y),en=ROLES[s.role].e;cx.save();cx.lineWidth=1.6*z;cx.strokeStyle='#000';
 if(en){const r=12*z;cx.beginPath();cx.moveTo(x,y-r);cx.lineTo(x+r,y);cx.lineTo(x,y+r);cx.lineTo(x-r,y);cx.closePath();cx.fillStyle='#ff8080';cx.fill();cx.stroke()}
@@ -335,13 +394,13 @@ N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
 sel=1;pick={}}
 function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
-function save(){syncPos();try{localStorage.setItem('rfplanner.v3',JSON.stringify(plan()))}catch(e){}}
-function plan(){syncPos();return{v:3,st,set,mode,pick,sel,phases,ph,pnid}}
-function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v3')||'null');if(o&&o.v===3&&Array.isArray(o.st)&&o.st.length){apply(o);return true}}catch(e){}return false}
+function save(){syncPos();try{localStorage.setItem('rfplanner.v4',JSON.stringify(plan()))}catch(e){}}
+function plan(){syncPos();return{v:4,st,set,mode,pick,sel,phases,ph,pnid,AO}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v4')||'null');if(o&&o.v===4&&Array.isArray(o.st)&&o.st.length){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},
 radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
-set={...S0,...(o.set||{})};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
+set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFinite(o.AO.lat)&&isFinite(o.AO.lon)?{lat:+o.AO.lat,lon:+o.AO.lon,name:String(o.AO.name||'')}:{lat:51.22,lon:-1.85,name:'Salisbury Plain'};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
 phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
 for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}}
@@ -361,8 +420,6 @@ const km=m=>m>=1e5?'>100 km':m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m
 
 /* ---------- status / helpers ---------- */
 function status(msg){const el2=$('status');const n=queue.length+cbs.size;if(msg!==undefined)status.m=msg;if(n){el2.textContent=`Computing… ${n} coverage map${n>1?'s':''} to go`;el2.className='busy'}else{el2.textContent=status.m||'Ready';el2.className=''}}
-function gr(x,y){let s='GR '+String(Math.round(x/100)).padStart(3,'0')+' '+String(Math.round((AREA-y)/100)).padStart(3,'0');if(geo){const ll=toLL(x,y);s+=` · ${ll[0].toFixed(4)}, ${ll[1].toFixed(4)}`}return s}
-function toLL(x,y){return[geo.top-y*geo.dlat,geo.left+x*geo.dlon]}
 const ci=(x,y)=>Math.min(R-1,Math.max(0,y/RCS|0))*R+Math.min(R-1,Math.max(0,x/RCS|0));
 const ctr=i=>[(i%R+.5)*RCS,((i/R|0)+.5)*RCS];
 function legend(kind){const L=$('legend');
@@ -413,7 +470,7 @@ const li=dfs.map(d=>{let best=-999,by=null;for(const e of R0){const rx=dBm(e.p)+
 const fx=fixEll(s.x,s.y,hear);if(fx&&fx.A<2e5)ells.push({x:s.x,y:s.y,...fx});
 const fixTxt=!hear.length?'<p class="good">No enemy DF site hears this station.</p>':hear.length===1?`<p><b>One DF site hears it:</b> a bearing only, no fix.</p>`:`<p><b>Fix by ${hear.length} DF sites:</b> 95% error ellipse ${km(fx.A)} × ${km(fx.B)} (bearings ±${set.dfSig}°). ${fx.A<500?'<span class="bad">Precise enough to target.</span>':fx.A<2000?'Good enough to cue a search.':'Too coarse to target directly.'}</p>`;
 out(`<p class="lead">${esc(s.name)}: ${R0.length} radio${R0.length>1?'s':''}</p><div class="big">${(n*.04).toFixed(0)} km²</div><p>where an enemy receiver at ${set.rxh} m (${set.esens} dBm) can detect at least one of its radios.</p>${fixTxt}${dfs.length?'<h2>Enemy DF sites</h2><ul class="res">'+li+'</ul>':''}<p class="note">Lower power or mast, point beams away, or site behind a crest to shrink the footprint.</p>`)}},
-site:{n:'HQ siting',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('h',hq[0],s=>s.role==='hq');return `<div class="grid2">${hq.length?sSel('h','HQ to site',hq):''}${hq.length>1?nIn('hqSep','Keep away from other HQs (km)',.5):''}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div><div class="grid2" style="margin-top:10px">${['wL','wS','wC'].map((k,i)=>`<label>${['Links to its stations','Hard for enemy DF to fix','Cover (woods, town)'][i]}: ${set[k]}<input type="range" min="0" max="100" data-s="${k}" value="${set[k]}"></label>`).join('')}</div>`},
+site:{n:'HQ siting',ctl(){const hq=st.filter(s=>s.role==='hq');ensureS('h',hq[0],s=>s.role==='hq');return `<div class="grid2">${hq.length?sSel('h','HQ to site',hq):''}${hq.length>1?nIn('hqSep','Keep away from other HQs (km)',.5):''}${nIn('dfSig','DF bearing accuracy ±(°)',.5)}</div><div class="grid2" style="margin-top:10px">${['wL','wS'].map((k,i)=>`<label>${['Links to its stations','Hard for enemy DF to fix'][i]}: ${set[k]}<input type="range" min="0" max="100" data-s="${k}" value="${set[k]}"></label>`).join('')}</div>`},
 async run(g){const H=byId(pick.h),dfs=ents(e=>e.role==='df');
 if(!H||H.role!=='hq')return none('Add an HQ station in the Stations tab to site it.');
 const up=H.up?byId(H.up):null;let ms=st.filter(s=>fr(s)&&s!==H&&s.up===H.id),fb=false;if(up&&fr(up))ms.push(up);
@@ -534,30 +591,30 @@ return `<div class="pill" style="background:${c.col}">${c.stat} ${f1(c.mg)} dB</
 <h2>Critical points</h2><div class="scroll"><table><thead><tr><th>Point</th><th>Grid ref</th><th>Position</th><th>Detail</th></tr></thead><tbody>
 <tr><td><b>Worst Fresnel (F)</b></td><td>${gr(c.wf.x,c.wf.y)}</td><td>${c.wf.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wf.g.toFixed(0)} m AMSL</td><td>${f1(c.wf.c60)} m at the 60% zone (${fp?'PASS':'FAIL'})</td></tr>
 <tr><td><b>Worst knife-edge (D)</b></td><td>${gr(c.wd.x,c.wd.y)}</td><td>${c.wd.d.toFixed(2)} km from ${esc(a.name)}<br>${c.wd.g.toFixed(0)} m AMSL</td><td>v = ${c.wd.v.toFixed(2)}, ${J(c.wd.v).toFixed(1)} dB on its own; terrain ${f1(c.wd.gc-c.wd.los)} m ${c.wd.gc>=c.wd.los?'above':'relative to'} the line of sight (incl. curvature)</td></tr></tbody></table></div>`}
-function mapCrop(c){const{a,b}=c,px=[Math.min(a.x,b.x),Math.max(a.x,b.x)],py=[Math.min(a.y,b.y),Math.max(a.y,b.y)],pad=Math.max(2500,.2*Math.max(px[1]-px[0],py[1]-py[0]));
+async function mapCrop(c){const{a,b}=c,px=[Math.min(a.x,b.x),Math.max(a.x,b.x)],py=[Math.min(a.y,b.y),Math.max(a.y,b.y)],pad=Math.max(2500,.2*Math.max(px[1]-px[0],py[1]-py[0]));
 let w=Math.max(px[1]-px[0]+2*pad,1.5*(py[1]-py[0]+2*pad),9000);w=Math.min(AREA,w);let h=w/1.5;
 let x0=(px[0]+px[1])/2-w/2,y0=(py[0]+py[1])/2-h/2;x0=Math.max(0,Math.min(AREA-w,x0));y0=Math.max(0,Math.min(AREA-h,y0));
 const o=document.createElement('canvas');o.width=1500;o.height=1000;const sv={cx,W,H,VX,VY,VS,ZO,probe};
-cx=o.getContext('2d');W=1500;H=1000;VX=x0;VY=y0;VS=1500/w;ZO=1.7;probe=null;
-try{draw()}finally{({cx,W,H,VX,VY,VS,ZO,probe}=sv)}return o.toDataURL('image/jpeg',.9)}
-function openReport(c){draw();const{a,b,o}=c,img=mapCrop(c),ll=s=>geo?toLL(s.x,s.y).map(v=>v.toFixed(5)).join(', '):'—';
+cx=o.getContext('2d');W=1500;H=1000;VX=x0;VY=y0;VS=1500/w;ZO=1.7;probe=null;let url;
+try{await preloadTiles();draw();try{url=o.toDataURL('image/jpeg',.9)}catch(err){const ly=set.layer;set.layer='shade';draw();set.layer=ly;url=o.toDataURL('image/jpeg',.9)}}finally{({cx,W,H,VX,VY,VS,ZO,probe}=sv);draw()}return url}
+async function openReport(c){status('Preparing report map…');const{a,b,o}=c,img=await mapCrop(c),ll=s=>llTxt(s.x,s.y);status('Ready');
 const site=(lab,s,rx)=>`<tr><td><b>${lab}</b> ${esc(s.name)}</td><td>${gr(s.x,s.y).replace(/ ·.*/,'')}</td><td>${ll(s)}</td><td>${el(s.x,s.y).toFixed(0)} m AMSL</td><td>${s.h} m above ground<br>${(el(s.x,s.y)+(+s.h)).toFixed(0)} m AMSL at antenna</td></tr>`;
 $('repbody').innerHTML=`<header class="rh"><div><h1>RF path analysis report</h1><p>${esc(a.name)} to ${esc(b.name)} · ${c.when.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><p><b>${a.f} MHz · ${(+a.p).toFixed(2)} W</b></p></div><div class="pill big2" style="background:${c.col}">${c.stat}<small>direct path</small></div></header>
 ${c.note?`<p class="sum"><b>${esc(c.note)}</b></p>`:''}<p class="sum">${esc(a.name)} to ${esc(b.name)}: ${c.Dk.toFixed(2)} km · bearing ${b3(c.brg)}° (reverse ${b3(c.rbrg)}°)<br>Received ${c.rx.toFixed(1)} dBm vs threshold ${c.thr.toFixed(1)} dBm = margin ${f1(c.mg)} dB<br>Fresnel 60%: ${c.wf.c60>=0?'PASS':'FAIL'} (worst ${f1(c.wf.c60)} m, ${c.wf.d.toFixed(1)} km from ${esc(a.name)})</p>
 <h2>Sites</h2><div class="scroll"><table><thead><tr><th>Site</th><th>Grid ref</th><th>Lat, long</th><th>Ground</th><th>Antenna</th></tr></thead><tbody>${site('Tx',a)}${site('Rx',b)}</tbody></table></div>
-<h2>Map</h2><figure class="rmap"><img src="${img}" alt="Map of the path from ${esc(a.name)} to ${esc(b.name)}"><figcaption><span><i style="background:#1d8a43"></i>Link good</span><span><i style="background:#d98e04"></i>Link marginal</span><span><i style="background:#c8102e"></i>Link poor</span><span><b class="dot" style="background:#f5c518">F</b>Worst Fresnel point</span><span><b class="dot" style="background:#e0384f;color:#fff">D</b>Worst knife-edge point</span><br>${geo?'Copernicus GLO-30 terrain':'Synthetic demo terrain'}, 5 km grid squares, north up.</figcaption></figure>
+<h2>Map</h2><figure class="rmap"><img src="${img}" alt="Map of the path from ${esc(a.name)} to ${esc(b.name)}"><figcaption><span><i style="background:#1d8a43"></i>Link good</span><span><i style="background:#d98e04"></i>Link marginal</span><span><i style="background:#c8102e"></i>Link poor</span><span><b class="dot" style="background:#f5c518">F</b>Worst Fresnel point</span><span><b class="dot" style="background:#e0384f;color:#fff">D</b>Worst knife-edge point</span><br>${esc(LAYERS[set.layer].n)} base map, ${gridSys()==='bng'?'OS National Grid':gridSys()==='ll'?'latitude/longitude':'MGRS/UTM'} grid, north up. ${esc(LAYERS[set.layer].att)}</figcaption></figure>
 <h2>Terrain profile: ${esc(a.name)} to ${esc(b.name)}, ${c.Dk.toFixed(2)} km</h2><div class="prof">${profLegend()}${profSvg(c,760)}</div>
 <h2>Link results</h2>${pathHTML(c).replace(/^<div class="pill"[^>]*>[^<]*<\/div>/,'')}
 <h2>Parameters used</h2><dl><dt>Frequency</dt><dd>${a.f} MHz (wavelength ${c.lam.toFixed(2)} m)</dd><dt>Tx power</dt><dd>${(+a.p).toFixed(2)} W (${dBm(a.p).toFixed(1)} dBm)</dd><dt>Antenna gain Tx / Rx</dt><dd>${a.g} / ${b.g} dBi</dd><dt>Rx sensitivity</dt><dd>${b.s} dBm</dd><dt>Fade margin</dt><dd>${set.fade} dB</dd><dt>System loss</dt><dd>${set.sys} dB</dd><dt>Earth curvature (k)</dt><dd>${(+set.k).toFixed(3)}</dd><dt>Fresnel requirement</dt><dd>60% of 1st zone</dd></dl>
-<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Link margin is the received level minus (sensitivity + fade margin). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>${geo?'Terrain is Copernicus GLO-30, a surface model, resampled to 100 m; trees and buildings may be in the heights.':'Terrain is synthetic demo terrain, not a real place.'} Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
+<h2>Method, data and limitations</h2><p>Path loss is the larger of free-space and plane-earth loss, plus Bullington equivalent knife-edge diffraction (ITU-R P.526) over the profile with earth curvature, plus land-cover clutter at each end and system loss. Plane-earth heights are taken above the mean terrain along the path. Link margin is the received level minus (sensitivity + fade margin). Fresnel clearance is checked against 60% of the first zone at each of ${c.pts.length} samples, about ${c.step.toFixed(0)} m apart.</p><p>Terrain is from AWS Terrain Tiles (zoom 12, mostly SRTM-derived), resampled to a 50 m grid; it is mostly bare earth, so woods and buildings are covered only by the clutter allowance (${['open','woods','town'][set.clut|0]}). Equipment values are generic planning figures unless replaced.</p><p><b>This is a planning estimate, not a guarantee of performance. It does not include multipath, rain, seasonal foliage, interference or obstructions missing from the terrain data. Verify on the ground before relying on the link.</b></p><p class="note">Generated by RF coverage planner (prototype).</p>`;
 $('report').hidden=false;$('report').scrollTop=0;$('repclose').focus()}
-$('repclose').addEventListener('click',()=>{$('report').hidden=true});
+$('repclose').addEventListener('click',()=>{$('report').hidden=true});$('repprint').addEventListener('click',()=>{try{window.print()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('report').hidden=true});
 
 /* ---------- UI ---------- */
 let tmr=0;
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
-async function analyse(){const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];status.m='Ready';
+async function analyse(){if(!terrainReady){status('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];status.m='Ready';
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();status();
 try{await MODES[mode].run(g)}catch(e){status('Error: '+e.message);console.error(e)}
 if(g===gen){status();draw();showProbe()}}
@@ -565,7 +622,8 @@ function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
-else if(t.dataset.s){set[t.dataset.s]=+t.value;save();schedule()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady)fillClutter();schedule()}
+else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
 else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.s){set[t.dataset.s]=+t.value;t.parentNode.firstChild.textContent=t.parentNode.firstChild.textContent.replace(/\d+$/,t.value);save();schedule()}});
 $('out').addEventListener('click',e=>{const h=e.target.closest('[data-hq]'),r=e.target.closest('[data-rb]');
@@ -608,52 +666,57 @@ $('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if
 let addRole=null;
 $('addbtn').addEventListener('click',()=>{addRole=addRole?null:$('newrole').value;$('addbtn').textContent=addRole?'Tap the map to place…':'Add, then tap map';status(addRole?'Tap the map to place the new station':'Ready')});
 
-/* map pointer */
-let drag=null;
-function evm(e){const r=cv.getBoundingClientRect();return[Math.min(AREA-1,Math.max(1,(e.clientX-r.left)/r.width*AREA)),Math.min(AREA-1,Math.max(1,(e.clientY-r.top)/r.height*AREA)),r.width]}
-cv.addEventListener('pointerdown',e=>{const[x,y,w]=evm(e);
+/* map pointer: tap, drag stations, pan, pinch, wheel */
+let drag=null;const ptrs=new Map();let pan=null,pinch=null;
+function clampView(){const vw=W/VS,vh=H/VS;VX=Math.max(0,Math.min(AREA-vw,VX));VY=Math.max(0,Math.min(AREA-vh,VY));if(vw>=AREA)VX=0;if(vh>=AREA)VY=0}
+function zoomAt(f,px,py){const z0=ZF;ZF=Math.max(1,Math.min(40,ZF*f));const m=[VX+px/VS,VY+py/VS];VS=W/AREA*ZF;VX=m[0]-px/VS;VY=m[1]-py/VS;clampView();draw()}
+function cpos(e){const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
+function evm(e){const[px,py]=cpos(e);return[Math.min(AREA-1,Math.max(1,VX+px/VS)),Math.min(AREA-1,Math.max(1,VY+py/VS))]}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,cpos(e));
+if(ptrs.size===2){drag=null;pan=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),zf:ZF};return}
+if(!terrainReady)return;const[x,y]=evm(e);
 if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);sel=s.id;addRole=null;$('addbtn').textContent='Add, then tap map';save();renderList();analyse();return}
 if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
-const rad=20/w*AREA;let hit=null,bd=1e9;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<rad&&d<bd){bd=d;hit=s}}
-if(hit){sel=hit.id;drag={s:hit,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(err){}renderList();draw()}
-else{probe=[x,y];showProbe();draw()}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;draw()});
-const endDrag=()=>{if(!drag)return;const m=drag.moved;drag=null;if(m){save();renderList();analyse()}};
-cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
-function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);let t=`${gr(x,y)} · ${el(x,y).toFixed(0)} m · ${CLN[clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)]]}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','')}$('probe').textContent=t}
+const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){const d=Math.hypot(s.x-x,s.y-y);if(d<rad&&d<bd){bd=d;hit=s}}
+if(hit){sel=hit.id;drag={s:hit,moved:false};renderList();draw()}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
+if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;draw();return}
+if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth))pan.moved=true;if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+if(drag){const m=drag.moved;drag=null;if(m){save();renderList();analyse()}}
+if(pan){if(!pan.moved&&e.type==='pointerup'){probe=evm(e);showProbe();draw()}pan=null}};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
+$('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=1;VS=W/AREA;VX=VY=0;draw()};
+$('layer').innerHTML=Object.entries(LAYERS).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');
+$('layer').addEventListener('change',e=>{set.layer=e.target.value;save();draw()});
+function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','')}$('probe').textContent=t}
 
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
-$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(o.v!==3||!Array.isArray(o.st))throw 0;const seed=set.seed;apply(o);if(!geo&&set.seed!==seed){demo(set.seed);terrainChanged()}save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
-$('resetplan').addEventListener('click',()=>{const seed=set.seed;set={...S0,seed};sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
-$('newdemo').addEventListener('click',()=>{set.seed=(set.seed|0)+1;demo(set.seed);terrainChanged();save();renderList();analyse()});
+$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;loadTerrain().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('resetplan').addEventListener('click',()=>{set={...S0,layer:set.layer};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
 
-/* Copernicus */
-function tileName(lat,lon){const a=Math.floor(lat),o=Math.floor(lon);return `Copernicus_DSM_COG_10_${a<0?'S':'N'}${String(Math.abs(a)).padStart(2,'0')}_00_${o<0?'W':'E'}${String(Math.abs(o)).padStart(3,'0')}_00_DEM`}
-function tileLink(){const lat=+$('lat').value,lon=+$('lon').value;if(!isFinite(lat)||!isFinite(lon))return;const n=tileName(lat,lon);const a=$('tilelink');a.href=`https://copernicus-dem-30m.s3.amazonaws.com/${n}/${n}.tif`;a.textContent=n+'.tif'}
-$('lat').addEventListener('input',tileLink);$('lon').addEventListener('input',tileLink);
-function loadLib(){return new Promise((res,rej)=>{if(window.GeoTIFF)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/geotiff@2.1.3';s.onload=()=>window.GeoTIFF?res():rej(new Error('GeoTIFF library did not load'));s.onerror=()=>rej(new Error('GeoTIFF library did not load'));document.head.appendChild(s)})}
-$('tif').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;
-try{status('Loading the GeoTIFF reader…');await loadLib();status('Reading '+file.name+'…');
-const tiff=await GeoTIFF.fromArrayBuffer(await file.arrayBuffer()),img=await tiff.getImage(),[ox,oy]=img.getOrigin(),[rx,ry]=img.getResolution(),w=img.getWidth(),h=img.getHeight();
-const lat=+$('lat').value,lon=+$('lon').value,hLat=25000/111320,hLon=25000/(111320*Math.cos(lat*Math.PI/180));
-let x0=(lon-hLon-ox)/rx,x1=(lon+hLon-ox)/rx,y0=(lat+hLat-oy)/ry,y1=(lat-hLat-oy)/ry;
-if(x1-x0>w||y1-y0>h)throw new Error('the tile is smaller than 50 km here');
-if(x0<0){x1-=x0;x0=0}if(x1>w){x0-=x1-w;x1=w}if(y0<0){y1-=y0;y0=0}if(y1>h){y0-=y1-h;y1=h}
-if(x1<1||y1<1||x0>w-1||y0>h-1)throw new Error('that centre is not inside this tile');
-const win=[Math.round(x0),Math.round(y0),Math.round(x1),Math.round(y1)];
-const ras=await img.readRasters({window:win,width:T,height:T,resampleMethod:'bilinear',interleave:true});
-for(let i=0;i<T*T;i++){const v=ras[i];elev[i]=isFinite(v)&&v>-500?v:0;clut[i]=elev[i]<=.5?3:0}
-const top=oy+win[1]*ry,left=ox+win[0]*rx;geo={top,left,dlat:(win[3]-win[1])*-ry/AREA,dlon:(win[2]-win[0])*rx/AREA,lat:top-(win[3]-win[1])*-ry/2,lon:left+(win[2]-win[0])*rx/2};
-terrainChanged();renderList();analyse();status('Real terrain loaded')}
-catch(err){status('Could not load the tile: '+err.message)}});
+/* area: search, centre, load */
+async function setArea(lat,lon,name){if(!(Math.abs(lat)<85&&Math.abs(lon)<=180)){$('areamsg').textContent='That position is out of range.';return}
+const old={...AO},keep=$('keeplayout').checked;AO={lat,lon,name:name||''};reframe(old,keep);ZF=1;VS=W/AREA;VX=VY=0;probe=null;
+try{await loadTerrain();save();renderList();analyse();$('areamsg').textContent='Area loaded.';const out2=st.filter(s=>s.x<0||s.y<0||s.x>AREA||s.y>AREA).length;if(out2)$('areamsg').textContent=`Area loaded. ${out2} station${out2>1?'s are':' is'} outside it: tick "Bring the plan" to move the layout here.`}
+catch(err){AO=old;$('areamsg').textContent='Could not load terrain: '+err.message;status('Terrain failed to load')}}
+$('areago').addEventListener('click',()=>{const v=$('areain').value.trim(),ll=parseAny(v);if(ll){setArea(ll[0],ll[1],v);return}if(!v)return;
+$('areamsg').textContent='Searching…';fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(v)).then(r=>r.json()).then(a=>{if(!a.length){$('areamsg').textContent='No place found. Try a grid reference or "lat, lon".';return}
+$('areamsg').innerHTML='Pick one:';$('arealist').innerHTML=a.map((p,i)=>`<li><button class="btn" data-ai="${i}">${esc(p.display_name)}</button></li>`).join('');$('arealist').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;const p=a[+b.dataset.ai];$('arealist').innerHTML='';setArea(+p.lat,+p.lon,p.display_name.split(',')[0])}}).catch(()=>{$('areamsg').textContent='Search failed. Enter a grid reference or "lat, lon" instead.'})});
+$('areain').addEventListener('keydown',e=>{if(e.key==='Enter')$('areago').click()});
+$('areahere').addEventListener('click',()=>{if(!probe){$('areamsg').textContent='Tap the map first to choose a point.';return}const[a,b]=xy2ll(...probe);setArea(a,b,'')});
+$('areagps').addEventListener('click',()=>{if(!navigator.geolocation){$('areamsg').textContent='Location is not available in this browser.';return}$('areamsg').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(p=>setArea(p.coords.latitude,p.coords.longitude,'My location'),()=>{$('areamsg').textContent='Location was refused or unavailable.'},{enableHighAccuracy:true,timeout:15000})});
+$('reloadter').addEventListener('click',()=>setArea(AO.lat,AO.lon,AO.name));
 
 $('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');
 
 /* boot */
 if(!restore())sample();
-demo(set.seed);startWorkers();terrainChanged();tileLink();renderPhases();renderList();fillSet();
-const ro=new ResizeObserver(size);ro.observe(cv);size();analyse();
+startWorkers();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;
+const ro=new ResizeObserver(size);ro.observe(cv);size();loadTerrain().then(()=>{renderList();analyse()}).catch(e=>status('Could not load terrain: '+e.message));
 }
 </script>
 </body>
