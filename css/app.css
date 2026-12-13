@@ -98,3 +98,4 @@ label.chk{display:flex;gap:8px;align-items:center;font-weight:500}label.chk inpu
 @media print{@page{margin:16mm 12mm;@top-center{content:var(--mark,"");font:700 11px sans-serif;color:#c8102e}@bottom-center{content:var(--mark,"");font:700 11px sans-serif;color:#c8102e}@bottom-right{content:counter(page) " / " counter(pages);font-size:10px}}
 html,body{background:#fff!important}.paper .mark{display:none}.paper .sec{break-before:page}.paper .sec table{break-inside:auto}.paper .sec tr{break-inside:avoid}.paper .smfig img{max-height:74mm;object-fit:contain}.paper .smfig figcaption{display:none}.paper .smfig h3{margin-top:6px}}
 .paper .smkey i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin:0 4px}.paper .smfig p{margin:2px 0 6px}
+.extab td{text-align:center}.extab td:first-child{text-align:left}.extab input{width:20px;height:20px;accent-color:var(--acc)}
