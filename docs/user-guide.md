@@ -169,6 +169,10 @@ Under **Links that matter**, tick the stations this HQ must reach directly. Its 
 
 Tap **Set these masts** to apply the heights to that link, or **Set lowest masts on every link** for all of them. This also lowers masts that are higher than they need to be, which shrinks the enemy's intercept footprint. **Path profile** opens the full profile for that link.
 
+**Relay finder.** On any trunk link that does not work, tap **Find a relay site**. The planner searches the ground around the link (up to 30% of its length off the direct line, avoiding water and the last kilometre at each end) for places where a relay node would make both legs good with masts up to the limit, preferring sites with 60% Fresnel clearance on both legs. It shows up to five sites, spaced apart and numbered R1 to R5 on the map with the best drawn in. For each site it gives the grid reference, ground height and cover, the lowest masts and performance of each leg, and the bearings from the relay to both ends.
+
+Tap **Add relay node here** to build it: a trunk node with two trunk radios at those masts. Leg 1 stays on the original net and frequency; leg 2 moves to a new net 100 MHz away (change it to your allocated frequency). All four dishes are pointed, and the masts at both ends are set. If no single site works, try two relays (place one by hand, then search each half), a higher mast limit, or moving one end. **Back to all trunk links** returns to the list.
+
 **Frequencies.** Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.
 
 **Path profile.** Draws the terrain between two radios, with earth curvature, line of sight, the first Fresnel zone and the 60% clearance line. F marks the worst Fresnel point and D the worst knife-edge. Below it is the full link budget. Tap **Open path report** for a printable report.

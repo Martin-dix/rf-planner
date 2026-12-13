@@ -153,6 +153,8 @@ for(const[i,l]of L.entries()){out(`<p class="lead">Checking trunk links… ${i+1
 const{A,B}=l,now=tlinkEval(A,B,+A.h,+B.h),fit=mastFind(A,B,max),wA=trueBrg(A.x,A.y,B.x,B.y),wB=trueBrg(B.x,B.y,A.x,A.y),gA=gridBrg(A.x,A.y,B.x,B.y),gB=gridBrg(B.x,B.y,A.x,A.y);
 R.push({A,B,now,fit,wA,wB,gA,gB,offA:A.bw<360?offAz(A.az,wA):0,offB:B.bw<360?offAz(B.az,wB):0,k:cls(now.m,A.f)})}
 if(g!==gen)return;
+const rl=pick.tlr&&R.find(r=>`${r.A.rid}-${r.B.rid}`===pick.tlr);if(pick.tlr&&!rl)pick.tlr=null;
+if(rl)return relayView(g,rl,R.indexOf(rl),max);
 R.forEach((r,i)=>{lines.push({a:[r.A.x,r.A.y],b:[r.B.x,r.B.y],c:CC[r.k],dash:r.k<2,w:r.k===2?3.5:2.5});picks.push({x:(r.A.x+r.B.x)/2,y:(r.A.y+r.B.y)/2,label:String(i+1),r:8,fill:'#fff',ink:'#000'})});
 const sn=s=>esc(s.site.name),deg=v=>v.toFixed(1).padStart(5,'0')+'°',gtxt=b=>b?` (${deg(b.b)} ${b.n})`:'',ok=r=>r.now.good&&r.now.clear,nOk=R.filter(ok).length,nFix=R.filter(r=>!ok(r)&&r.fit).length,nNo=R.filter(r=>!r.fit).length;
 const card=(r,i)=>{const{A,B,now,fit}=r,tall=[A,B].filter(e=>+e.h>max),pw=[[A,r.offA,r.wA],[B,r.offB,r.wB]].filter(([e,o])=>e.bw<360&&o>e.bw/2);
@@ -161,7 +163,7 @@ return `<li class="tl"><div><b>${i+1}. ${sn(A)} ↔ ${sn(B)}</b> · ${esc(A.net)
 <div><span class="${CK[r.k]}">${CW[r.k]}: ${(100*now.p).toFixed(0)}% (${f1(now.m)} dB)</span> · <span class="${now.clear?'good':now.fz>=0?'warn':'bad'}">${fzTxt(now.fz)}</span>${now.clear?'':` at worst, ${(now.at*fresMin(A,B,1,1).D/1000).toFixed(1)} km from ${sn(A)}`}</div>
 <div>Masts now: ${sn(A)} ${A.h} m, ${sn(B)} ${B.h} m${tall.length?` · <b class="bad">${tall.map(sn).join(' and ')} above the ${max} m limit</b>`:''}</div>
 <div>Bearings: ${sn(A)} ${deg(r.wA)} true${gtxt(r.gA)}; ${sn(B)} ${deg(r.wB)} true${gtxt(r.gB)}${pw.length?` · <b class="bad">${pw.map(([e,o])=>`${sn(e)} points ${o.toFixed(0)}° off`).join(', ')}: set Point at in Stations</b>`:''}</div>
-<div>${masts}</div><div class="row"><button class="btn" data-tlprof="${i}">Path profile</button></div></li>`};
+<div>${masts}</div><div class="row"><button class="btn" data-tlprof="${i}">Path profile</button>${ok(r)?'':`<button class="btn" data-tlrelay="${i}">Find a relay site</button>`}</div></li>`};
 out(`<p class="lead">${R.length} trunk link${R.length>1?'s':''}</p><div class="big">${nOk} of ${R.length}</div><p>work now (good, with 60% Fresnel clearance).${nFix?` ${nFix} can be fixed with masts up to ${max} m.`:''}${nNo?` <b class="bad">${nNo} cannot be fixed with masts alone.</b>`:''}</p>
 ${R.some(r=>r.fit&&!(Math.abs(r.fit.hA-r.A.h)<.01&&Math.abs(r.fit.hB-r.B.h)<.01))?'<div class="row"><button class="btn" id="tlall">Set lowest masts on every link</button></div>':''}
 <ul class="res tlist">${R.map(card).join('')}</ul>
@@ -169,6 +171,7 @@ ${R.some(r=>r.fit&&!(Math.abs(r.fit.hA-r.A.h)<.01&&Math.abs(r.fit.hB-r.B.h)<.01)
 const setM=r=>{const a=byId(r.A.site.id)?.radios.find(x=>x.id===r.A.rid),b=byId(r.B.site.id)?.radios.find(x=>x.id===r.B.rid);if(a&&r.fit)a.h=r.fit.hA;if(b&&r.fit)b.h=r.fit.hB};
 for(const b of $('out').querySelectorAll('[data-tlapply]'))b.onclick=()=>{setM(R[+b.dataset.tlapply]);save();renderList();analyse()};
 $('tlall')&&($('tlall').onclick=()=>{for(const r of R)if(r.fit)setM(r);save();renderList();analyse()});
+for(const b of $('out').querySelectorAll('[data-tlrelay]'))b.onclick=()=>{const r=R[+b.dataset.tlrelay];pick.tlr=`${r.A.rid}-${r.B.rid}`;save();analyse()};
 for(const b of $('out').querySelectorAll('[data-tlprof]'))b.onclick=()=>{const r=R[+b.dataset.tlprof];pick.pa=r.A.rid;pick.pb=r.B.rid;mode='prof';save();analyse()};}},
 freq:{n:'Frequencies',ctl(){return `<div class="grid2">${nIn('coSep','Co-site separation needed (%)',.5)}${nIn('chW','Channel width (kHz)',.5)}</div>`},
 async run(g){ovOn=false;ovVal=null;legend();const iss=[],ok=[],cw=set.chW/1000;
