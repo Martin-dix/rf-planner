@@ -153,3 +153,17 @@ body.mob[data-sheet=full] #mfab,body.mob[data-sheet=full] #probe{display:none}
 body.mob #phasebar>label:first-child{display:none}body.mob #phasebar{display:flex;gap:8px;align-items:flex-end;flex-wrap:nowrap}body.mob #phasebar>label{flex:1}
 body.mob .msub{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 body.mob:not([data-sheet=peek]) #mapwrap .zb:not(.bzb){display:none}
+/* Wide screens: fill the window. The map takes all the space beside the panel; the panel scrolls on its own. */
+@media (min-width:1100px) and (min-height:620px){
+body:not(.mob){display:flex;flex-direction:column;height:100dvh;min-height:620px}
+body:not(.mob) header{max-width:none;width:100%;padding:12px 20px 8px;flex:none}
+body:not(.mob) main{max-width:none;width:100%;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(420px,30vw,560px);align-items:stretch;padding:0 20px 14px}
+body:not(.mob) #mapcol{position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(280px,1fr) auto auto auto auto auto;grid-template-areas:"ph ph" "map map" "lay tools" "bar bar" "mtp mtp" "probe probe" "note note";column-gap:12px;min-height:0}
+body:not(.mob) #phasebar{grid-area:ph}body:not(.mob) #mapwrap{grid-area:map;min-height:0}body:not(.mob) #layerrow{grid-area:lay;align-items:center}body:not(.mob) #mtbar{grid-area:tools;align-self:center}body:not(.mob) #bar{grid-area:bar}body:not(.mob) #mtp{grid-area:mtp}body:not(.mob) #probe{grid-area:probe}body:not(.mob) #terrnote{grid-area:note;margin:2px 0 0}
+body:not(.mob) #layerrow label{font-size:0;flex:0 1 300px}body:not(.mob) #layerrow select{font-size:15px;margin-top:0}body:not(.mob) #layerrow .btn{align-self:center!important}body:not(.mob) #bar{margin-top:6px}
+body:not(.mob) #map{aspect-ratio:auto;height:100%}
+body:not(.mob) #panel{display:flex;flex-direction:column;min-height:0}
+body:not(.mob) #panel>:not(#tabs):not(#mhead){overflow-y:auto;min-height:0}
+body:not(.mob) #tabs{flex:none}
+body:not(.mob) #probe{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
