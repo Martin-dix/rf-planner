@@ -244,6 +244,39 @@ The report contains: a status badge with the probability of success, a summary l
 
 If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.
 
+## Exporting to Google Earth, ATAK and GIS
+
+**Export** at the top of the page (or **Settings → Export KMZ**) saves the plan as a **KMZ** file that opens in Google Earth, ATAK, QGIS, ArcGIS and most mapping tools that accept KML. Each item arrives as a layer you can switch on and off.
+
+**Plan.** Tick what to include:
+
+- **Stations**, with the same symbols as the map. Tapping one shows its type, grid reference, ground and radios.
+- **Trunk links**, coloured green, amber or red, with the bearings from both ends and the distance.
+- **Net links**, every pair on each net.
+- **Routes**.
+- **Enemy positions**. Untick to leave them out.
+
+You can export this phase only, or all phases with one folder each. The other phases start switched off.
+
+**Coverage layers** are for the current phase:
+
+- **What is on the map now** is ticked when a tool has drawn a map, for example Best station for Div comd.
+- **Net coverage**: a table with a tick box for Overall coverage, Best station and Rebros only for every net. **Tick overall coverage for every net** does the first column in one go.
+- **Intercept footprint** for each HQ.
+
+Each coverage layer carries its own key, so it makes sense without the planner.
+
+**Draw coverage as** image, outline or both:
+
+- An **image** looks like the app's map, but goes blocky when you zoom in.
+- **Outlines** are crisp lines round each area at any zoom, slightly smoothed, and let the map show through. On a Best station layer, each station's area gets its own outline in its colour.
+
+**GeoTIFF.** Tick **Also save a GeoTIFF** to get a second file, a ZIP with one GeoTIFF per coverage layer. Each GeoTIFF holds the value in every cell (for example dB above sensitivity), so it can be restyled or measured in QGIS or ArcGIS.
+
+Layers are re-fitted from the planner's flat grid to latitude and longitude, so they line up with the base map in other tools, even across a 300 km area.
+
+The file holds your unit locations and frequencies: handle it like any document that does. It is made on your device, and nothing is uploaded.
+
 ## The plan summary
 
 The plan summary prints the whole plan as one document, like a signals annex. Open it with **Plan summary** at the top of the page (or in **Settings**).
