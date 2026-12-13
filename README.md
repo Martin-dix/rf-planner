@@ -29,6 +29,8 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `docs/user-guide.md` | The user guide (source for `help.html`). |
 | `examples/divisional-plan.json` | Example Divisional plan for a 100 × 100 km area. Paste it into Settings → Load plan. |
 | `scripts/build-help.py` | Rebuilds `help.html` from `docs/user-guide.md`. |
+| `tests/` | Automated tests (see below). |
+| `.github/workflows/tests.yml` | Runs the tests on GitHub for every pull request. |
 
 The scripts are plain (non-module) scripts loaded in order, so they share top-level names. Keep that order in `index.html`.
 
@@ -45,6 +47,23 @@ then open http://localhost:8000.
 ## Updating the user guide
 
 Edit `docs/user-guide.md`, then run `python3 scripts/build-help.py` (needs `pip install markdown`) and commit both files.
+
+## Tests
+
+The tests need only Node.js 20 or later, with nothing to install:
+
+```
+node --test tests/*.test.mjs
+```
+
+(or `npm test`). They load the planner's scripts without a browser and check:
+
+- **Propagation**: free-space loss, knife-edge diffraction against a hand calculation, clutter losses, the Hata textbook value, that Hata and Egli never fall below free space, the Auto model switch at 1 GHz, the ITU-R P.1406 variability and the good/possible thresholds, and that the engine still runs on its own inside a Web Worker.
+- **Grids**: the Ordnance Survey worked example for WGS84 to OS grid, UTM/MGRS against an independent calculation, round trips, and parsing.
+- **Plans**: every file in `examples/` is valid and survives a save and reload unchanged.
+- **Page**: `index.html` lists every script, they all load together in order, and `help.html` matches the guide.
+
+GitHub runs the same tests on every pull request and shows a tick or a cross on it.
 
 ## Making changes
 

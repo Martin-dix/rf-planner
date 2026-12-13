@@ -1,0 +1,8 @@
+{
+  "name": "rf-planner",
+  "private": true,
+  "description": "Free browser-only RF coverage planner for military communications",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
