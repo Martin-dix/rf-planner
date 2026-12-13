@@ -97,6 +97,8 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 2. Tap it in the list to edit: **Name**, **Role**, and **Reports to** (the HQ it answers to).
 3. Drag the symbol on the map to move it. The position is saved for the current phase only.
 
+**Hiding a station.** Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap **Show all** above the list. A hidden station applies in every phase.
+
 **Reports to** builds the chain of command. HQ siting uses it to decide which stations each HQ must reach, and the Route tool uses it as the default station to keep comms with.
 
 **Radio fields**
@@ -343,6 +345,7 @@ Planned next: the ITM (Longley-Rice) model.
 | Stations disappeared after changing the area | They are outside the new area. Move the area back, or tick **Bring the plan with the area** and set it again |
 | Everything is green | Check the sensitivity and power figures; the generic presets may be too optimistic for your mode |
 | "Computing…" takes a long time on a phone | HQ siting with many radios is the heaviest tool; wait, or use a laptop |
+| A station is missing from the map and the results | It may be hidden. Tick its box in the **Stations** list, or tap **Show all** |
 | Plan missing on another device | Plans live in one browser. Use **Copy plan** and **Load pasted plan** |
 | Land-cover message says it could not be loaded | Clutter falls back to open ground. Reload the area, or set a fixed clutter type in **Settings** |
 | Report map is plain shading | The base map did not allow its tiles to be copied into the report; the analysis is unaffected |

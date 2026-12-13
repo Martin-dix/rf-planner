@@ -20,6 +20,6 @@ const eSel=(key,label,arr)=>`<label>${label}<select data-pk="${key}">${optE(arr,
 const nIn=(key,label,step)=>`<label>${label}<input type="number" step="${step||1}" data-s="${key}" value="${set[key]}"></label>`;
 function out(h){$('out').innerHTML=h}
 function commit(v,col,unit){ovIdx=null;ovVal=v;ovUnit=unit;paint(i=>col(v[i]))}
-function ensureS(k,def,ok){const s=byId(pick[k]);if(!s||(ok&&!ok(s)))pick[k]=def?def.id:null}
-function ensureE(k,def,ok){const e=byR(pick[k]);if(!e||(ok&&!ok(e)))pick[k]=def?def.rid:null}
+function ensureS(k,def,ok){const s=byId(pick[k]);if(!s||s.off||(ok&&!ok(s)))pick[k]=def?def.id:null}
+function ensureE(k,def,ok){const e=byR(pick[k]);if(!e||e.site.off||(ok&&!ok(e)))pick[k]=def?def.rid:null}
 const none=(m)=>{ovOn=false;ovVal=null;legend();out(`<p class="lead">${m}</p>`)};
