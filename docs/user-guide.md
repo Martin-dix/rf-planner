@@ -277,6 +277,28 @@ Layers are re-fitted from the planner's flat grid to latitude and longitude, so 
 
 The file holds your unit locations and frequencies: handle it like any document that does. It is made on your device, and nothing is uploaded.
 
+## Map tools
+
+The buttons under the map open five tools. Tap a button to open its tool and again to close it. While a tool is open, taps on the map go to the tool, and stations can't be dragged. Tapping on or near a station uses its exact position.
+
+**Measure.** Tap points to measure a route. Each leg shows its distance and its bearing in degrees true and on the OS or UTM grid, labelled on the map. The panel gives the total, and the straight-line distance and bearing from start to end. Distances are great-circle distances, accurate across the largest areas. Use **Undo last point** or **Clear** to start again.
+
+**Range rings.** Set the distances (for example `5, 10, 20` km), then tap the map or a station to draw rings round it. Each set can be removed on its own, or all cleared at once. These rings are for the session only. To keep rings on a station, tick **Show range rings** in its editor in the **Stations** tab and set its distances. Those rings are saved with the plan and show on the map, in the plan summary maps, and in every phase.
+
+**Line of sight.** Tap two points or stations. You get the terrain profile with earth curvature, the line of sight and the Fresnel zone, plus a clear result:
+
+- **Clear line of sight**: 60% of the first Fresnel zone is clear.
+- **Fresnel zone obstructed**: the line of sight is clear but the ground comes too close, so expect some extra loss.
+- **Blocked**: the ground rises above the line of sight. The panel says by how much, and where.
+
+Set the height above ground at each end and the frequency (for the Fresnel zone). Use it for recce before you place anything.
+
+**Go to.** Type an OS grid reference, MGRS or "lat, lon" and tap **Go**. The map centres on it with a red marker and the readout shows it. If it is outside the current area, it says how far, and you can move the area in the **Area** tab.
+
+**Convert.** Tap the map, or type a reference, to see it as an OS grid reference (in Great Britain), OS easting and northing, MGRS, decimal lat/long, and degrees/minutes/seconds. The panel also shows ground height and type. Each line has a **Copy** button.
+
+Magnetic bearings are not shown yet: they need the official World Magnetic Model coefficient file.
+
 ## The plan summary
 
 The plan summary prints the whole plan as one document, like a signals annex. Open it with **Plan summary** at the top of the page (or in **Settings**).
