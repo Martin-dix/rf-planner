@@ -244,6 +244,33 @@ The report contains: a status badge with the probability of success, a summary l
 
 If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.
 
+## The plan summary
+
+The plan summary prints the whole plan as one document, like a signals annex. Open it with **Plan summary** at the top of the page (or in **Settings**).
+
+**Options.** Set a title, who prepared it, and a protective marking (such as OFFICIAL-SENSITIVE), which prints at the top and bottom of every page. Choose this phase only or all phases, and whether to include enemy positions: untick that to produce a copy safe to hand out more widely, which also leaves out the two enemy-based sections. Then tick the sections you want this time. Your choices are kept with the plan, and **Change sections** at the top of the summary takes you back to them.
+
+| Section | What it shows |
+| --- | --- |
+| Cover and contents (always) | Title, area, phase, date, prepared-by and signature boxes, and a contents list |
+| Overview map | All stations, with trunk links coloured by how well they work |
+| Station list | Every station in chain-of-command order, with grid reference, ground and who it reports to; enemy positions listed separately |
+| Radios and frequencies | Every friendly radio by frequency: net, station, power, mast, antenna and pointing |
+| Comms matrix | A grid of stations against nets, showing who is on which net |
+| Net links | Every direct link on each net, weakest first, with its chance of success |
+| Net coverage maps | A coverage map for each net, two to a page |
+| Trunk links and profiles | The Trunk links results, with a terrain profile for each link |
+| Network resilience | The Network results: routes to the top HQ, single points of failure and critical links |
+| Phase and move plan | Each station's grid reference in every phase, and how far it moves |
+| Signature and DF exposure | Intercept results for each HQ, and the Power advisor table for all stations |
+| Jamming vulnerability | Each jammer against the friendly net nearest its frequency |
+| Rebros | Each rebro, its nets and how well it reaches each member |
+| Alternate HQ sites | The HQ siting results for each HQ |
+| Issues | Failed links, masts over the limit, and the frequency check |
+| Assumptions and limits | The model, settings, data sources and what is not modelled |
+
+The results are produced by the same tools as the Analyse tab, so the figures match what you see on screen. With all sections ticked, building takes up to a minute while the maps download. Tap **Print / save as PDF** to print it or save it as a PDF. Hidden stations are left out.
+
 ## Choosing a propagation model
 
 Set the model in **Settings → Propagation model**. The description under the list says what each is for. Automatic suits most plans.

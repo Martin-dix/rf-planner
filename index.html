@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header><h1>RF coverage planner</h1><button class="btn" id="helpbtn" style="margin-left:auto;align-self:center">Help</button><p>All calculations run on this device. Map and terrain downloads show which area you are viewing, never your stations.</p></header>
+<header><h1>RF coverage planner</h1><span class="row" style="margin:0 0 0 auto;align-self:center"><button class="btn" id="sumbtn">Plan summary</button><button class="btn" id="helpbtn">Help</button></span><p>All calculations run on this device. Map and terrain downloads show which area you are viewing, never your stations.</p></header>
 
 <main>
 <section id="mapcol">
@@ -68,7 +68,7 @@
 </div>
 <h2>Plan</h2>
 <p class="note">Plans are kept in this browser only. Copy one to move it to another device.</p>
-<div class="row"><button class="btn" id="copyplan">Copy plan</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
+<div class="row"><button class="btn" id="sumbtn2">Plan summary</button><button class="btn" id="copyplan">Copy plan</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
 <label style="margin-top:8px">Or open a saved plan file (.json or .txt)<input type="file" id="planfile" accept=".json,.txt,application/json,text/plain"></label>
 <div class="row"><button class="btn" id="loadplan">Load pasted plan</button><span id="planmsg" class="note"></span></div>
@@ -109,7 +109,7 @@
 </section>
 </main>
 
-<div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b>Path report</b><span class="row" style="margin:0"><button class="btn" id="repprint">Print / save as PDF</button><button class="btn pri" id="repclose">Close report</button></span></div><article class="paper" id="repbody"></article></div>
+<div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b id="reptitle">Path report</b><span class="row" style="margin:0"><button class="btn" id="repopts" hidden>Change sections</button><button class="btn" id="repprint">Print / save as PDF</button><button class="btn pri" id="repclose">Close report</button></span></div><article class="paper" id="repbody"></article></div>
 
 <script src="js/core.js"></script>
 <script src="js/engine.js"></script>
@@ -122,6 +122,7 @@
 <script src="js/helpers.js"></script>
 <script src="js/tools.js"></script>
 <script src="js/report.js"></script>
+<script src="js/summary.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
