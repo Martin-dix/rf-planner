@@ -1,0 +1,12 @@
+// Cloudflare Workers settings for https://rfplanner.uk/
+// The site is static files only (no Worker code). Every build, live or preview,
+// uploads the repo root as assets, minus what .assetsignore leaves out.
+{
+  "name": "rf-planner",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  },
+  // Needed by "npx wrangler preview", which builds a preview copy for each pull request.
+  "previews": {}
+}

@@ -1,0 +1,14 @@
+# Files that are not part of the published app (same format as .gitignore).
+# Cloudflare uploads everything else in the repo root.
+.git/
+.github/
+node_modules/
+tests/
+docs/
+scripts/
+site/
+README.md
+package.json
+wrangler.jsonc
+.assetsignore
+.nojekyll
