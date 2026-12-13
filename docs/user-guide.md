@@ -362,6 +362,7 @@ The empirical models (Hata and Egli) never predict less loss than free space. Ru
 | Propagation model | Automatic | Which path-loss model every tool uses |
 | Earth curvature k | 4/3 (standard) | Radio horizon. Use 1.0 for a cautious, sub-refractive case |
 | System loss | 3 dB | Cables, connectors and other fixed losses on each link |
+| Radio noise environment | Rural | Background radio noise that raises each receiver's real threshold above its quoted sensitivity (see below). Off, Quiet rural, Rural, Residential or Town |
 | "Good" needs success probability of | 90% | The green threshold everywhere |
 | "Possible" needs at least | 50% | The amber threshold, and the edge of dead ground |
 | Signal variability σ | 0 (automatic) | 0 uses ITU-R P.1406 by frequency; any other value overrides it |
@@ -410,6 +411,7 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 - **Plane earth** uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.
 - **Earth curvature** uses the effective-earth factor k.
 - **Directional antennas** lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.
+- **Radio noise:** a receiver can't hear signals below the background noise its antenna picks up from engines, power lines, buildings and the galaxy. The planner adds this to every receiver's sensitivity, friendly and enemy, using the ITU-R P.372 median noise for the chosen environment and a 6 dB receiver noise figure. In rural ground that is about +16 dB at 44 MHz, +9 dB at 88 MHz, about +1 dB at 225 MHz and nothing at SHF, so it mainly shortens low-VHF ranges. Use Residential or Town near built-up areas, vehicle parks or generators. The path report shows the allowance used.
 - **Probability** = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it.
 - **DF fix** combines each hearing DF site's bearing error (your accuracy × range) into a 95% error ellipse.
 

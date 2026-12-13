@@ -60,6 +60,8 @@
 <label style="grid-column:1/-1">Propagation model<select id="modelsel"></select></label><div id="modeldesc" class="note" style="grid-column:1/-1"></div>
 <label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
 <label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
+<label>Radio noise environment<select data-s="noise"><option value="0">Off (receiver noise only)</option><option value="1">Quiet rural</option><option value="2">Rural</option><option value="3">Residential</option><option value="4">Town</option></select></label>
+<p class="note" id="noisenote" style="grid-column:1/-1"></p>
 <label>"Good" needs success probability of (%)<input type="number" step="1" min="51" max="99.9" data-s="pGood"></label>
 <label>"Possible" needs at least (%)<input type="number" step="1" min="1" max="98" data-s="pMin"></label>
 <label>Signal variability σ (dB, 0 = ITU-R P.1406 by frequency)<input type="number" step="0.5" min="0" data-s="sig"></label>

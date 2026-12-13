@@ -44,7 +44,13 @@ function gridBrg(ax,ay,bx,by){const a=xy2ll(ax,ay),b=xy2ll(bx,by),g=gridSys();le
 function aimAll(){for(const s of st)for(const r of s.radios){if(!r.aim)continue;const t=byId(r.aim);if(!t||t===s){r.aim=0;continue}r.az=Math.round(trueBrg(s.x,s.y,t.x,t.y)*10)/10}}
 const farRadio=(r,t)=>t&&(t.radios.find(q=>q.net===r.net&&q.band===r.band)||t.radios.find(q=>q.band===r.band));
 function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
-function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s}
+/* Radio noise picked up by the antenna (ITU-R P.372 median man-made noise for the chosen environment, plus galactic noise),
+   as the number of dB it raises a receiver's real threshold above its quoted sensitivity. Assumes a 6 dB receiver noise figure.
+   Large at low VHF (about 16 dB at 44 MHz in rural ground), about 1 dB at 225 MHz and nothing at SHF. */
+const NOISE=[null,[53.6,28.6],[67.2,27.7],[72.5,27.7],[76.8,27.7]],NOISE_N=['Off (receiver noise only)','Quiet rural','Rural','Residential','Town'],_nd=new Map();
+function noiseD(f){const m=NOISE[set.noise|0];if(!m||!(f>0))return 0;const k=(set.noise|0)+'|'+f;let d=_nd.get(k);if(d===undefined){const lf=Math.log10(f),fa=10**((m[0]-m[1]*lf)/10)+10**((52-23*lf)/10),fr=10**.6;d=Math.max(0,10*Math.log10((fa-1+fr)/fr));if(_nd.size>500)_nd.clear();_nd.set(k,d)}return d}
+const sE=e=>e.s+noiseD(e.f);
+function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s-noiseD(A.f)}
 function sigL(f){if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}
 function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
 function zq(p){let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2}

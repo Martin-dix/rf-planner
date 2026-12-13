@@ -629,6 +629,11 @@
 <td>Cables, connectors and other fixed losses on each link</td>
 </tr>
 <tr>
+<td>Radio noise environment</td>
+<td>Rural</td>
+<td>Background radio noise that raises each receiver's real threshold above its quoted sensitivity (see below). Off, Quiet rural, Rural, Residential or Town</td>
+</tr>
+<tr>
 <td>"Good" needs success probability of</td>
 <td>90%</td>
 <td>The green threshold everywhere</td>
@@ -741,6 +746,7 @@
 <li><strong>Plane earth</strong> uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.</li>
 <li><strong>Earth curvature</strong> uses the effective-earth factor k.</li>
 <li><strong>Directional antennas</strong> lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.</li>
+<li><strong>Radio noise:</strong> a receiver can't hear signals below the background noise its antenna picks up from engines, power lines, buildings and the galaxy. The planner adds this to every receiver's sensitivity, friendly and enemy, using the ITU-R P.372 median noise for the chosen environment and a 6 dB receiver noise figure. In rural ground that is about +16 dB at 44 MHz, +9 dB at 88 MHz, about +1 dB at 225 MHz and nothing at SHF, so it mainly shortens low-VHF ranges. Use Residential or Town near built-up areas, vehicle parks or generators. The path report shows the allowance used.</li>
 <li><strong>Probability</strong> = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it.</li>
 <li><strong>DF fix</strong> combines each hearing DF site's bearing error (your accuracy × range) into a 95% error ellipse.</li>
 </ul>
