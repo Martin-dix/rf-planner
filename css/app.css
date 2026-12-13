@@ -86,3 +86,4 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th{background:#16201b;color:#fff;text-align:left;padding:8px;font-weight:600}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
+ul.res li.tl{display:block;line-height:1.45}ul.res li.tl>div{margin:2px 0}ul.res li.tl .row{margin-top:6px}

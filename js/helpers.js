@@ -9,6 +9,7 @@ else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rg
 else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
 else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
 else if(kind==='netw')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good link</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:12px;height:12px;border:3px solid #c8102e;border-radius:50%;background:none"></i><span>Single point of failure</span>';
+else if(kind==='tlink')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:14px;height:4px;background:#c8102e"></i><span>Fails</span>';
 else if(kind==='emc')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Still detectable</span><i style="width:14px;height:14px;background:rgb(255,170,180)"></i><span>Removed by power cut</span>';
 else if(kind==='route')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Marginal</span><i style="width:14px;height:4px;background:#c8102e"></i><span>No comms</span>';
 else L.innerHTML=''}
