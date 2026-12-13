@@ -27,7 +27,7 @@ Tap **Settings → Copy plan** when you are done if you want a copy of the plan 
 
 ## The screen
 
-On a computer the map is on the left and the control panel is beside it. On a phone the layout is different: see [On a phone](#h-on-a-phone) below.
+On a computer the map is on the left and the control panel is beside it. On a large screen the map stretches to fill the window, opens showing the whole area, and the panel scrolls on its own. On a phone the layout is different: see [On a phone](#h-on-a-phone) below.
 
 **Map**
 

@@ -23,6 +23,8 @@ const mcol=m=>m<0||isNaN(m)?null:[...ramp(MR,m/30),170];
 function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
 // Base scale fills the longer side of the map (on a square desktop map that is simply the width); zmin() lets you zoom out to see the whole area on a tall phone map.
 const vb=()=>Math.max(W,H)/AREA,zmin=()=>W&&H?Math.min(W,H)/Math.max(W,H):1;
+// Starting view: the whole area on a computer; filled to the screen edges on a phone.
+function home(){ZF=document.body.classList.contains('mob')?1:zmin();VS=vb()*ZF;VX=VY=0;clampView()}
 function size(){const w=cv.clientWidth,h=cv.clientHeight||w;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=cv.width;H=cv.height;ZF=Math.max(zmin(),ZF);VS=vb()*ZF;clampView();draw()}
 const mx=m=>(m-VX)*VS,my=m=>(m-VY)*VS;
 function draw(){if(!W)return;const z=ZO||W/cv.clientWidth,vw=W/VS,vh=H/VS;
