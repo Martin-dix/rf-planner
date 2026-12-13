@@ -29,6 +29,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `docs/user-guide.md` | The user guide (source for `help.html`). |
 | `examples/divisional-plan.json` | Example Divisional plan for a 100 × 100 km area. Paste it into Settings → Load plan. |
 | `scripts/build-help.py` | Rebuilds `help.html` from `docs/user-guide.md`. |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare settings: what gets published to rfplanner.uk. |
 | `tests/` | Automated tests (see below). |
 | `.github/workflows/tests.yml` | Runs the tests on GitHub for every pull request. |
 
@@ -67,6 +68,6 @@ GitHub runs the same tests on every pull request and shows a tick or a cross on 
 
 ## Making changes
 
-All changes go through pull requests. Cloudflare Pages publishes whatever is on `main` to https://rfplanner.uk/, so nothing goes live until a pull request is merged. Each pull request also gets a Cloudflare preview copy to try first.
+All changes go through pull requests. Cloudflare publishes whatever is on `main` to https://rfplanner.uk/, so nothing goes live until a pull request is merged. Each pull request also gets a Cloudflare preview copy to try first.
 
-Cloudflare Pages build settings: build command `mkdir site && cp -r index.html help.html css js examples site/`, output directory `site`, so only the app files are published.
+The site is a Cloudflare Worker with static assets. `wrangler.jsonc` tells every build (live and preview) to upload the repo root, and `.assetsignore` leaves out everything that is not part of the app (tests, docs, scripts, settings), so the result does not depend on the build settings in the Cloudflare dashboard.
