@@ -57,6 +57,8 @@ function fillClutter(){const auto=+set.clut<0;for(let k=0;k<T*T;k++)clut[k]=elev
 /* ---------- area size ---------- */
 function setConsts(km){AREA=km*1000;CS=AREA/T;RCS=AREA/R;STEP=Math.max(100,CS)}
 function mapPoints(f){for(const s of st){[s.x,s.y]=f([s.x,s.y]);for(const k in s.pos)s.pos[k]=f(s.pos[k]);for(const k in s.route)s.route[k]=s.route[k].map(f)}if(probe)probe=f(probe)}
-async function setSize(km){if(km*1000===AREA)return;syncPos();mapPoints(p=>xy2ll(p[0],p[1]));setConsts(km);set.areaKm=km;mapPoints(p=>ll2xy(p[0],p[1]));ZF=1;VS=W/AREA;VX=VY=0;restartWorkers();cache.clear();
+// Change the area size without loading terrain (stations keep their real positions).
+function resize(km){syncPos();mapPoints(p=>xy2ll(p[0],p[1]));setConsts(km);set.areaKm=km;mapPoints(p=>ll2xy(p[0],p[1]));ZF=1;VS=W/AREA;VX=VY=0;restartWorkers();cache.clear()}
+async function setSize(km){if(km*1000===AREA)return;resize(km);
 try{await loadAll();save();renderList();analyse()}catch(e){showStatus('Could not load terrain: '+e.message)}}
 const cellKm2=()=>RCS*RCS/1e6,areaTxt=()=>`${AREA/1000} × ${AREA/1000} km`;

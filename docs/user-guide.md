@@ -67,6 +67,7 @@ Stations keep their real positions when you change the size. Use the smallest ar
 
 In the **Area** tab, centre the square in any of these ways:
 
+- **Choose on map**, or **Move area on map** under the map: the map becomes a normal world map you can drag with the mouse or a finger, and zoom with the scroll wheel, a pinch or the + and − buttons. The red square in the middle is the area that will be loaded, at the size picked in its box. Your current area shows as a blue dashed square, and your stations as dots. Move the red square where you want it and tap **Set area here**, or **Cancel** (or Escape) to go back.
 - **Type a place name** and tap **Centre area here**, then pick the right match from the list.
 - **Type a grid reference**: OS grid (`SU 100 400`, `ST 92171 47694`), MGRS (`30U WB 61899 75596`), or "lat, lon" (`51.22, -1.85`).
 - **Centre on last map tap:** tap a point on the map first, then this button.
