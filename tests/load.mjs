@@ -24,7 +24,8 @@ export function loadPlanner(files = ['core', 'engine', 'geo', 'terrain', 'state'
   const ctx = {
     console, Math, JSON, Date, TextEncoder, TextDecoder, Float32Array, Float64Array, Uint8Array, Uint8ClampedArray,
     Int16Array, Int32Array, Array, Object, Map, Set, Promise, Number, String, Symbol, Error,
-    document: stub(), navigator: stub(), Image: stub(), Worker: stub(), ResizeObserver: stub(), Blob: stub(), URL: stub(),
+    document: stub(), navigator: stub(), Image: stub(), Worker: stub(), ResizeObserver: stub(), MutationObserver: stub(),
+    matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), Blob: stub(), URL: stub(),
     fetch: () => Promise.reject(new Error('no network in tests')),
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, addEventListener: () => {},
