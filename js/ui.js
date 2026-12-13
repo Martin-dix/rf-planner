@@ -3,12 +3,14 @@
 let tmr=0,siteEdit=false;
 function siteCand(H){const c=st.filter(s=>fr(s)&&s!==H&&pair(H,s)),def=c.filter(s=>s.up===H.id||s.id===H.up).map(s=>s.id),sel=(pick.req&&pick.req[H.id])||def;return{c,sel}}
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
-async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){showStatus('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
+async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){renderModes();$('ctl').innerHTML='';out(terrErr?`<p class="lead">The terrain could not be loaded.</p><p>${esc(terrErr)}</p><p>The tools need terrain heights to work.</p><p><button class="btn" id="retryterr">Try again</button></p>`:'<p class="lead">Loading terrain…</p><p>The tools will appear here as soon as the terrain heights for the area have downloaded. A 200 or 300 km area can take a minute on a slow connection.</p>');showStatus(terrErr?'Could not load terrain':'Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
 if(!st.length){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');showStatus();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();showStatus();
 try{await MODES[mode].run(g)}catch(e){showStatus('Error: '+e.message);console.error(e)}
 if(g===gen){showStatus();draw();showProbe()}}
+function retryTerrain(){terrErr='';analyse();loadAll().then(()=>{renderList();analyse()}).catch(e=>{terrErr=e.message||String(e);analyse()})}
 function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
+document.addEventListener('click',e=>{if(e.target.closest('#retryterr'))retryTerrain()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}

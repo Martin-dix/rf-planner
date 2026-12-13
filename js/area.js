@@ -3,7 +3,7 @@
 async function setArea(lat,lon,name){if(!(Math.abs(lat)<85&&Math.abs(lon)<=180)){$('areamsg').textContent='That position is out of range.';return}
 const old={...AO},keep=$('keeplayout').checked;AO={lat,lon,name:name||''};reframe(old,keep);ZF=1;VS=W/AREA;VX=VY=0;probe=null;
 try{await loadAll();save();renderList();analyse();$('areamsg').textContent='Area loaded.';const out2=st.filter(s=>s.x<0||s.y<0||s.x>AREA||s.y>AREA).length;if(out2)$('areamsg').textContent=`Area loaded. ${out2} station${out2>1?'s are':' is'} outside it: tick "Bring the plan" to move the layout here.`}
-catch(err){AO=old;$('areamsg').textContent='Could not load terrain: '+err.message;showStatus('Terrain failed to load')}}
+catch(err){const nw={...AO};AO=old;reframe(nw,keep);$('areamsg').textContent='Could not load terrain: '+err.message;terrErr=err.message||String(err);renderList();draw();analyse()}}
 $('areago').addEventListener('click',()=>{const v=$('areain').value.trim(),ll=parseAny(v);if(ll){setArea(ll[0],ll[1],v);return}if(!v)return;
 $('areamsg').textContent='Searching…';fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(v)).then(r=>r.json()).then(a=>{if(!a.length){$('areamsg').textContent='No place found. Try a grid reference or "lat, lon".';return}
 $('areamsg').innerHTML='Pick one:';$('arealist').innerHTML=a.map((p,i)=>`<li><button class="btn" data-ai="${i}">${esc(p.display_name)}</button></li>`).join('');$('arealist').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;const p=a[+b.dataset.ai];$('arealist').innerHTML='';setArea(+p.lat,+p.lon,p.display_name.split(',')[0])}}).catch(()=>{$('areamsg').textContent='Search failed. Enter a grid reference or "lat, lon" instead.'})});
