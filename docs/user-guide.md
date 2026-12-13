@@ -1,0 +1,330 @@
+## What the planner does
+
+The RF Coverage Planner predicts where your radios will work over real terrain, so you can plan nets, site HQs and rebros, and see your exposure to enemy direction-finding (DF) and jamming before you deploy. It runs in a web browser at [martin-dix.github.io/rf-planner](https://martin-dix.github.io/rf-planner/), is free, and needs no account.
+
+How it works, in four steps:
+
+1. **You choose an area.** The planner covers a square area of operations (50, 100, 200 or 300 km across) and downloads real elevation and land-cover data for it.
+2. **You build the network.** You place stations (HQs, sub-units, rebros, enemy DF sites and jammers) and give each one or more radios.
+3. **It predicts the signal.** For each radio it works out the path loss over the terrain profile to every point on the map, including hills, earth curvature and antenna pointing.
+4. **It turns that into answers.** Coverage maps, link probabilities, best HQ and rebro sites, DF fix accuracy, jamming effect, route dead spots and frequency clashes.
+
+All calculations run on your own device. Your station positions are never sent anywhere.
+
+## Quick start: your first coverage map in five minutes
+
+The planner opens empty. Follow these steps to get from a blank map to a first coverage picture.
+
+1. **Open the site** and wait for the status line under the map to say **Ready**. It is downloading terrain for the default area (Salisbury Plain).
+2. **Set your area.** Open the **Area** tab, type a place name, a grid reference (e.g. `SU 100 400`) or "lat, lon", and tap **Centre area here**.
+3. **Add an HQ.** Open the **Stations** tab, choose **HQ** under *New station*, tap **Add, then tap map**, and tap the map where the HQ is.
+4. **Set its radio.** In the editor below the list, set the net name, band, frequency, power, mast height, antenna gain and receiver sensitivity. Use your equipment's real figures.
+5. **Add the stations it talks to.** Add sub-units the same way, and set each one's **Reports to** to the HQ. Give them a radio on the same net and frequency.
+6. **Look at the result.** Open **Analyse** and tap **Coverage**. Green ground is good, amber is possible, uncoloured is unlikely to work.
+7. **Check the net.** Tap **Net coverage** to see dead ground for the whole net and the probability of each direct link.
+
+Tap **Settings → Copy plan** when you are done if you want a copy of the plan to keep or share.
+
+## The screen
+
+The map is on the left (or on top on a phone) and the control panel is beside or below it.
+
+**Map**
+
+- **Phase bar** above the map: pick the phase you are planning, rename it, add one or delete one.
+- **Map controls** on the right: **+** and **−** zoom, **⤢** shows the whole area. On a phone, pinch to zoom.
+- **Pan** by dragging empty ground. **Move a station** by dragging its symbol.
+- **Tap empty ground** for a readout under the map: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.
+- **Base map** selector under the map: topographic, street, satellite, terrain shading, or **Land cover**, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground).
+- **Grid lines** follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.
+- **Symbols:** blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.
+
+**Panel tabs**
+
+| Tab | What it is for |
+| --- | --- |
+| Analyse | The eleven planning tools and their results |
+| Stations | Add, edit and delete stations and their radios |
+| Settings | Planning assumptions, grid style, and saving or clearing the plan |
+| Area | Choose the area and its size, and load its terrain and land cover |
+| Model | How the predictions are made, and the default equipment values |
+| Help | This guide |
+
+## Setting the area of operations
+
+Everything happens inside one square area. Set it first, because terrain and land cover are downloaded for that square only.
+
+**Area size.** Choose 50, 100, 200 or 300 km across in the **Area** tab. The terrain grid is always 1000 × 1000 points, so a bigger area means coarser detail:
+
+| Area | Terrain grid | Coverage map cells | Best for |
+| --- | --- | --- | --- |
+| 50 × 50 km | 50 m | 200 m | Battlegroup and below; detailed siting |
+| 100 × 100 km | 100 m | 400 m | Brigade |
+| 200 × 200 km | 200 m | 800 m | Division, trunk networks |
+| 300 × 300 km | 300 m | 1.2 km | Long trunk links and wide-area overview |
+
+Stations keep their real positions when you change the size. Use the smallest area that covers your plan.
+
+In the **Area** tab, centre the square in any of these ways:
+
+- **Type a place name** and tap **Centre area here**, then pick the right match from the list.
+- **Type a grid reference**: OS grid (`SU 100 400`, `ST 92171 47694`), MGRS (`30U WB 61899 75596`), or "lat, lon" (`51.22, -1.85`).
+- **Centre on last map tap:** tap a point on the map first, then this button.
+- **Use my location:** uses the device's GPS (the browser asks permission).
+
+**Moving an existing plan.** If you already have stations, they stay at their real positions when you move the area, so some may end up outside it. Tick **Bring the plan with the area** to keep the layout and shift every station, phase position and route with it.
+
+**Reload terrain** fetches the elevation again if a download failed.
+
+## Building the network
+
+A **station** is a place on the map. Each station holds one or more **radios**. Most tools work on radios, and nets are formed by radios sharing a net name.
+
+**Station types**
+
+| Type | Use it for |
+| --- | --- |
+| HQ | Any headquarters you want to site or analyse; can hold several radios |
+| Sub-unit | Companies, patrols, detachments |
+| Trunk node | Trunk communications detachments; shown as an upside-down triangle whose bottom point is the detachment's location. New ones start with a 20° SHF trunk radio |
+| Rebro | Rebroadcast or relay sites |
+| Enemy DF | Assumed enemy direction-finding positions |
+| Enemy jammer | Assumed enemy jammer positions |
+
+**Adding and editing a station**
+
+1. In **Stations**, choose the type, tap **Add, then tap map**, and tap its position.
+2. Tap it in the list to edit: **Name**, **Role**, and **Reports to** (the HQ it answers to).
+3. Drag the symbol on the map to move it. The position is saved for the current phase only.
+
+**Reports to** builds the chain of command. HQ siting uses it to decide which stations each HQ must reach, and the Route tool uses it as the default station to keep comms with.
+
+**Radio fields**
+
+| Field | What to enter |
+| --- | --- |
+| Net | Net name. Radios with the same net name form a net |
+| Band preset | VHF CNR (30–87.975 MHz), HCDR (225–450 MHz) or Trunk (SHF). Choosing one fills in generic values |
+| Frequency (MHz) | The assigned frequency |
+| Power (W) | Transmit power |
+| Mast height (m) | Antenna height above ground |
+| Antenna gain (dBi) | Gain of the antenna in its best direction |
+| Sensitivity (dBm) | The weakest signal the receiver can use for the mode you will run. This drives every probability |
+| Beamwidth (°) | 360 = omnidirectional. Anything less makes the antenna directional |
+| Pointing (° true) | Where a directional antenna points (shown when beamwidth is under 360) |
+| Front-to-back (dB) | How much weaker the antenna is behind than in front |
+
+Tap **Add a radio** to give a station more radios, for example an HQ on a command net, a higher net and a trunk link. **Remove this radio** deletes one. **Delete station** removes the station and clears any Reports to links pointing at it.
+
+The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity.
+
+## The analysis tools
+
+Open **Analyse** and tap a tool. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.
+
+| Tool | Question it answers | You choose |
+| --- | --- | --- |
+| Coverage | Where can this radio be received? | A radio; receiver height |
+| Net coverage | Where is the dead ground for a whole net, which member covers each area, and does each pair of members link directly? | A net; overall coverage, best station or rebros only |
+| Intercept | Where can the enemy detect this station, which DF sites hear it, and how accurately can they fix it? | A friendly station; enemy receiver sensitivity; DF bearing accuracy |
+| HQ siting | Where in this area should this HQ go? | An HQ; a search area and radius; keep-away distance; DF accuracy; score weights |
+| Rebro | Do two radios need a rebro, and where is the best site? | Two radios; rebro mast height |
+| Jamming | How much of a transmitter's coverage does a jammer deny, and which net members still hold? | A transmitter; a jammer; J/S threshold |
+| Route | Does a moving station keep comms along its route, and where are the dead stretches? | A moving station; who it must stay in touch with |
+| Power advisor | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
+| Network | Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure? | The top HQ |
+| Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
+| Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
+
+**Coverage.** For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.
+
+**Net coverage.** *Overall coverage* combines every member of the net: each spot shows the best signal from any member, green good and amber possible. *Best station* colours each spot by the member with the strongest signal there (solid = good, faint = possible), with a key and each member's share of the area in km². Use it to see which station carries which ground, where a rebro is doing the work, and members that are never the best station. Tap the map for the best station at that point.
+
+*Rebros only* shows just the ground where a rebro on the net is the strongest station. Solid colour marks ground the rebro improves compared with the net without any rebros (rescued from dead ground, or lifted from possible to good); faint marks ground where it is strongest but others also cover it. The results give each rebro's area, the ground it improves and the dead ground it rescues, and flag a rebro that is never the strongest anywhere.
+
+**Intercept.** The red area is where an enemy receiver at your chosen sensitivity could detect at least one of the station's radios. If two or more DF sites hear it, the map draws the 95% fix ellipse and the results say whether it is precise enough to target (under 500 m), good enough to cue a search (under 2 km), or too coarse.
+
+**HQ siting.** Start by setting a **search area**: tap **Pick on map** and tap where the HQ should roughly go, or **Around the HQ now** to search around its current position, and set the **search radius** (default 5 km). Sites are then ranked only inside that circle (drawn as a black dashed ring), with up to eight options spaced apart. **Whole map** searches everywhere again. Each HQ keeps its own search area.
+
+Under **Links that matter**, tick the stations this HQ must reach directly. Its chain of command is ticked to start with; untick any you will reach through a rebro or another station, and tick others that matter (for example a trunk node). Only ticked stations count towards the score, the links figure and "misses". Within the area, the heat map shows the best ground for the HQ, scored on two things you weight with the sliders: how many of its stations it reaches with good probability, and how hard it is for enemy DF to fix. The top five sites are numbered, each with its links, fix accuracy and any stations it misses. Tap **Move … here** to move the HQ. Water, slopes steeper than 25% and ground inside other HQs' keep-away rings are excluded. Site the higher HQ first, because each HQ must also reach the HQ above it.
+
+**Rebro.** Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap **Add rebro here** to place one with a radio on each net.
+
+**Jamming.** Red ground is where the jammer's signal beats the wanted signal by more than the J/S threshold you set (0 dB by default). The list shows which net members still hold.
+
+**Power advisor.** For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows the intercept footprint after the cut in red and the ground the cut removes in pink, with the DF picture before and after. Tap **Set** for one radio or **Apply all** to change the power settings in the plan. Choose **All friendly stations** for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.
+
+**Network.** Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists **single points of failure** (stations whose loss cuts others off, ringed red on the map) and **critical links** (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.
+
+**Frequencies.** Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.
+
+**Path profile.** Draws the terrain between two radios, with earth curvature, line of sight, the first Fresnel zone and the 60% clearance line. F marks the worst Fresnel point and D the worst knife-edge. Below it is the full link budget. Tap **Open path report** for a printable report.
+
+## Phases and routes
+
+**Phases** let one plan cover a whole operation. Every station has its own position in each phase; radios, nets and settings are shared across phases.
+
+1. Build the plan in the first phase and give it a name in the **Name** box above the map.
+2. Tap **Add** to create the next phase. It starts as a copy of the current positions.
+3. Drag the stations that move. Only this phase changes.
+4. Switch phases with the **Phase** selector. Every tool works on the phase shown.
+
+**Delete** removes the current phase and its positions and routes; you cannot delete the last one.
+
+**Routes** show whether comms hold while a station moves into a phase.
+
+1. Select the phase the station is moving into, and move the station to where it ends up.
+2. In **Analyse → Route**, choose the moving station and who it must keep comms with (its Reports to HQ by default).
+3. Tap **Draw route on map**, tap waypoints in order, then **Done drawing**. **Clear route** removes them.
+
+The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use **Rebro** to find a relay site or plan a step-up.
+
+## Reading the results
+
+Every prediction comes down to one number, the **margin**: the predicted received level minus the receiver's sensitivity, in dB. The planner turns the margin into a **probability of success**, and the colours show that probability.
+
+**Why a probability.** The prediction is a median. The real signal varies from place to place around it because of small hills, trees and buildings the terrain data cannot see. That variation follows a bell curve in dB with a spread σ (sigma). So:
+
+- 0 dB margin means a 50% chance of success at that spot.
+- A margin of 1.28 × σ gives 90%; 1.64 × σ gives 95%.
+
+By default σ comes from ITU-R P.1406 and depends on frequency:
+
+| Band | σ | Margin for 90% | Margin for 95% |
+| --- | --- | --- | --- |
+| VHF 30–88 MHz | 5.3 dB | +6.7 dB | +8.6 dB |
+| HCDR about 300 MHz | 5.7 dB | +7.3 dB | +9.3 dB |
+| Trunk (SHF) | 8.1 dB | +10.3 dB | +13.3 dB |
+
+**Colours and words**
+
+| Shown as | Means | Default |
+| --- | --- | --- |
+| Green / good | High chance the link works | 90% or more |
+| Amber / possible | Might work; expect it to drop out at times or in places | 50% to 90% |
+| No colour, red / fails | Unlikely to work | Under 50% |
+
+Change both thresholds in **Settings**. For on-the-move nets, raise "good" to 95% or set σ to about 8 dB, because the default σ covers shadowing but not the fast multipath fading a moving vehicle sees.
+
+**Other results**
+
+- **J/S** (jamming): jammer power minus wanted signal at the receiver. Above your threshold, the receiver is jammed.
+- **DF fix ellipse**: the area the enemy's fix will fall inside 95% of the time, given their bearing accuracy. Smaller is worse for you.
+- **Fresnel clearance**: how far the worst terrain point sits below the 60% Fresnel line. Negative means the path is obstructed and diffraction loss applies.
+- **Min Tx power for good**: the power needed to reach your "good" threshold on that path.
+
+## The path report and PDF
+
+The path report sets out one link in full, for a briefing or a comms annex.
+
+1. In **Analyse → Path profile**, choose the transmitting and receiving radios.
+2. Tap **Open path report**. It waits a few seconds while it loads the map tiles.
+3. Tap **Print / save as PDF** and choose *Save as PDF* in the print dialog. **Close report** returns to the planner.
+
+The report contains: a status badge with the probability of success, a summary line, a sites table (grid reference, lat/long, ground height, antenna height), a map zoomed to the path, a critical-points table (worst Fresnel point F and worst knife-edge D), the terrain profile, the full link budget, the parameters used, and the method and limitations.
+
+If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.
+
+## Choosing a propagation model
+
+Set the model in **Settings → Propagation model**. The description under the list says what each is for. Automatic suits most plans.
+
+| Model | Use it for | Frequencies | Strength | Weakness |
+| --- | --- | --- | --- | --- |
+| Automatic | Mixed networks | All | Standard terrain below 1 GHz, line-of-sight link from 1 GHz | As the two it picks |
+| Standard terrain | VHF/UHF ground nets | 30 MHz – 3 GHz | Real terrain, earth curvature, credits hilltops; fast | Can be optimistic behind several ridges |
+| Multi-ridge (Deygout) | Hilly, broken ground | 30 MHz – 3 GHz | Adds up to three separate ridges; more cautious | Can over-predict where ridges are close together |
+| Line-of-sight link | SHF trunk and radio relay | 1 – 15 GHz | Free space plus diffraction; standard for point-to-point links | Optimistic for low antennas at VHF/UHF |
+| Okumura-Hata / COST-231 | Vehicles and handhelds in and around towns | 150 – 2000 MHz (extended 30 MHz – 3 GHz) | Built from large measurement campaigns; urban, suburban or open from land cover | Ignores the terrain profile; calibrated for a 30–200 m mast to a 1–10 m antenna over 1–20 km |
+| Egli | Quick cross-check | 40 MHz upwards | Very simple; measured over irregular terrain | Ignores the terrain profile; tuned to gently rolling ground |
+
+The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.
+
+## Settings reference
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| Propagation model | Automatic | Which path-loss model every tool uses |
+| Earth curvature k | 4/3 (standard) | Radio horizon. Use 1.0 for a cautious, sub-refractive case |
+| System loss | 3 dB | Cables, connectors and other fixed losses on each link |
+| "Good" needs success probability of | 90% | The green threshold everywhere |
+| "Possible" needs at least | 50% | The amber threshold, and the edge of dead ground |
+| Signal variability σ | 0 (automatic) | 0 uses ITU-R P.1406 by frequency; any other value overrides it |
+| Receiver height for maps | 2 m | Height of the receiving antenna across coverage maps |
+| Enemy intercept sensitivity | −120 dBm | Used by the Intercept footprint |
+| Jamming threshold J/S | 0 dB | Above this, a receiver counts as jammed |
+| DF bearing accuracy | ±2° | Size of the enemy's fix ellipse |
+| Reference emitter for DF maps | 50 W | Used when you run Coverage on an enemy DF site |
+| Co-site separation | 5% | Minimum frequency gap between radios at one station |
+| Channel width | 25 kHz | Tolerance for harmonic and intermodulation hits |
+| Clutter at each end | From ESA WorldCover | Land-cover loss at each end, from the real land-cover map; or fix it everywhere to open, woods or town |
+| Grid references | Automatic | OS grid in Great Britain, MGRS elsewhere, or lat/long |
+
+The HQ siting weights, rebro mast height and keep-away distance are set inside their tools.
+
+## Saving, sharing and security
+
+**Saving.** The plan saves itself in this browser on this device as you work. It is not stored online, so it will not appear on another device or browser, and clearing the browser's data deletes it.
+
+**Sharing or backing up a plan**
+
+1. **Settings → Copy plan** copies the whole plan (stations, radios, phases, routes, area and settings) as text.
+2. Paste it into a message or file.
+3. On the other device, paste it into **Paste a copied plan** and tap **Load pasted plan**. You can also save the text as a .json file and open it with **Or open a saved plan file**.
+
+**Starting again.** **Clear all** wipes stations, radios, phases and routes; tap it twice to confirm. **Load example plan** loads a worked example around Salisbury Plain for practice.
+
+**What leaves your device**
+
+| Sent | To | What it reveals |
+| --- | --- | --- |
+| Map tile requests | OpenTopoMap, OpenStreetMap or EOX (satellite) | The area you are viewing |
+| Terrain and land-cover requests | Amazon Web Services | The area you set |
+| Place-name searches | OpenStreetMap Nominatim | The words you typed |
+| Station positions, radios, plans | Nobody | Nothing: they never leave the device |
+
+To hide the real area of interest, centre the area away from it so it sits off-centre, or enter grid references rather than place names. Treat a copied plan as you would any document holding unit locations and frequencies.
+
+## How the predictions are made, and their limits
+
+The planner gives planning estimates, not guarantees. Confirm critical links on the ground before relying on them.
+
+**Model**
+
+- **Path loss** depends on the model you choose (see *Choosing a propagation model*). The standard model is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.
+- **Plane earth** uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.
+- **Earth curvature** uses the effective-earth factor k.
+- **Directional antennas** lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.
+- **Probability** = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it.
+- **DF fix** combines each hearing DF site's bearing error (your accuracy × range) into a 95% error ellipse.
+
+**Data**
+
+- **Terrain:** AWS Terrain Tiles (mostly SRTM-derived), on a 1000 × 1000 grid over the area (50 m at 50 km, 300 m at 300 km). Coverage maps use 250 × 250 cells.
+- **Land cover:** ESA WorldCover 2021, a 10 m map of tree cover, built-up areas, shrubland, water and open ground, read from the Terrascope map service or ESA's files; if neither is reachable, OpenStreetMap woods, built-up areas, scrub and water are used instead (areas up to 100 km). The Area tab says which source loaded. At each end of every path the planner adds loss for the land cover there: built-up 8/14/20 dB and shrubland 2/4/6 dB at VHF/UHF/SHF. In woodland it uses 6 dB below 230 MHz, and from 230 MHz Weissberger's foliage model over the depth of wood the path crosses from that end, up to 400 m. HQ siting scores woods and built-up ground as cover.
+- **Base maps:** OpenTopoMap, OpenStreetMap, and Sentinel-2 cloudless satellite imagery by EOX. The 2024 satellite layer is licensed for non-commercial use only.
+
+**Not modelled**
+
+- Woods or towns in the middle of a path: they count only at each end. Mid-path ridges are covered by the terrain. Individual buildings are not modelled.
+- Fast multipath fading on the move (raise the "good" threshold to allow for it).
+- HF skywave and NVIS.
+- Rain, seasonal foliage, interference from other users, and atmospheric ducting.
+- Antenna patterns in the vertical plane.
+
+Planned next: the ITM (Longley-Rice) model.
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| Status stays on "Loading terrain" or says tiles failed | Check the connection, then **Area → Reload terrain** |
+| Map background is blank but stations show | The base-map server is slow or blocked. Pick another base map, or **Terrain shading only** |
+| Analyse says "No stations yet" | Add stations in the **Stations** tab |
+| A tool says "no radio in common" | Give both stations a radio on the same band, ideally the same net name |
+| Stations disappeared after changing the area | They are outside the new area. Move the area back, or tick **Bring the plan with the area** and set it again |
+| Everything is green | Check the sensitivity and power figures; the generic presets may be too optimistic for your mode |
+| "Computing…" takes a long time on a phone | HQ siting with many radios is the heaviest tool; wait, or use a laptop |
+| Plan missing on another device | Plans live in one browser. Use **Copy plan** and **Load pasted plan** |
+| Land-cover message says it could not be loaded | Clutter falls back to open ground. Reload the area, or set a fixed clutter type in **Settings** |
+| Report map is plain shading | The base map did not allow its tiles to be copied into the report; the analysis is unaffected |

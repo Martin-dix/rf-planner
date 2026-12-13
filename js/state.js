@@ -1,0 +1,53 @@
+/* RF coverage planner: Plan state: stations, radios, phases, saving/loading, link maths, probability and DF fix ellipse. */
+/* ---------- state ---------- */
+let set={...S0},st=[],nid=1,rnid=1,sel=null,mode='cov',pick={},phases=[{id:1,name:'Phase 1'}],ph=1,pnid=2,routeEdit=false;
+const RB=(band,o={})=>{const b=BANDS[band];return{id:rnid++,net:b.n,band,f:b.f,p:b.p,g:b.g,s:b.s,h:b.h,az:0,bw:360,fb:20,...o}};
+function sample(){nid=1;rnid=1;pnid=3;phases=[{id:1,name:'Occupy'},{id:2,name:'Advance'}];ph=1;
+const S=(name,role,x,y,radios)=>({id:nid++,name,role,x,y,up:0,pos:{1:[x,y],2:[x,y]},route:{},radios});
+st=[S('Bde HQ','hq',25500,31000,[RB('vhf',{net:'Bde cmd',f:46.25,h:10}),RB('hcdr',{net:'Recce',f:310,h:8}),RB('trunk',{net:'Trunk',f:4500,h:15,az:235,bw:20})]),
+S('Bn HQ','hq',21000,19500,[RB('vhf',{net:'Bde cmd',f:46.25,h:8}),RB('vhf',{net:'Bn cmd',f:52.5,h:8})]),
+S('1 Coy','unit',13000,21500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('2 Coy','unit',35000,19500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('3 Coy','unit',23500,12000,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
+S('Recce','unit',41000,9000,[RB('hcdr',{net:'Recce',f:310})]),
+S('Trunk node','trunk',7000,44000,[RB('trunk',{net:'Trunk',f:4500,az:55,bw:20})]),
+S('DF North','df',18000,1600,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
+S('DF East','df',48200,13000,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
+S('Jammer','jam',31000,2400,[RB('vhf',{net:'Jammer',f:52.5,p:200,g:6,h:8})])];
+const N=n=>st.find(q=>q.name===n);
+N('Bn HQ').up=N('Bde HQ').id;for(const n of['1 Coy','2 Coy','3 Coy'])N(n).up=N('Bn HQ').id;for(const n of['Recce','Trunk node'])N(n).up=N('Bde HQ').id;
+const mv={'Bn HQ':[22000,14500],'1 Coy':[14000,14500],'2 Coy':[33000,12500],'3 Coy':[24500,6500]};for(const n in mv)N(n).pos[2]=mv[n];
+N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
+sel=1;pick={}}
+function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
+function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
+function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
+function plan(){syncPos();return{v:4,st,set,mode,pick,sel,phases,ph,pnid,AO}}
+function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
+function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
+st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},
+radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
+set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFinite(o.AO.lat)&&isFinite(o.AO.lon)?{lat:+o.AO.lat,lon:+o.AO.lon,name:String(o.AO.name||'')}:{lat:51.22,lon:-1.85,name:'Salisbury Plain'};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
+phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
+ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
+for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}}
+const byId=id=>st.find(s=>s.id==id);
+const fr=s=>!ROLES[s.role].e;
+const ent=(s,r)=>({...r,rid:r.id,x:s.x,y:s.y,site:s,role:s.role,name:s.radios.length>1?`${s.name} · ${r.net}`:s.name});
+const ents=f=>st.flatMap(s=>s.radios.map(r=>ent(s,r))).filter(e=>!f||f(e));
+function byR(rid){for(const s of st)for(const r of s.radios)if(r.id==rid)return ent(s,r);return null}
+const rxG=e=>BANDS[e.band].g;
+function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
+function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s}
+function sigL(f){if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
+function zq(p){let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2}
+const prob=(m,f)=>Phi(m/sigL(f)),needG=f=>zq(Math.min(.999,Math.max(.501,set.pGood/100)))*sigL(f),needP=f=>zq(Math.min(.99,Math.max(.01,set.pMin/100)))*sigL(f);
+const cls=(m,f)=>isNaN(m)?0:m>=needG(f)?2:m>=needP(f)?1:0,pct=(m,f)=>{const v=100*prob(m,f);return(v>99.5?'>99':v<.5?'<1':v.toFixed(0))+'%'};
+const pcol=f=>m=>{const c=cls(m,f);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
+const CC=['#c8102e','#d98e04','#1d8a43'],CW=['fails','possible','good'],CK=['bad','warn','good'];
+function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
+function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
+function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
+const det=a*c-b*b;if(!(det>1e-30))return{A:1e6,B:1e6,ang:0};const xx=c/det,yy=a/det,xy=-b/det,tr=(xx+yy)/2,ds2=Math.sqrt((xx-yy)**2/4+xy*xy),k=2.4477;return{A:k*Math.sqrt(tr+ds2),B:k*Math.sqrt(Math.max(0,tr-ds2)),ang:.5*Math.atan2(2*xy,xx-yy)}}
+const km=m=>m>=1e5?'>100 km':m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';

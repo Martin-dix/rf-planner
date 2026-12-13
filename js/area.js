@@ -1,0 +1,17 @@
+/* RF coverage planner: Area tab: place search, centring and loading the area. */
+/* area: search, centre, load */
+async function setArea(lat,lon,name){if(!(Math.abs(lat)<85&&Math.abs(lon)<=180)){$('areamsg').textContent='That position is out of range.';return}
+const old={...AO},keep=$('keeplayout').checked;AO={lat,lon,name:name||''};reframe(old,keep);ZF=1;VS=W/AREA;VX=VY=0;probe=null;
+try{await loadAll();save();renderList();analyse();$('areamsg').textContent='Area loaded.';const out2=st.filter(s=>s.x<0||s.y<0||s.x>AREA||s.y>AREA).length;if(out2)$('areamsg').textContent=`Area loaded. ${out2} station${out2>1?'s are':' is'} outside it: tick "Bring the plan" to move the layout here.`}
+catch(err){AO=old;$('areamsg').textContent='Could not load terrain: '+err.message;showStatus('Terrain failed to load')}}
+$('areago').addEventListener('click',()=>{const v=$('areain').value.trim(),ll=parseAny(v);if(ll){setArea(ll[0],ll[1],v);return}if(!v)return;
+$('areamsg').textContent='Searching…';fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(v)).then(r=>r.json()).then(a=>{if(!a.length){$('areamsg').textContent='No place found. Try a grid reference or "lat, lon".';return}
+$('areamsg').innerHTML='Pick one:';$('arealist').innerHTML=a.map((p,i)=>`<li><button class="btn" data-ai="${i}">${esc(p.display_name)}</button></li>`).join('');$('arealist').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;const p=a[+b.dataset.ai];$('arealist').innerHTML='';setArea(+p.lat,+p.lon,p.display_name.split(',')[0])}}).catch(()=>{$('areamsg').textContent='Search failed. Enter a grid reference or "lat, lon" instead.'})});
+$('areain').addEventListener('keydown',e=>{if(e.key==='Enter')$('areago').click()});
+$('areahere').addEventListener('click',()=>{if(!probe){$('areamsg').textContent='Tap the map first to choose a point.';return}const[a,b]=xy2ll(...probe);setArea(a,b,'')});
+$('areagps').addEventListener('click',()=>{if(!navigator.geolocation){$('areamsg').textContent='Location is not available in this browser.';return}$('areamsg').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(p=>setArea(p.coords.latitude,p.coords.longitude,'My location'),()=>{$('areamsg').textContent='Location was refused or unavailable.'},{enableHighAccuracy:true,timeout:15000})});
+$('reloadter').addEventListener('click',()=>setArea(AO.lat,AO.lon,AO.name));
+$('areasize').addEventListener('change',e=>{$('areamsg').textContent='Loading the new area size…';setSize(+e.target.value).then(()=>{$('areamsg').textContent=`Area is now ${areaTxt()}.`})});
+
+$('modellist').innerHTML=Object.values(MODELS).map(m=>`<h3 style="font-size:16px;margin:12px 0 2px">${m.n}</h3>`+`<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`).join('');
+$('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');

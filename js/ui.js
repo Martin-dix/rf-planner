@@ -1,0 +1,104 @@
+/* RF coverage planner: User interface: tabs, phases, station and radio editor, map interaction and plan copy/load. */
+/* ---------- UI ---------- */
+let tmr=0,siteEdit=false;
+function siteCand(H){const c=st.filter(s=>fr(s)&&s!==H&&pair(H,s)),def=c.filter(s=>s.up===H.id||s.id===H.up).map(s=>s.id),sel=(pick.req&&pick.req[H.id])||def;return{c,sel}}
+function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
+async function analyse(){if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){showStatus('Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
+if(!st.length){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');showStatus();draw();showProbe();return}
+renderModes();$('ctl').innerHTML=MODES[mode].ctl();showStatus();
+try{await MODES[mode].run(g)}catch(e){showStatus('Error: '+e.message);console.error(e)}
+if(g===gen){showStatus();draw();showProbe()}}
+function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
+else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.dataset.req,ns=new Set(sel);t.checked?ns.add(id):ns.delete(id);pick.req=pick.req||{};pick.req[H.id]=[...ns];save();analyse()}}
+else if(t.id==='netview'){set.netView=t.value;save();analyse()}
+else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
+else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
+else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);save();analyse()}
+else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
+else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.s){set[t.dataset.s]=+t.value;t.parentNode.firstChild.textContent=t.parentNode.firstChild.textContent.replace(/\d+$/,t.value);save();schedule()}});
+$('out').addEventListener('click',e=>{const ap=e.target.closest('[data-apw],[data-apall]');if(ap){const list=(ap.dataset.apw||ap.dataset.apall).split(',');for(const it of list){const[rid,w]=it.split(':');for(const s2 of st)for(const r of s2.radios)if(r.id==rid&&+w>0)r.p=+w}save();renderList();analyse();return}const h=e.target.closest('[data-hq]'),r=e.target.closest('[data-rb]');
+if(h){const[x,y]=ctr(+h.dataset.hq);const hq=byId(pick.h);if(!hq)return;hq.x=x;hq.y=y;sel=hq.id;save();renderList();analyse()}
+if(r){const a=byR(pick.ra),b=byR(pick.rb),[x,y]=ctr(+r.dataset.rb);if(!a||!b)return;const cp=e=>RB(e.band,{net:e.net,f:e.f,p:e.p,s:e.s,h:set.rbMast});const s=newSite('rebro','Rebro '+(st.filter(q=>q.role==='rebro').length+1),x,y,a.f===b.f&&a.net===b.net?[cp(a)]:[cp(a),cp(b)]);s.up=a.site.role==='hq'?a.site.id:a.site.up||0;sel=s.id;save();renderList();mode='net';pick.net=a.net;analyse()}});
+function newSite(role,name,x,y,radios){const s={id:nid++,name,role,x,y,up:0,pos:{},route:{},radios:radios||[defRadio(role)]};for(const p of phases)s.pos[p.id]=[x,y];st.push(s);return s}
+function defRadio(role){return role==='trunk'?RB('trunk',{net:'Trunk',bw:20}):role==='df'?RB('vhf',{net:'DF',h:10,g:3,s:-120}):role==='jam'?RB('vhf',{net:'Jammer',p:200,g:6,h:8}):role==='hq'||role==='rebro'?RB('vhf',{net:'Command',h:10}):RB('vhf',{net:'Command'})}
+
+/* phases */
+function renderPhases(){$('phsel').innerHTML=phases.map(p=>`<option value="${p.id}"${p.id===ph?' selected':''}>${esc(p.name)}</option>`).join('');$('phname').value=phName();$('phdel').disabled=phases.length<2}
+$('phsel').addEventListener('change',e=>{setPhase(+e.target.value);routeEdit=false;save();renderPhases();renderList();analyse()});
+$('phname').addEventListener('change',e=>{const p=phases.find(p=>p.id===ph);if(p&&e.target.value.trim()){p.name=e.target.value.trim().slice(0,40);save();renderPhases();if(mode==='route')analyse()}});
+$('phadd').addEventListener('click',()=>{syncPos();const id=pnid++;phases.push({id,name:'Phase '+(phases.length+1)});for(const s of st)s.pos[id]=[s.x,s.y];ph=id;save();renderPhases();renderList();analyse()});
+$('phdel').addEventListener('click',()=>{if(phases.length<2)return;const id=ph;phases=phases.filter(p=>p.id!==id);for(const s of st){delete s.pos[id];delete s.route[id]}ph=phases[0].id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}}save();renderPhases();renderList();analyse()});
+
+/* help */
+function openTab(t){const b=document.querySelector(`#tabs [data-t="${t}"]`);if(b)b.click()}
+$('helpbtn').addEventListener('click',()=>{openTab('help');$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('p-help').addEventListener('click',e=>{const a=e.target.closest('a[data-goto],a[href^="#h-"]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.goto||a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+/* tabs */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='help'&&!$('p-help').dataset.loaded){$('p-help').dataset.loaded=1;fetch('help.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{$('p-help').innerHTML=t}).catch(()=>{$('p-help').dataset.loaded='';$('p-help').innerHTML='<p class="note">The user guide could not be loaded. Check your connection and open Help again.</p>'})}for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+b.dataset.t;if(b.dataset.t==='set')fillSet()});
+function fillSet(){for(const i of document.querySelectorAll('#p-set [data-s]'))i.value=i.tagName==='SELECT'?String(set[i.dataset.s]):set[i.dataset.s];const ks=$('p-set').querySelector('[data-s=k]');if(![...ks.options].some(o=>o.value===String(set.k)))ks.value='1.333'}
+
+/* stations list + editor */
+function renderList(){$('slist').innerHTML=st.map(s=>{const e=ROLES[s.role].e;return `<li><button data-id="${s.id}" aria-current="${s.id===sel}">${s.role==='trunk'?'<svg class="syt" viewBox="0 0 32 26" aria-hidden="true"><polygon points="1.5,1.5 30.5,1.5 16,24.5" fill="#80e0ff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><text x="16" y="11" font-size="9" font-weight="700" text-anchor="middle" fill="#000">TN</text></svg>':`<span class="sy ${e?'e':'f'}"><b>${code(s)}</b></span>`}<span><b>${esc(s.name)}</b><small>${ROLES[s.role].n}${s.up&&byId(s.up)?' → '+esc(byId(s.up).name):''} · ${s.radios.map(r=>esc(r.net)+' '+r.f).join(', ')} MHz · ${gr(s.x,s.y)}</small></span></button></li>`}).join('');renderEdit()}
+function renderEdit(){const s=byId(sel);if(!s){$('edit').innerHTML='';return}
+const rf=(r,k,l,st2)=>`<label>${l}<input type="number" step="${st2}" data-rf="${k}" data-rid="${r.id}" value="${r[k]}"></label>`;
+$('edit').innerHTML=`<h2>Edit ${esc(s.name)}</h2><div class="grid2"><label>Name<input data-f="name" value="${esc(s.name)}"></label><label>Role<select data-f="role">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===s.role?' selected':''}>${r.n}</option>`).join('')}</select></label>${fr(s)?`<label>Reports to<select data-f="up"><option value="0">None</option>${st.filter(q=>q.role==='hq'&&q!==s).map(q=>`<option value="${q.id}"${q.id===s.up?' selected':''}>${esc(q.name)}</option>`).join('')}</select></label>`:''}</div>
+<p class="note">${gr(s.x,s.y)}, ground ${el(s.x,s.y).toFixed(0)} m, ${CLN[clut[Math.min(T-1,s.y/CS|0)*T+Math.min(T-1,s.x/CS|0)]]}. Position is for ${esc(phName())}; drag it on the map to move.</p>
+${s.radios.map((r,i)=>`<fieldset class="radio"><legend>Radio ${i+1}${r.bw<360?` · ${r.bw}° beam`:' · omni'}</legend><div class="grid2"><label>Net<input data-rf="net" data-rid="${r.id}" value="${esc(r.net)}"></label><label>Band preset<select data-rf="band" data-rid="${r.id}">${Object.entries(BANDS).map(([k,b])=>`<option value="${k}"${k===r.band?' selected':''}>${b.n} (${b.lo}–${b.hi} MHz)</option>`).join('')}</select></label>${rf(r,'f','Frequency (MHz)',.0125)}${rf(r,'p','Power (W)',1)}${rf(r,'h','Mast height (m)',.5)}${rf(r,'g','Antenna gain (dBi)',.5)}${rf(r,'s','Sensitivity (dBm)',1)}${rf(r,'bw','Beamwidth (°, 360 = omni)',1)}${r.bw<360?rf(r,'az','Pointing (° true)',1)+rf(r,'fb','Front-to-back (dB)',1):''}</div>${s.radios.length>1?`<div class="row"><button class="btn warn" data-delr="${r.id}">Remove this radio</button></div>`:''}</fieldset>`).join('')}
+<div class="row"><button class="btn" id="addr">Add a radio</button><button class="btn warn" id="delbtn">Delete station</button></div>`;
+$('delbtn').onclick=()=>{st=st.filter(q=>q.id!==s.id);for(const q of st)if(q.up===s.id)q.up=0;sel=st[0]?st[0].id:null;save();renderList();analyse()};
+$('addr').onclick=()=>{s.radios.push(RB('vhf',{net:'New net'}));save();renderList();analyse()};
+for(const b of $('edit').querySelectorAll('[data-delr]'))b.onclick=()=>{s.radios=s.radios.filter(r=>r.id!=b.dataset.delr);save();renderList();analyse()}}
+function editField(t){const s=byId(sel);if(!s)return;const k=t.dataset.f;
+if(k==='name')s.name=t.value.slice(0,40)||s.name;else if(k==='role')s.role=t.value;else if(k==='up')s.up=+t.value||0;
+save();renderList();analyse()}
+function editRadio(t){const s=byId(sel);if(!s)return;const r=s.radios.find(r=>r.id==t.dataset.rid);if(!r)return;const k=t.dataset.rf;
+if(k==='band'){const b=BANDS[t.value];Object.assign(r,{band:t.value,f:b.f,p:b.p,g:b.g,s:s.role==='df'?-120:b.s});if(fr(s))r.h=b.h}
+else if(k==='net')r.net=t.value.trim().slice(0,30)||r.net;
+else{let v=+t.value;if(!isFinite(v))return;if(k==='f'){const b=BANDS[r.band];if(v<b.lo||v>b.hi){v=Math.min(b.hi,Math.max(b.lo,v));t.value=v}}if((k==='p'||k==='h')&&v<=0)v=.1;if(k==='bw')v=Math.min(360,Math.max(1,v));if(k==='az')v=((v%360)+360)%360;if(k==='fb')v=Math.max(0,v);r[k]=v}
+save();renderList();analyse()}
+$('slist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=+b.dataset.id;const s=byId(sel);if(mode==='cov'&&s)pick.r=s.radios[0].id;save();renderList();draw();if(mode==='cov')analyse()});
+let addRole=null;
+$('addbtn').addEventListener('click',()=>{addRole=addRole?null:$('newrole').value;$('addbtn').textContent=addRole?'Tap the map to place…':'Add, then tap map';showStatus(addRole?'Tap the map to place the new station':'Ready')});
+
+/* map pointer: tap, drag stations, pan, pinch, wheel */
+let drag=null;const ptrs=new Map();let pan=null,pinch=null;
+function zoomTo(x,y,r){ZF=Math.max(1,Math.min(40,AREA/(r*2*1.6)));VS=W/AREA*ZF;VX=x-W/VS/2;VY=y-H/VS/2;clampView()}
+function clampView(){const vw=W/VS,vh=H/VS;VX=Math.max(0,Math.min(AREA-vw,VX));VY=Math.max(0,Math.min(AREA-vh,VY));if(vw>=AREA)VX=0;if(vh>=AREA)VY=0}
+function zoomAt(f,px,py){const z0=ZF;ZF=Math.max(1,Math.min(40,ZF*f));const m=[VX+px/VS,VY+py/VS];VS=W/AREA*ZF;VX=m[0]-px/VS;VY=m[1]-py/VS;clampView();draw()}
+function cpos(e){const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
+function evm(e){const[px,py]=cpos(e);return[Math.min(AREA-1,Math.max(1,VX+px/VS)),Math.min(AREA-1,Math.max(1,VY+py/VS))]}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,cpos(e));
+if(ptrs.size===2){drag=null;pan=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),zf:ZF};return}
+if(!terrainReady)return;const[x,y]=evm(e);
+if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);sel=s.id;addRole=null;$('addbtn').textContent='Add, then tap map';save();renderList();analyse();return}
+if(siteEdit&&mode==='site'){const H=byId(pick.h);if(H){const[a,o]=xy2ll(x,y);pick.sa=pick.sa||{};pick.sa[H.id]={lat:a,lon:o,r:Math.min(50,Math.max(.5,+($('sarad')||{}).value||set.saR||5))};zoomTo(x,y,pick.sa[H.id].r*1000);siteEdit=false;save();analyse()}return}
+if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
+const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
+if(hit){sel=hit.id;drag={s:hit,moved:false};renderList();draw()}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
+if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;draw();return}
+if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth))pan.moved=true;if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+if(drag){const m=drag.moved;drag=null;if(m){save();renderList();analyse()}}
+if(pan){if(!pan.moved&&e.type==='pointerup'){probe=evm(e);showProbe();draw()}pan=null}};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
+$('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=1;VS=W/AREA;VX=VY=0;draw()};
+$('layer').innerHTML=Object.entries(LAYERS).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');
+$('layer').addEventListener('change',e=>{set.layer=e.target.value;save();draw()});
+function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);const lk=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)];let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m · ground: ${['open (grass, crops, bare)','woods','built-up','water','shrubland'][lk]||'open'}${+set.clut<0&&lcState!=='ok'?' (land cover not loaded)':+set.clut>=0?' (fixed in Settings)':''}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','');if(ovIdx&&ovIdx[i]>=0&&ovNames)t+=` · best station: ${ovNames[ovIdx[i]]}`}$('probe').textContent=t}
+
+/* plan copy / load / reset */
+$('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
+$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);restartWorkers();cache.clear();ZF=1;VS=W/AREA;VX=VY=0;probe=null;$('areasize').value=String(AREA/1000);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;$('planmsg').textContent='Loading terrain for the plan…';loadAll().then(()=>{renderList();analyse()}).catch(e=>showStatus('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('planfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('planin').value=await f.text();$('loadplan').click()}catch(err){$('planmsg').textContent='Could not read that file.'}e.target.value=''});
+$('resetplan').addEventListener('click',()=>{if(st.length&&!armed('resetplan','Tap again to replace your plan'))return;set={...S0,layer:set.layer,grid:set.grid};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
+$('clearplan').addEventListener('click',()=>{if(!armed('clearplan','Tap again to clear everything'))return;blank();save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Cleared. Add stations in the Stations tab.'});
+function armed(id,msg){const b=$(id);if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl;return true}b.dataset.lbl=b.textContent;b.dataset.armed=1;b.textContent=msg;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl}},4000);return false}
+function blank(){st=[];nid=1;rnid=1;sel=null;pick={};phases=[{id:1,name:'Phase 1'}];ph=1;pnid=2;routeEdit=false;probe=null}
