@@ -105,3 +105,51 @@ html,body{background:#fff!important}.paper .mark{display:none}.paper .sec{break-
 .bbar{position:absolute;left:8px;top:8px;right:64px;max-width:460px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:#16201b}.bbar label{margin:0}.bbar .note{margin:4px 0 0;font-size:13px}.bbar select{min-height:40px}.bzb{top:8px}
 .bbar .row .btn{min-height:40px;padding:0 12px}.bbar select{width:auto;flex:none}.bbar .chk{font-size:14px;margin-top:6px}.bbar .chk input{width:18px;height:18px}
 @media (max-width:600px){.bbar{left:6px;right:56px;top:auto;bottom:22px;padding:6px 8px;max-width:none}.bhelp{display:none}.bbar .note{font-size:12px}.bbar .row .btn{padding:0 9px;font-size:14px}}
+/* ---------- phone layout (body.mob, set by js/mobile.js on screens up to 700 px wide) ---------- */
+:root{--navh:calc(62px + env(safe-area-inset-bottom))}
+#mtop,#mnav,#mfab,#mhead,.mob-only{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.mob{overflow:hidden;height:100dvh}
+body.mob header{display:none}
+body.mob main{display:block;padding:0;max-width:none;margin:0}
+body.mob #mapcol{position:static}
+body.mob #mapwrap{position:fixed;left:0;right:0;top:0;bottom:var(--navh);z-index:1}
+body.mob #map{height:100%;aspect-ratio:auto;border-radius:0}
+body.mob .zb{top:calc(env(safe-area-inset-top) + 118px);right:10px}
+body.mob .zb .btn{width:46px;min-height:46px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:0}
+body.mob .mob-only{display:inline-flex;align-items:center;justify-content:center}
+body.mob #mtop{display:flex;position:fixed;z-index:6;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);height:50px;align-items:center;gap:8px;padding:0 6px 0 16px;background:var(--panel);border-radius:25px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+body.mob #mtop b{flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mob #mphase{margin:0}body.mob #mphase select{height:38px;min-height:38px;border:0;border-radius:19px;background:var(--chip);font-weight:600;padding:0 28px 0 12px;max-width:52vw;width:auto}
+body.mob #bar{position:fixed;z-index:3;left:10px;top:calc(env(safe-area-inset-top) + 66px);margin:0;max-width:calc(100% - 80px);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:14px;padding:4px 10px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+body.mob #status{display:none}body.mob #bar:has(#legend:empty){display:none}body.mob #legend i{width:60px}
+body.mob #probe{position:fixed;z-index:3;left:10px;right:74px;bottom:calc(var(--navh) + var(--sh,118px) + 10px);margin:0;background:var(--panel);border-radius:10px;padding:6px 10px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:13px;line-height:1.35;min-height:0}
+body.mob #probe:empty{display:none}
+body.mob #mfab{display:flex;position:fixed;z-index:5;right:14px;bottom:calc(var(--navh) + var(--sh,118px) + 14px);width:56px;height:56px;border-radius:28px;border:0;background:var(--acc);color:var(--accink);align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;transition:bottom .2s}
+body.mob #panel{position:fixed;z-index:4;left:0;right:0;bottom:var(--navh);height:var(--sh,118px);border:0;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;transition:height .22s ease}
+body.mob #panel.dragging,body.mob #panel.dragging~#mfab{transition:none}
+body.mob #tabs{display:none}
+body.mob .pane{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:6px 14px calc(20px + env(safe-area-inset-bottom))}
+body.mob #panel[data-size=peek] .pane{visibility:hidden}
+body.mob #mhead{display:block;flex:none;touch-action:none;padding:6px 14px 4px;cursor:grab;position:relative}
+.mhandle{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+body.mob #mback{position:absolute;left:10px;top:10px;min-height:36px;padding:0 10px;z-index:1}
+body.mob #mback:not([hidden])+#mpeek{padding-left:84px}
+#mpeek{display:block;width:100%;border:0;background:none;text-align:left;padding:0;color:inherit;font:inherit;cursor:pointer;min-height:64px}
+#mpeek .mpt{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+#mpeek .mph{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;font-size:16px;line-height:1.3;overflow:hidden}#mpeek .mph b{font-size:22px;margin-right:4px}
+body.mob #mnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;z-index:6;left:0;right:0;bottom:0;height:var(--navh);padding-bottom:env(safe-area-inset-bottom);background:var(--panel);border-top:1px solid var(--line)}
+#mnav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
+#mnav button.on{color:var(--acc);font-weight:700}
+.mlist{list-style:none;margin:12px 0 0;padding:0}.mlist li{border-bottom:1px solid var(--line)}
+.mlist button{width:100%;min-height:58px;border:0;background:none;text-align:left;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;color:inherit}.mlist button b{font-size:17px}.mlist button span{font-size:14px;color:var(--mute)}
+body.mob #mmore #phasebar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+body.mob #p-stn{display:flex;flex-direction:column}body.mob #p-stn[hidden]{display:none}
+body.mob #p-stn>.row{order:-1;margin-bottom:8px}
+body.mob #bwrap{z-index:30}
+body.mob:has(#bwrap:not([hidden])) :is(#panel,#mnav,#mtop,#mfab,#bar,#probe){display:none}
+body.mob:has(#bwrap:not([hidden])) #mapwrap{bottom:0;z-index:30}
+body.mob[data-sheet=full] #mfab,body.mob[data-sheet=full] #probe{display:none}
+body.mob #phasebar>label:first-child{display:none}body.mob #phasebar{display:flex;gap:8px;align-items:flex-end;flex-wrap:nowrap}body.mob #phasebar>label{flex:1}
+body.mob .msub{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+body.mob:not([data-sheet=peek]) #mapwrap .zb:not(.bzb){display:none}

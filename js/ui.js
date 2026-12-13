@@ -79,9 +79,9 @@ $('addbtn').addEventListener('click',()=>{addRole=addRole?null:$('newrole').valu
 
 /* map pointer: tap, drag stations, pan, pinch, wheel */
 let drag=null;const ptrs=new Map();let pan=null,pinch=null;
-function zoomTo(x,y,r){ZF=Math.max(1,Math.min(40,AREA/(r*2*1.6)));VS=W/AREA*ZF;VX=x-W/VS/2;VY=y-H/VS/2;clampView()}
-function clampView(){const vw=W/VS,vh=H/VS;VX=Math.max(0,Math.min(AREA-vw,VX));VY=Math.max(0,Math.min(AREA-vh,VY));if(vw>=AREA)VX=0;if(vh>=AREA)VY=0}
-function zoomAt(f,px,py){const z0=ZF;ZF=Math.max(1,Math.min(40,ZF*f));const m=[VX+px/VS,VY+py/VS];VS=W/AREA*ZF;VX=m[0]-px/VS;VY=m[1]-py/VS;clampView();draw()}
+function zoomTo(x,y,r){ZF=Math.max(zmin(),Math.min(40,AREA/(r*2*1.6)));VS=vb()*ZF;VX=x-W/VS/2;VY=y-H/VS/2;clampView()}
+function clampView(){const vw=W/VS,vh=H/VS;VX=Math.max(0,Math.min(AREA-vw,VX));VY=Math.max(0,Math.min(AREA-vh,VY));if(vw>=AREA)VX=(AREA-vw)/2;if(vh>=AREA)VY=(AREA-vh)/2}
+function zoomAt(f,px,py){const z0=ZF;ZF=Math.max(zmin(),Math.min(40,ZF*f));const m=[VX+px/VS,VY+py/VS];VS=vb()*ZF;VX=m[0]-px/VS;VY=m[1]-py/VS;clampView();draw()}
 function cpos(e){const r=cv.getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]}
 function evm(e){const[px,py]=cpos(e);return[Math.min(AREA-1,Math.max(1,VX+px/VS)),Math.min(AREA-1,Math.max(1,VY+py/VS))]}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,cpos(e));
@@ -92,24 +92,27 @@ if(siteEdit&&mode==='site'){const H=byId(pick.h);if(H){const[a,o]=xy2ll(x,y);pic
 if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
 if(mt.tool&&mt.tool!=='goto'){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,tool:true};return}
 const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){if(s.off)continue;const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
-if(hit){sel=hit.id;drag={s:hit,moved:false};renderList();draw()}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
+if(hit){sel=hit.id;renderList();draw();
+// On a phone a quick drag pans the map; press and hold a station to move it.
+if(document.body.classList.contains('mob')){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,hold:setTimeout(()=>{if(pan&&!pan.moved){drag={s:hit,moved:false};pan=null;if(navigator.vibrate)navigator.vibrate(20);showStatus('Moving '+hit.name+': drag it, then let go')}},400)}}
+else drag={s:hit,moved:false}}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
 if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
 if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;aimAll();draw();return}
-if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth))pan.moved=true;if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
+if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth)){pan.moved=true;clearTimeout(pan.hold)}if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
-if(drag){const m=drag.moved;drag=null;if(m){save();renderList();analyse()}}
-if(pan){if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(!(pan.tool&&mtTap(q[0],q[1]))){probe=q;showProbe();draw()}}pan=null}};
+if(drag){const m=drag.moved;drag=null;if(m){save();renderList();analyse()}else showStatus('Ready')}
+if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(!(pan.tool&&mtTap(q[0],q[1]))){probe=q;showProbe();draw()}}pan=null}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
-$('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=1;VS=W/AREA;VX=VY=0;draw()};
+$('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=zmin();VS=vb()*ZF;VX=VY=0;clampView();draw()};
 $('layer').innerHTML=Object.entries(LAYERS).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');
 $('layer').addEventListener('change',e=>{set.layer=e.target.value;save();draw()});
 function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);const lk=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)];let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m · ground: ${['open (grass, crops, bare)','woods','built-up','water','shrubland'][lk]||'open'}${+set.clut<0&&lcState!=='ok'?' (land cover not loaded)':+set.clut>=0?' (fixed in Settings)':''}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','');if(ovIdx&&ovIdx[i]>=0&&ovNames)t+=` · best station: ${ovNames[ovIdx[i]]}`}$('probe').textContent=t}
 
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
-$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);restartWorkers();cache.clear();ZF=1;VS=W/AREA;VX=VY=0;probe=null;$('areasize').value=String(AREA/1000);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;$('planmsg').textContent='Loading terrain for the plan…';loadAll().then(()=>{renderList();analyse()}).catch(e=>showStatus('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
+$('loadplan').addEventListener('click',()=>{try{const o=JSON.parse($('planin').value);if(!(o.v===3||o.v===4)||!Array.isArray(o.st))throw 0;apply(o);setConsts([50,100,200,300].includes(+set.areaKm)?+set.areaKm:50);restartWorkers();cache.clear();ZF=1;VS=vb();VX=VY=0;clampView();probe=null;$('areasize').value=String(AREA/1000);save();renderPhases();renderList();fillSet();$('layer').value=set.layer;$('gridsel').value=set.grid;$('planmsg').textContent='Loading terrain for the plan…';loadAll().then(()=>{renderList();analyse()}).catch(e=>showStatus('Could not load terrain: '+e.message));$('planmsg').textContent='Loaded.'}catch(e){$('planmsg').textContent='That is not a plan copied from this version of the page.'}});
 $('planfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('planin').value=await f.text();$('loadplan').click()}catch(err){$('planmsg').textContent='Could not read that file.'}e.target.value=''});
 $('resetplan').addEventListener('click',()=>{if(st.length&&!armed('resetplan','Tap again to replace your plan'))return;set={...S0,layer:set.layer,grid:set.grid};fillClutter();sample();mode='cov';save();renderPhases();renderList();fillSet();analyse()});
 $('clearplan').addEventListener('click',()=>{if(!armed('clearplan','Tap again to clear everything'))return;blank();save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Cleared. Add stations in the Stations tab.'});

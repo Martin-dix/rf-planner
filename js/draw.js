@@ -21,7 +21,9 @@ function ramp(S,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<S.length;i++)if(t<=
 const MR=[[0,[240,170,40]],[.35,[60,165,75]],[1,[20,95,190]]];
 const mcol=m=>m<0||isNaN(m)?null:[...ramp(MR,m/30),170];
 function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
-function size(){const w=cv.clientWidth;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=cv.height=Math.round(w*dpr);W=H=cv.width;VS=W/AREA*ZF;clampView();draw()}
+// Base scale fills the longer side of the map (on a square desktop map that is simply the width); zmin() lets you zoom out to see the whole area on a tall phone map.
+const vb=()=>Math.max(W,H)/AREA,zmin=()=>W&&H?Math.min(W,H)/Math.max(W,H):1;
+function size(){const w=cv.clientWidth,h=cv.clientHeight||w;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=cv.width;H=cv.height;ZF=Math.max(zmin(),ZF);VS=vb()*ZF;clampView();draw()}
 const mx=m=>(m-VX)*VS,my=m=>(m-VY)*VS;
 function draw(){if(!W)return;const z=ZO||W/cv.clientWidth,vw=W/VS,vh=H/VS;
 cx.imageSmoothingEnabled=true;cx.drawImage(base,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);drawTiles();if(set.layer==='lc')cx.drawImage(lcC,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);if(ovOn){cx.save();cx.globalAlpha=set.layer==='shade'?1:set.layer==='lc'?.65:.8;cx.drawImage(ov,VX/RCS,VY/RCS,vw/RCS,vh/RCS,0,0,W,H);cx.restore()}

@@ -1,7 +1,7 @@
 /* RF coverage planner: Area tab: place search, centring and loading the area. */
 /* area: search, centre, load */
 async function setArea(lat,lon,name){if(!(Math.abs(lat)<85&&Math.abs(lon)<=180)){$('areamsg').textContent='That position is out of range.';return}
-const old={...AO},keep=$('keeplayout').checked;AO={lat,lon,name:name||''};reframe(old,keep);ZF=1;VS=W/AREA;VX=VY=0;probe=null;
+const old={...AO},keep=$('keeplayout').checked;AO={lat,lon,name:name||''};reframe(old,keep);ZF=1;VS=vb();VX=VY=0;clampView();probe=null;
 try{await loadAll();save();renderList();analyse();$('areamsg').textContent='Area loaded.';const out2=st.filter(s=>s.x<0||s.y<0||s.x>AREA||s.y>AREA).length;if(out2)$('areamsg').textContent=`Area loaded. ${out2} station${out2>1?'s are':' is'} outside it: tick "Bring the plan" to move the layout here.`}
 catch(err){const nw={...AO};AO=old;reframe(nw,keep);$('areamsg').textContent='Could not load terrain: '+err.message;terrErr=err.message||String(err);renderList();draw();analyse()}}
 $('areago').addEventListener('click',()=>{const v=$('areain').value.trim(),ll=parseAny(v);if(ll){setArea(ll[0],ll[1],v);return}if(!v)return;
