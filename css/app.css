@@ -87,3 +87,4 @@ th{background:#16201b;color:#fff;text-align:left;padding:8px;font-weight:600}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
 ul.res li.tl{display:block;line-height:1.45}ul.res li.tl>div{margin:2px 0}ul.res li.tl .row{margin-top:6px}
+#slist li{display:flex;align-items:center;gap:6px}#slist li>button{flex:1;min-width:0}#slist .vis{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--acc);cursor:pointer}#slist li.off>button{opacity:.45}#slist li.off>button b{text-decoration:line-through}
