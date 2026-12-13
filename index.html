@@ -18,6 +18,7 @@
 <div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
 <div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button></div></div><div class="row" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label></div>
 <div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
+<div id="mtbar" class="modes" role="toolbar" aria-label="Map tools"></div><div id="mtp" class="mtp" hidden></div>
 <div id="probe"></div>
 <p class="note" id="terrnote">Loading terrain…</p>
 </section>
@@ -125,6 +126,7 @@
 <script src="js/summary.js"></script>
 <script src="js/export.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/maptools.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>
