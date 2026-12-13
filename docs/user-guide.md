@@ -279,7 +279,7 @@ The HQ siting weights, rebro mast height and keep-away distance are set inside t
 | Sent | To | What it reveals |
 | --- | --- | --- |
 | Map tile requests | OpenTopoMap, OpenStreetMap or EOX (satellite) | The area you are viewing |
-| Terrain and land-cover requests | Amazon Web Services | The area you set |
+| Terrain and land-cover requests | Amazon Web Services, ESA Terrascope, or OpenStreetMap Overpass if the others fail | The area you set |
 | Place-name searches | OpenStreetMap Nominatim | The words you typed |
 | Station positions, radios, plans | Nobody | Nothing: they never leave the device |
 
@@ -318,7 +318,8 @@ Planned next: the ITM (Longley-Rice) model.
 
 | Problem | What to do |
 | --- | --- |
-| Status stays on "Loading terrain" or says tiles failed | Check the connection, then **Area → Reload terrain** |
+| Analyse shows "Loading terrain…" | The terrain is still downloading. A 200 or 300 km area can take a minute on a slow connection |
+| Analyse says the terrain could not be loaded | Check the connection, then tap **Try again** (or **Area → Reload terrain**) |
 | Map background is blank but stations show | The base-map server is slow or blocked. Pick another base map, or **Terrain shading only** |
 | Analyse says "No stations yet" | Add stations in the **Stations** tab |
 | A tool says "no radio in common" | Give both stations a radio on the same band, ideally the same net name |
