@@ -26,7 +26,7 @@ function plan(){syncPos();return{v:4,st,set,mode,pick,sel,phases,ph,pnid,AO}}
 function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},
-radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
+radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
 set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFinite(o.AO.lat)&&isFinite(o.AO.lon)?{lat:+o.AO.lat,lon:+o.AO.lon,name:String(o.AO.name||'')}:{lat:51.22,lon:-1.85,name:'Salisbury Plain'};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
 phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
@@ -37,6 +37,11 @@ const ent=(s,r)=>({...r,rid:r.id,x:s.x,y:s.y,site:s,role:s.role,name:s.radios.le
 const ents=f=>st.flatMap(s=>s.radios.map(r=>ent(s,r))).filter(e=>!f||f(e));
 function byR(rid){for(const s of st)for(const r of s.radios)if(r.id==rid)return ent(s,r);return null}
 const rxG=e=>BANDS[e.band].g;
+/* auto-pointing: a directional radio with aim = a station id always points at that station */
+function trueBrg(ax,ay,bx,by){const r=Math.PI/180,[p1,l1]=xy2ll(ax,ay),[p2,l2]=xy2ll(bx,by),dl=(l2-l1)*r;return(Math.atan2(Math.sin(dl)*Math.cos(p2*r),Math.cos(p1*r)*Math.sin(p2*r)-Math.sin(p1*r)*Math.cos(p2*r)*Math.cos(dl))/r+360)%360}
+function gridBrg(ax,ay,bx,by){const a=xy2ll(ax,ay),b=xy2ll(bx,by),g=gridSys();let A,B,n;if(g==='bng'&&inGB(...a)&&inGB(...b)){A=wgs2bng(...a);B=wgs2bng(...b);n='OS grid'}else{const u=ll2utm(...a),v=ll2utm(...b);if(u.zone!==v.zone)return null;A=[u.E,u.N];B=[v.E,v.N];n='UTM grid'}return{b:(Math.atan2(B[0]-A[0],B[1]-A[1])*180/Math.PI+360)%360,n}}
+function aimAll(){for(const s of st)for(const r of s.radios){if(!r.aim)continue;const t=byId(r.aim);if(!t||t===s){r.aim=0;continue}r.az=Math.round(trueBrg(s.x,s.y,t.x,t.y)*10)/10}}
+const farRadio=(r,t)=>t&&(t.radios.find(q=>q.net===r.net&&q.band===r.band)||t.radios.find(q=>q.band===r.band));
 function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
 function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s}
 function sigL(f){if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}

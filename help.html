@@ -204,8 +204,12 @@
 <td>360 = omnidirectional. Anything less makes the antenna directional</td>
 </tr>
 <tr>
+<td>Point at</td>
+<td>For a directional antenna: a station to point at automatically, or Manual. Stations with a radio on the same net are listed first</td>
+</tr>
+<tr>
 <td>Pointing (° true)</td>
-<td>Where a directional antenna points (shown when beamwidth is under 360)</td>
+<td>Where a directional antenna points. Set it yourself in Manual; with <strong>Point at</strong> it is worked out for you and kept up to date</td>
 </tr>
 <tr>
 <td>Front-to-back (dB)</td>
@@ -214,6 +218,7 @@
 </tbody>
 </table></div>
 <p>Tap <strong>Add a radio</strong> to give a station more radios, for example an HQ on a command net, a higher net and a trunk link. <strong>Remove this radio</strong> deletes one. <strong>Delete station</strong> removes the station and clears any Reports to links pointing at it.</p>
+<p><strong>Auto-pointing trunk and other directional links.</strong> Set <strong>Point at</strong> to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap <strong>Point … back at …</strong> to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.</p>
 <p>The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity.</p>
 <h2 id="h-the-analysis-tools">The analysis tools</h2>
 <p>Open <strong>Analyse</strong> and tap a tool. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.</p>

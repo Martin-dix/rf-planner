@@ -111,10 +111,13 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 | Antenna gain (dBi) | Gain of the antenna in its best direction |
 | Sensitivity (dBm) | The weakest signal the receiver can use for the mode you will run. This drives every probability |
 | Beamwidth (°) | 360 = omnidirectional. Anything less makes the antenna directional |
-| Pointing (° true) | Where a directional antenna points (shown when beamwidth is under 360) |
+| Point at | For a directional antenna: a station to point at automatically, or Manual. Stations with a radio on the same net are listed first |
+| Pointing (° true) | Where a directional antenna points. Set it yourself in Manual; with **Point at** it is worked out for you and kept up to date |
 | Front-to-back (dB) | How much weaker the antenna is behind than in front |
 
 Tap **Add a radio** to give a station more radios, for example an HQ on a command net, a higher net and a trunk link. **Remove this radio** deletes one. **Delete station** removes the station and clears any Reports to links pointing at it.
+
+**Auto-pointing trunk and other directional links.** Set **Point at** to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap **Point … back at …** to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.
 
 The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity.
 
