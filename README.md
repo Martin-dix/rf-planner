@@ -2,7 +2,7 @@
 
 A free, browser-only tool for planning military radio communications: coverage, net coverage, HQ siting, rebro placement, intercept and DF exposure, jamming, power (EMCON) advice, network resilience, frequency conflicts and path profiles.
 
-**Live site:** https://martin-dix.github.io/rf-planner/
+**Live site:** https://rfplanner.uk/
 
 Everything runs in the browser. There is no server and no build step. Terrain, land cover and base maps come from free public tile services.
 
@@ -67,4 +67,6 @@ GitHub runs the same tests on every pull request and shows a tick or a cross on 
 
 ## Making changes
 
-All changes go through pull requests. GitHub Pages publishes whatever is on `main`, so nothing goes live until a pull request is merged.
+All changes go through pull requests. Cloudflare Pages publishes whatever is on `main` to https://rfplanner.uk/, so nothing goes live until a pull request is merged. Each pull request also gets a Cloudflare preview copy to try first.
+
+Cloudflare Pages build settings: build command `mkdir site && cp -r index.html help.html css js examples site/`, output directory `site`, so only the app files are published.

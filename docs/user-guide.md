@@ -1,6 +1,6 @@
 ## What the planner does
 
-The RF Coverage Planner predicts where your radios will work over real terrain, so you can plan nets, site HQs and rebros, and see your exposure to enemy direction-finding (DF) and jamming before you deploy. It runs in a web browser at [martin-dix.github.io/rf-planner](https://martin-dix.github.io/rf-planner/), is free, and needs no account.
+The RF Coverage Planner predicts where your radios will work over real terrain, so you can plan nets, site HQs and rebros, and see your exposure to enemy direction-finding (DF) and jamming before you deploy. It runs in a web browser at [rfplanner.uk](https://rfplanner.uk/), is free, and needs no account.
 
 How it works, in four steps:
 
