@@ -1,7 +1,7 @@
 /* RF coverage planner: Geography: area projection, OS National Grid, UTM/MGRS, grid references, base-map tiles and grid lines. */
 /* ---------- geography: area, projections, grids ---------- */
 const DEG=Math.PI/180;
-let AO={lat:51.22,lon:-1.85,name:'Salisbury Plain'},terrainReady=false;
+let AO={lat:51.22,lon:-1.85,name:'Salisbury Plain'},terrainReady=false,terrErr='';
 const mLat=p=>111132.954-559.822*Math.cos(2*p*DEG)+1.175*Math.cos(4*p*DEG),mLon=p=>111412.84*Math.cos(p*DEG)-93.5*Math.cos(3*p*DEG);
 function ll2xy(lat,lon){return[(lon-AO.lon)*mLon(lat)+AREA/2,(AO.lat-lat)*mLat(AO.lat)+AREA/2]}
 function xy2ll(x,y){const lat=AO.lat-(y-AREA/2)/mLat(AO.lat);return[lat,AO.lon+(x-AREA/2)/mLon(lat)]}
