@@ -43,7 +43,7 @@ The map is on the left (or on top on a phone) and the control panel is beside or
 
 | Tab | What it is for |
 | --- | --- |
-| Analyse | The eleven planning tools and their results |
+| Analyse | The twelve planning tools and their results |
 | Stations | Add, edit and delete stations and their radios |
 | Settings | Planning assumptions, grid style, and saving or clearing the plan |
 | Area | Choose the area and its size, and load its terrain and land cover |
@@ -136,6 +136,7 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 | Route | Does a moving station keep comms along its route, and where are the dead stretches? | A moving station; who it must stay in touch with |
 | Power advisor | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
 | Network | Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure? | The top HQ |
+| Trunk links | Does every trunk link work, what are the bearings at each end, and what are the lowest masts that make it work? | Highest mast allowed (18 m by default) |
 | Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
 | Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
 
@@ -158,6 +159,15 @@ Under **Links that matter**, tick the stations this HQ must reach directly. Its 
 **Power advisor.** For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows the intercept footprint after the cut in red and the ground the cut removes in pink, with the DF picture before and after. Tap **Set** for one radio or **Apply all** to change the power settings in the plan. Choose **All friendly stations** for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.
 
 **Network.** Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists **single points of failure** (stations whose loss cuts others off, ringed red on the map) and **critical links** (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.
+
+**Trunk links.** Lists every trunk link (two trunk radios at different stations on the same net and frequency), numbered on the map and coloured green, amber or red. For each link it gives:
+
+- whether it works now: the probability and margin, and how much of the first Fresnel zone is clear at the worst point (60% is the rule for a reliable link);
+- the mast heights now, flagging any above the limit;
+- the bearing from each end to the other, in degrees true and on the OS or UTM grid, and a warning if a dish is pointing outside its beam;
+- the **lowest masts that work**: the smallest pair of heights, up to the limit you set (18 m by default), that gives a good link with 60% Fresnel clearance. If 60% cannot be reached it gives the lowest masts that are still good, and if nothing up to the limit works it says so: use a relay node or move one end to higher ground.
+
+Tap **Set these masts** to apply the heights to that link, or **Set lowest masts on every link** for all of them. This also lowers masts that are higher than they need to be, which shrinks the enemy's intercept footprint. **Path profile** opens the full profile for that link.
 
 **Frequencies.** Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.
 
