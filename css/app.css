@@ -88,3 +88,13 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
 ul.res li.tl{display:block;line-height:1.45}ul.res li.tl>div{margin:2px 0}ul.res li.tl .row{margin-top:6px}
 #slist li{display:flex;align-items:center;gap:6px}#slist li>button{flex:1;min-width:0}#slist .vis{width:22px;height:22px;flex:none;margin:0 2px;accent-color:var(--acc);cursor:pointer}#slist li.off>button{opacity:.45}#slist li.off>button b{text-decoration:line-through}
+.smsecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:8px 0}
+label.chk{display:flex;gap:8px;align-items:center;font-weight:500}label.chk input{width:20px;height:20px;flex:none;accent-color:var(--acc)}label.chk small{color:var(--mute);font-weight:400}
+.paper .cover h1{font-size:clamp(28px,5vw,40px);margin-top:10px}.paper .toc li{margin:3px 0}
+.paper table.prep{width:auto;min-width:60%;margin:18px 0}.paper table.prep td{border:1px solid var(--line);padding:10px 12px;min-width:200px}.paper table.prep td:first-child{font-weight:600;min-width:120px}
+.paper table.mtx th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;display:inline-block;max-height:160px}.paper table.mtx td{text-align:center}.paper table.mtx td:first-child{text-align:left;white-space:nowrap}.paper table.mtx tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.paper .smprof,.paper .smfig{break-inside:avoid;margin-bottom:14px}.paper .mark{text-align:center;font-weight:700;letter-spacing:.05em;color:#c8102e;margin:4px 0}
+.paper .sec h3{margin-top:16px}
+@media print{@page{margin:16mm 12mm;@top-center{content:var(--mark,"");font:700 11px sans-serif;color:#c8102e}@bottom-center{content:var(--mark,"");font:700 11px sans-serif;color:#c8102e}@bottom-right{content:counter(page) " / " counter(pages);font-size:10px}}
+html,body{background:#fff!important}.paper .mark{display:none}.paper .sec{break-before:page}.paper .sec table{break-inside:auto}.paper .sec tr{break-inside:avoid}.paper .smfig img{max-height:74mm;object-fit:contain}.paper .smfig figcaption{display:none}.paper .smfig h3{margin-top:6px}}
+.paper .smkey i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin:0 4px}.paper .smfig p{margin:2px 0 6px}
