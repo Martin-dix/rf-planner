@@ -16,7 +16,7 @@
 <main>
 <section id="mapcol">
 <div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
-<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button></div></div><div class="row" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label></div>
+<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div id="bwrap" hidden><canvas id="bmap" aria-label="World map: drag to move, the red square is the area that will be loaded"></canvas><div class="bbar"><div class="row" style="margin:0;flex-wrap:nowrap"><select id="bsize" aria-label="Area size"><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="300">300 km</option></select><button class="btn pri" id="bset">Set area here</button><button class="btn" id="bcancel">Cancel</button></div><label class="chk"><input type="checkbox" id="bkeep"> Bring the plan with the area</label><p class="note" id="bctr"></p><p class="note bhelp">Drag the map to put the red square where you want the area. Scroll or pinch to zoom. The blue dashed square is the current area.</p></div><div class="zb bzb"><button class="btn" id="bzin" aria-label="Zoom in">+</button><button class="btn" id="bzout" aria-label="Zoom out">−</button></div></div><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button></div></div><div class="row" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label><button class="btn" id="browsebtn2" style="align-self:flex-end">Move area on map</button></div>
 <div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
 <div id="mtbar" class="modes" role="toolbar" aria-label="Map tools"></div><div id="mtp" class="mtp" hidden></div>
 <div id="probe"></div>
@@ -80,7 +80,7 @@
 <p>Terrain (AWS Terrain Tiles) and land cover (ESA WorldCover) are fetched automatically for the area you choose.</p>
 <label>Area size<select id="areasize"><option value="50">50 × 50 km (50 m terrain grid)</option><option value="100">100 × 100 km (100 m grid)</option><option value="200">200 × 200 km (200 m grid)</option><option value="300">300 × 300 km (300 m grid)</option></select></label>
 <label>Place name, grid reference (e.g. SU 123 456 or 30U XC 12345 67890) or "lat, lon"<input id="areain" placeholder="Salisbury Plain"></label>
-<div class="row"><button class="btn pri" id="areago">Centre area here</button><button class="btn" id="areahere">Centre on last map tap</button><button class="btn" id="areagps">Use my location</button></div>
+<div class="row"><button class="btn pri" id="areago">Centre area here</button><button class="btn" id="browsebtn">Choose on map</button><button class="btn" id="areahere">Centre on last map tap</button><button class="btn" id="areagps">Use my location</button></div>
 <label class="row" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="keeplayout" style="width:22px;min-height:22px"> Bring the plan with the area (keeps the layout; otherwise stations stay at their real positions)</label>
 <p id="areamsg" class="note"></p><p id="lcmsg" class="note"></p><ul id="arealist" class="res"></ul>
 <div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
@@ -127,6 +127,7 @@
 <script src="js/export.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/maptools.js"></script>
+<script src="js/browse.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>
