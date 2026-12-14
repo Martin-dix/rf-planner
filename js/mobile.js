@@ -4,7 +4,7 @@
 // bottom sheet and a few controls are moved into it (and back again when the screen widens).
 const mob={on:false,tab:'an',size:'peek',moved:[],drag:null};
 const MOB_Q=window.matchMedia('(max-width: 700px)');
-const MOB_MORE=[['ter','Area','Choose and load the area of operations'],['set','Settings','Planning assumptions, grids, saving the plan'],['mod','Model','How predictions are made'],['sum','Plan summary','Print the whole plan'],['exp','Export','KMZ for Google Earth, ATAK and GIS'],['help','Help','The user guide']];
+const MOB_MORE=[['ter','Area','Choose and load the area of operations'],['set','Settings','Planning assumptions, grids, saving the plan'],['nets','Nets','VHF frequency plan'],['sum','Plan summary','Print the whole plan'],['exp','Export','KMZ for Google Earth, ATAK and GIS'],['help','Help','The user guide']];
 // Move an element into a new parent, remembering where it came from.
 function mobMove(el,to){if(!el||!to)return;mob.moved.push([el,el.parentNode,el.nextSibling]);to.appendChild(el)}
 function mobEnter(){if(mob.on)return;mob.on=true;document.body.classList.add('mob');
@@ -15,7 +15,7 @@ function mobLeave(){if(!mob.on)return;mob.on=false;document.body.classList.remov
 for(const[el,par,nx]of mob.moved.reverse())par.insertBefore(el,nx&&nx.parentNode===par?nx:null);mob.moved=[];
 document.documentElement.style.removeProperty('--sh');delete document.body.dataset.sheet;openTab(mob.tab==='tools'||mob.tab==='more'?'an':mob.tab);requestAnimationFrame(()=>{size()})}
 // Show a panel in the sheet. an, stn, set, ter, mod, help are the desktop tabs; tools and more are phone-only.
-function mobTab(t,sz){mob.tab=t;const sub=['set','ter','mod','help'].includes(t);
+function mobTab(t,sz){mob.tab=t;const sub=['set','ter','nets','help'].includes(t);
 if(['tools','more'].includes(t)){for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+t}else openTab(t);
 for(const b of $('mnav').querySelectorAll('[data-mt2]')){const on=b.dataset.mt2===t||(sub&&b.dataset.mt2==='more');b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 $('mback').hidden=!sub;if(t!=='tools'&&mt.tool){mt.tool=null;mtRender();draw()}

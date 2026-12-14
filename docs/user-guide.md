@@ -51,16 +51,16 @@ On a computer the map is on the left and the control panel is beside it. On a la
 | --- | --- |
 | Analyse | The twelve planning tools and their results |
 | Stations | Add, edit and delete stations and their radios |
+| Nets | Your VHF frequency plan: nets with Main, Alt and sub-net frequencies |
 | Settings | Planning assumptions, grid style, and saving or clearing the plan |
 | Area | Choose the area and its size, and load its terrain and land cover |
-| Model | How the predictions are made, and the default equipment values |
 | Help | This guide |
 
 ## On a phone
 
 On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom. A computer keeps the layout described above.
 
-- **Tab bar** along the bottom: **Analyse**, **Stations**, **Tools** (the map tools) and **More** (Area, Settings, Model, Plan summary, Export, Help, the phase controls and the base map).
+- **Tab bar** along the bottom: **Analyse**, **Stations**, **Tools** (the map tools) and **More** (Area, Settings, Nets, Plan summary, Export, Help, the phase controls and the base map).
 - **The sheet** has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.
 - **Phase** is the chip at the top right of the screen.
 - **+ button** above the sheet: adds a station. Pick its type, tap **Add, then tap map**, and the sheet drops out of the way so you can tap where it goes.
@@ -125,9 +125,10 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 
 | Field | What to enter |
 | --- | --- |
-| Net | Net name. Radios with the same net name form a net |
+| Net | A net from your plan in the Nets tab, or **Other** to type a net name. Radios with the same net name and frequency form a net |
+| Sub-net | Only for a net from the plan: Main, Alt or SN 1–6. The frequency follows from the plan |
 | Band preset | VHF CNR (30–87.975 MHz), HCDR (225–450 MHz) or Trunk (SHF). Choosing one fills in generic values |
-| Frequency (MHz) | The assigned frequency |
+| Frequency (MHz) | The assigned frequency. For a radio on a planned net it is filled in from the Nets tab and marked 🔗 |
 | Power (W) | Transmit power |
 | Mast height (m) | Antenna height above ground |
 | Antenna gain (dBi) | Gain of the antenna in its best direction |
@@ -141,7 +142,28 @@ Tap **Add a radio** to give a station more radios, for example an HQ on a comman
 
 **Auto-pointing trunk and other directional links.** Set **Point at** to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap **Point … back at …** to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.
 
-The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity.
+The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity. The presets are:
+
+| Preset | Range | Default frequency | Power | Antenna gain | Sensitivity | Mast |
+| --- | --- | --- | --- | --- | --- | --- |
+| VHF CNR | 30–87.975 MHz | 50 MHz | 50 W | 0 dBi | −116 dBm | 4 m |
+| HCDR | 225–450 MHz | 300 MHz | 20 W | 3 dBi | −100 dBm | 6 m |
+| Trunk (SHF) | 1–15 GHz | 4500 MHz | 1 W | 20 dBi | −85 dBm | 15 m |
+
+**The VHF frequency plan (Nets tab)**
+
+Set up each VHF net once, then pick it for each radio.
+
+1. In **Nets**, tap **New net**, name it, and enter a frequency for **Main** and any of **Alt** and **SN 1** to **SN 6**. Leave unused sub-nets empty.
+2. In **Stations**, set each radio's **Net** to the net and choose its **Sub-net**. The frequency is filled in from the plan and can't be typed over (it shows 🔗).
+3. Change a frequency in **Nets** and every radio on that sub-net follows straight away.
+
+- **Build from my stations** makes a net for each VHF net name already in your plan. The most-used frequency becomes Main and the others Alt and the sub-nets, and the radios are linked to them. Use it once to convert an existing plan.
+- **Move whole net to Alt** (or back to Main) moves every radio on the net in one go, for example to see the effect of going to Alt when jammed.
+- Each net lists its radios and how many are on each sub-net, and warns about a frequency used twice or less than 25 kHz from another in the plan.
+- **Delete net** asks you to confirm. Its radios keep their last net name and frequency, typed in.
+- HCDR, trunk and anything else not in the plan keep a typed net name (choose **Other** in the Net list).
+- In the Network tool and the plan summary, planned nets show their sub-net, for example "Div comd · Alt". The plan summary's **Radios and frequencies** section starts with the frequency plan table.
 
 ## The analysis tools
 
@@ -414,6 +436,12 @@ To hide the real area of interest, centre the area away from it so it sits off-c
 The planner gives planning estimates, not guarantees. Confirm critical links on the ground before relying on them.
 
 **Model**
+
+- **Free space:** 32.45 + 20 log f(MHz) + 20 log d(km).
+- **Plane earth:** 40 log d(m) − 20 log h₁h₂.
+- **Diffraction:** Bullington equivalent knife edge, J(v) per ITU-R P.526.
+- **Clutter at each end:** built-up 8 / 14 / 20 dB and shrubland 2 / 4 / 6 dB (VHF / UHF / SHF). Woodland is 6 dB below 230 MHz; from 230 MHz, Weissberger foliage loss over the depth of wood the path crosses from that end (up to 400 m).
+- **σ (location variability):** 5.25 + 0.42 log(f/100) + 1.01 log²(f/100) dB (ITU-R P.1406, clamped to 100–3000 MHz). A 0 dB margin is 50%, +1.28σ is 90% and +1.64σ is 95%.
 
 - **Path loss** depends on the model you choose (see *Choosing a propagation model*). The standard model is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.
 - **Plane earth** uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.

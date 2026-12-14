@@ -173,3 +173,7 @@ body:not(.mob) #probe{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mvcard .row{display:flex;gap:8px;flex-wrap:wrap}#mvcard label{display:block;margin-top:8px;font-size:13px;color:var(--mute)}#mvcard label .row{flex-wrap:nowrap;margin-top:4px}#mvcard input{flex:1}
 #mvcard .note{margin:6px 0 0}#mvcard .mvres{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}#mvcard .mvres .btn{width:100%;text-align:left;font-size:13px}
 body.mob #mvcard{position:fixed;left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top) + 108px);z-index:25}
+.netcard{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:12px 0}.netcard legend{font-weight:600;padding:0 4px}
+.snf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;margin-top:6px}.snf label{font-size:13px}
+.netwarn{margin:4px 0;padding-left:18px;color:var(--red);font-size:14px}
+body.mob .snf{grid-template-columns:repeat(2,minmax(0,1fr))}
