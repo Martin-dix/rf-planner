@@ -76,7 +76,7 @@ test('the Divisional example points every trunk link at its far end', () => {
   const p = loadPlanner(F);
   p.apply(JSON.parse(fs.readFileSync(path.join(root, 'examples', 'divisional-plan.json'), 'utf8')));
   p.setConsts(100); p.aimAll();
-  const trunks = p.ents(e => e.band === 'trunk' && e.bw < 360);
+  const trunks = p.ents(e => p.isTr(e.band) && e.bw < 360);
   assert.ok(trunks.length >= 10);
   for (const e of trunks) {
     assert.ok(e.aim, `${e.name} is not auto-pointed`);
@@ -84,4 +84,40 @@ test('the Divisional example points every trunk link at its far end', () => {
     assert.equal(far.aim, e.site.id, `${e.name}: far end does not point back`);
     near(p.pat(e, t.x, t.y), 0, 0.05, `${e.name} off boresight`);
   }
+});
+
+test('trunk radios link in pairs: both ends point at each other and share a Link ID', () => {
+  const p = loadPlanner(F);
+  const R = (id, band) => ({ id, net: 'x', band, f: 4500, p: 1, g: 20, s: -85, h: 15, az: 0, bw: 20, fb: 20 });
+  p.apply({ v: 4, set: { areaKm: 100 }, phases: [{ id: 1, name: 'P1' }], ph: 1, AO: { lat: 51.22, lon: -1.85 }, st: [
+    { id: 1, name: 'TRUNK1', role: 'trunk', x: 20000, y: 50000, radios: [R(1, 'tb4'), R(2, 'tb3')] },
+    { id: 2, name: 'TRUNK5', role: 'trunk', x: 80000, y: 50000, radios: [R(3, 'tb4')] },
+    { id: 3, name: 'TRUNK3', role: 'trunk', x: 50000, y: 20000, radios: [R(4, 'tb4')] },
+  ] });
+  p.setConsts(100);
+  const [s1, s5, s3] = p.st;
+  p.linkR(s1, s1.radios[0], 3); p.aimAll();
+  assert.equal(p.linkId(s1, s1.radios[0]), 'TRUNK1-TRUNK5');
+  assert.equal(p.linkId(s5, s5.radios[0]), 'TRUNK1-TRUNK5');
+  near(s1.radios[0].az, 90, 0.5, 'TRUNK1 points east'); near(s5.radios[0].az, 270, 0.5, 'TRUNK5 points back');
+  assert.ok(p.lnk(s1.radios[0], s5.radios[0]) && !p.lnk(s1.radios[0], s3.radios[0]), 'only the pair links');
+  s1.name = 'HQ TRUNK'; assert.equal(p.linkId(s5, s5.radios[0]), 'HQ TRUNK-TRUNK5', 'renames follow');
+  p.linkR(s3, s3.radios[0], 3); p.aimAll();
+  assert.equal(s1.radios[0].lk, undefined, 'relinking TRUNK5 frees TRUNK1');
+  assert.equal(p.linkId(s5, s5.radios[0]), 'TRUNK3-TRUNK5');
+  s5.radios[0].band = 'tb3'; p.aimAll();
+  assert.equal(s3.radios[0].lk, undefined, 'a band change breaks the link');
+});
+
+test('older plans: the single trunk band is mapped by frequency and net-and-frequency pairs are linked', () => {
+  const p = loadPlanner(F);
+  const R = (id, f, aim) => ({ id, net: 'L1', band: 'trunk', f, p: 1, g: 20, s: -85, h: 15, az: 0, bw: 20, fb: 20, aim });
+  p.apply({ v: 4, set: {}, phases: [{ id: 1, name: 'P1' }], ph: 1, AO: { lat: 51.22, lon: -1.85 }, st: [
+    { id: 1, name: 'A', role: 'trunk', x: 20000, y: 25000, radios: [R(1, 4500, 2), { ...R(2, 300), net: 'L2' }] },
+    { id: 2, name: 'B', role: 'trunk', x: 30000, y: 25000, radios: [R(3, 4500, 1), { ...R(4, 300), net: 'L2' }] },
+  ] });
+  const [a, b] = p.st;
+  assert.deepEqual(a.radios.map(r => r.band), ['tb4', 'tb1']);
+  assert.equal(a.radios[0].lk, 3); assert.equal(b.radios[0].lk, 1);
+  assert.equal(a.radios[1].lk, 4, 'the only pair on L2 is linked too');
 });

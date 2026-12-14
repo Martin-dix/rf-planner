@@ -49,7 +49,7 @@ else if(mt.tool==='conv'){const[lat,lon]=xy2ll(p.x,p.y);mt.conv={lat,lon,x:p.x,y
 else if(mt.tool==='goto')return false;mtRender();draw();return true}
 
 /* quick line of sight between any two points */
-function losCalc(){const[A,B]=mt.los,f=Math.max(1,+set.losF||300),band=f<88?'vhf':f<1000?'hcdr':'trunk',pt=(q,h,n)=>({x:q.x,y:q.y,h,f,band,p:1,g:0,s:-100,bw:360,az:0,fb:0,net:'',rid:0,name:n,site:{name:n,role:'unit',x:q.x,y:q.y,radios:[]}});
+function losCalc(){const[A,B]=mt.los,f=Math.max(1,+set.losF||300),band=f<88?'vhf':f<1000?'hcdr':f<3000?'tb3':'tb4',pt=(q,h,n)=>({x:q.x,y:q.y,h,f,band,p:1,g:0,s:-100,bw:360,az:0,fb:0,net:'',rid:0,name:n,site:{name:n,role:'unit',x:q.x,y:q.y,radios:[]}});
 const a=pt(A,Math.max(0,+(set.losHa??2)),A.s?A.s.name:'A'),b=pt(B,Math.max(0,+(set.losHb??2)),B.s?B.s.name:'B'),c=pathCalc(a,b),blk=c.wd.gc-c.wd.los,clr=c.wf.c60>=0;
 const stat=blk>0?'Blocked':clr?'Clear line of sight':'Line of sight, Fresnel zone obstructed',col=blk>0?'#c8102e':clr?'#1d8a43':'#d98e04';
 const txt=blk>0?`The ground rises ${blk.toFixed(0)} m above the line of sight at ${gr(c.wd.x,c.wd.y)}, ${c.wd.d.toFixed(1)} km from A (earth curvature included).`:clr?`At least 60% of the first Fresnel zone at ${f} MHz is clear all the way; the closest point is ${f1(c.wf.c60)} m clear of the 60% line, ${c.wf.d.toFixed(1)} km from A.`:`The line of sight is clear, but the ground comes within 60% of the first Fresnel zone at ${f} MHz: ${f1(c.wf.c60)} m at ${gr(c.wf.x,c.wf.y)}, ${c.wf.d.toFixed(1)} km from A. Expect some extra loss.`;

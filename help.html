@@ -157,7 +157,7 @@
 </tr>
 <tr>
 <td>Trunk node</td>
-<td>Trunk communications detachments; shown as an upside-down triangle whose bottom point is the detachment's location. New ones start with a 20° SHF trunk radio</td>
+<td>Trunk communications detachments; shown as an upside-down triangle whose bottom point is the detachment's location. New ones start with a 20° Trunk Band IV radio</td>
 </tr>
 <tr>
 <td>Rebro</td>
@@ -200,7 +200,7 @@
 </tr>
 <tr>
 <td>Band preset</td>
-<td>VHF CNR (30–87.975 MHz), HCDR (225–450 MHz) or Trunk (SHF). Choosing one fills in generic values</td>
+<td>VHF CNR (30–87.975 MHz), HCDR (225–450 MHz), or Trunk Band I (225–400 MHz), Band III (1350–2690 MHz) or Band IV (4400–5000 MHz). Choosing one fills in generic values</td>
 </tr>
 <tr>
 <td>Frequency (MHz)</td>
@@ -232,7 +232,19 @@
 </tr>
 <tr>
 <td>Pointing (° true)</td>
-<td>Where a directional antenna points. Set it yourself in Manual; with <strong>Point at</strong> it is worked out for you and kept up to date</td>
+<td>Where a directional antenna points. Set it yourself in Manual; with <strong>Point at</strong> (or <strong>Links to</strong> on a trunk radio) it is worked out for you and kept up to date</td>
+</tr>
+<tr>
+<td>Links to</td>
+<td>Trunk radios only: the radio at the far end of this link, on another station and the same trunk band</td>
+</tr>
+<tr>
+<td>Link ID</td>
+<td>Trunk radios only, read-only: the two station names, for example TRUNK1-TRUNK5</td>
+</tr>
+<tr>
+<td>Tx / Rx (MHz)</td>
+<td>Trunk radios only: the frequencies this end transmits and receives on. Rx is the far end's Tx, so changing one changes the other</td>
 </tr>
 <tr>
 <td>Front-to-back (dB)</td>
@@ -241,7 +253,14 @@
 </tbody>
 </table></div>
 <p>Tap <strong>Add a radio</strong> to give a station more radios, for example an HQ on a command net, a higher net and a trunk link. <strong>Remove this radio</strong> deletes one. <strong>Delete station</strong> removes the station and clears any Reports to links pointing at it.</p>
-<p><strong>Auto-pointing trunk and other directional links.</strong> Set <strong>Point at</strong> to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap <strong>Point … back at …</strong> to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.</p>
+<p><strong>Trunk links: linking radios in pairs.</strong> A trunk radio (Band I, III or IV) links to exactly one radio at the far end. In the radio, choose <strong>Links to</strong>: the list shows the radios of the same band on other stations, nearest first, with any that are already in a link greyed out and their Link ID shown. Once chosen:</p>
+<ul>
+<li>both radios point at each other automatically, and keep pointing when either station moves;</li>
+<li>both get the same <strong>Link ID</strong>, made from the station where you made the link and the far station (TRUNK1-TRUNK5). You can't edit it; it updates if you rename a station;</li>
+<li>the far end's <strong>Rx</strong> is this end's <strong>Tx</strong>, and the other way round.</li>
+</ul>
+<p>Choose <strong>Not linked</strong> on either end to break the link. Changing a radio's band, removing it or deleting its station breaks its link too. Only linked radios count as a trunk link in the tools; plans made before this change are linked up automatically from their nets and frequencies.</p>
+<p><strong>Auto-pointing other directional links.</strong> Set <strong>Point at</strong> to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap <strong>Point … back at …</strong> to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.</p>
 <p>The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity. The presets are:</p>
 <div class="scroll"><table>
 <thead>
@@ -275,9 +294,27 @@
 <td>6 m</td>
 </tr>
 <tr>
-<td>Trunk (SHF)</td>
-<td>1–15 GHz</td>
-<td>4500 MHz</td>
+<td>Trunk Band I</td>
+<td>225–400 MHz</td>
+<td>300 MHz</td>
+<td>10 W</td>
+<td>13 dBi</td>
+<td>−95 dBm</td>
+<td>15 m</td>
+</tr>
+<tr>
+<td>Trunk Band III</td>
+<td>1350–2690 MHz</td>
+<td>2000 MHz</td>
+<td>5 W</td>
+<td>18 dBi</td>
+<td>−90 dBm</td>
+<td>15 m</td>
+</tr>
+<tr>
+<td>Trunk Band IV</td>
+<td>4400–5000 MHz</td>
+<td>4700 MHz</td>
 <td>1 W</td>
 <td>20 dBi</td>
 <td>−85 dBm</td>
@@ -386,7 +423,7 @@
 <p><strong>Power advisor.</strong> For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows the intercept footprint after the cut in red and the ground the cut removes in pink, with the DF picture before and after. Tap <strong>Set</strong> for one radio or <strong>Apply all</strong> to change the power settings in the plan. Choose <strong>All friendly stations</strong> for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.</p>
 <p><strong>Network.</strong> Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists <strong>single points of failure</strong> (stations whose loss cuts others off, ringed red on the map) and <strong>critical links</strong> (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.</p>
 <p>To look at one net on its own, choose it in the <strong>Net</strong> list. The map then shows only that net's links, and the results list each member's direct link to the net's control station (the top HQ if it is on the net, otherwise the highest station on it), with its probability and distance, and which other members it hears well. Choose <strong>All nets</strong> to go back to the whole network.</p>
-<p><strong>Trunk links.</strong> Lists every trunk link (two trunk radios at different stations on the same net and frequency), numbered on the map and coloured green, amber or red. For each link it gives:</p>
+<p><strong>Trunk links.</strong> Lists every trunk link (two trunk radios linked with <strong>Links to</strong>), by Link ID, numbered on the map and coloured green, amber or red. For each link it gives:</p>
 <ul>
 <li>whether it works now: the probability and margin, and how much of the first Fresnel zone is clear at the worst point (60% is the rule for a reliable link);</li>
 <li>the mast heights now, flagging any above the limit;</li>
@@ -439,13 +476,19 @@
 <td>+8.6 dB</td>
 </tr>
 <tr>
-<td>HCDR about 300 MHz</td>
+<td>HCDR and Trunk Band I, about 300 MHz</td>
 <td>5.7 dB</td>
 <td>+7.3 dB</td>
 <td>+9.3 dB</td>
 </tr>
 <tr>
-<td>Trunk (SHF)</td>
+<td>Trunk Band III, about 2000 MHz</td>
+<td>7.5 dB</td>
+<td>+9.6 dB</td>
+<td>+12.3 dB</td>
+</tr>
+<tr>
+<td>Trunk Band IV, 4400–5000 MHz</td>
 <td>8.1 dB</td>
 <td>+10.3 dB</td>
 <td>+13.3 dB</td>
