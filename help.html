@@ -28,12 +28,17 @@
 <ul>
 <li><strong>Phase bar</strong> above the map: pick the phase you are planning, rename it, add one or delete one.</li>
 <li><strong>Map controls</strong> on the right: <strong>+</strong> and <strong>−</strong> zoom, <strong>⤢</strong> shows the whole area.</li>
-<li><strong>Pan</strong> by dragging empty ground. <strong>Move a station</strong> by dragging its symbol.</li>
-<li><strong>Tap empty ground</strong> for a readout under the map: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.</li>
-<li><strong>Base map</strong> selector under the map: topographic, street, satellite, terrain shading, or <strong>Land cover</strong>, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground).</li>
-<li><strong>Grid lines</strong> follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.</li>
-<li><strong>Symbols:</strong> blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.</li>
+<li><strong>Pan</strong> by dragging the map, including over a station: stations never move by accident.</li>
+<li><strong>Move a station</strong> by tapping (or clicking) its symbol. A small card opens with three ways to move it:</li>
+<li><strong>Drag on map:</strong> then drag the symbol to its new position, or tap the map where it should go.</li>
+<li><strong>Grid, lat/long or place:</strong> type a grid reference (SU 100 400), an MGRS reference, a lat/long (51.2, -1.8) or a place name in the current area, and press <strong>Move</strong>. Place names are looked up on OpenStreetMap; only the name you type is sent.</li>
+<li><strong>Undo move</strong> puts it back where it was.</li>
 </ul>
+<p>Press Esc or × to close the card. The position you set is for the current phase only.
+- <strong>Tap empty ground</strong> for a readout under the map: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.
+- <strong>Base map</strong> selector under the map: topographic, street, satellite, terrain shading, or <strong>Land cover</strong>, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground).
+- <strong>Grid lines</strong> follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.
+- <strong>Symbols:</strong> blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.</p>
 <p><strong>Panel tabs</strong></p>
 <div class="scroll"><table>
 <thead>
@@ -76,7 +81,7 @@
 <li><strong>The sheet</strong> has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.</li>
 <li><strong>Phase</strong> is the chip at the top right of the screen.</li>
 <li><strong>+ button</strong> above the sheet: adds a station. Pick its type, tap <strong>Add, then tap map</strong>, and the sheet drops out of the way so you can tap where it goes.</li>
-<li><strong>Moving a station:</strong> press and hold its symbol until the phone buzzes (or the message says "Moving…"), then drag it. A quick drag pans the map instead, so you don't move stations by accident.</li>
+<li><strong>Moving a station:</strong> tap its symbol to open the move card, as on a computer.</li>
 <li><strong>Pinch</strong> to zoom; <strong>⤢</strong> shows the whole area and <strong>⌖</strong> shows where you are (the phone asks before sharing your location; nothing is sent anywhere). The zoom buttons hide while the sheet is open.</li>
 <li><strong>Map tools:</strong> pick a tool in the Tools tab and the sheet drops to its headline, then tap the map.</li>
 <li><strong>Analyse</strong> works the same as on a computer; run a tool, then close the sheet to see the result on the map with the headline still showing.</li>
@@ -172,7 +177,7 @@
 <ol>
 <li>In <strong>Stations</strong>, choose the type, tap <strong>Add, then tap map</strong>, and tap its position.</li>
 <li>Tap it in the list to edit: <strong>Name</strong>, <strong>Role</strong>, and <strong>Reports to</strong> (the HQ it answers to).</li>
-<li>Drag the symbol on the map to move it. The position is saved for the current phase only.</li>
+<li>To move it, tap its symbol on the map and use the move card (drag, or type a grid or place). The position is saved for the current phase only.</li>
 </ol>
 <p><strong>Hiding a station.</strong> Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap <strong>Show all</strong> above the list. A hidden station applies in every phase.</p>
 <p><strong>Reports to</strong> builds the chain of command. HQ siting uses it to decide which stations each HQ must reach, and the Route tool uses it as the default station to keep comms with.</p>
@@ -335,7 +340,7 @@
 <ol>
 <li>Build the plan in the first phase and give it a name in the <strong>Name</strong> box above the map.</li>
 <li>Tap <strong>Add</strong> to create the next phase. It starts as a copy of the current positions.</li>
-<li>Drag the stations that move. Only this phase changes.</li>
+<li>Move the stations that move (tap each one on the map). Only this phase changes.</li>
 <li>Switch phases with the <strong>Phase</strong> selector. Every tool works on the phase shown.</li>
 </ol>
 <p><strong>Delete</strong> removes the current phase and its positions and routes; you cannot delete the last one.</p>
@@ -455,7 +460,7 @@
 <p>Layers are re-fitted from the planner's flat grid to latitude and longitude, so they line up with the base map in other tools, even across a 300 km area.</p>
 <p>The file holds your unit locations and frequencies: handle it like any document that does. It is made on your device, and nothing is uploaded.</p>
 <h2 id="h-map-tools">Map tools</h2>
-<p>The buttons under the map open five tools. Tap a button to open its tool and again to close it. While a tool is open, taps on the map go to the tool, and stations can't be dragged. Tapping on or near a station uses its exact position.</p>
+<p>The buttons under the map open five tools. Tap a button to open its tool and again to close it. While a tool is open, taps on the map go to the tool, and tapping a station doesn't open its move card. Tapping on or near a station uses its exact position.</p>
 <p><strong>Measure.</strong> Tap points to measure a route. Each leg shows its distance and its bearing in degrees true and on the OS or UTM grid, labelled on the map. The panel gives the total, and the straight-line distance and bearing from start to end. Distances are great-circle distances, accurate across the largest areas. Use <strong>Undo last point</strong> or <strong>Clear</strong> to start again.</p>
 <p><strong>Range rings.</strong> Set the distances (for example <code>5, 10, 20</code> km), then tap the map or a station to draw rings round it. Each set can be removed on its own, or all cleared at once. These rings are for the session only. To keep rings on a station, tick <strong>Show range rings</strong> in its editor in the <strong>Stations</strong> tab and set its distances. Those rings are saved with the plan and show on the map, in the plan summary maps, and in every phase.</p>
 <p><strong>Line of sight.</strong> Tap two points or stations. You get the terrain profile with earth curvature, the line of sight and the Fresnel zone, plus a clear result:</p>

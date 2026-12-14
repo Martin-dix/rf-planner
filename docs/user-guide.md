@@ -33,7 +33,13 @@ On a computer the map is on the left and the control panel is beside it. On a la
 
 - **Phase bar** above the map: pick the phase you are planning, rename it, add one or delete one.
 - **Map controls** on the right: **+** and **−** zoom, **⤢** shows the whole area.
-- **Pan** by dragging empty ground. **Move a station** by dragging its symbol.
+- **Pan** by dragging the map, including over a station: stations never move by accident.
+- **Move a station** by tapping (or clicking) its symbol. A small card opens with three ways to move it:
+  - **Drag on map:** then drag the symbol to its new position, or tap the map where it should go.
+  - **Grid, lat/long or place:** type a grid reference (SU 100 400), an MGRS reference, a lat/long (51.2, -1.8) or a place name in the current area, and press **Move**. Place names are looked up on OpenStreetMap; only the name you type is sent.
+  - **Undo move** puts it back where it was.
+
+  Press Esc or × to close the card. The position you set is for the current phase only.
 - **Tap empty ground** for a readout under the map: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.
 - **Base map** selector under the map: topographic, street, satellite, terrain shading, or **Land cover**, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground).
 - **Grid lines** follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.
@@ -58,7 +64,7 @@ On a phone (or any window narrower than 700 pixels) the map fills the screen and
 - **The sheet** has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.
 - **Phase** is the chip at the top right of the screen.
 - **+ button** above the sheet: adds a station. Pick its type, tap **Add, then tap map**, and the sheet drops out of the way so you can tap where it goes.
-- **Moving a station:** press and hold its symbol until the phone buzzes (or the message says "Moving…"), then drag it. A quick drag pans the map instead, so you don't move stations by accident.
+- **Moving a station:** tap its symbol to open the move card, as on a computer.
 - **Pinch** to zoom; **⤢** shows the whole area and **⌖** shows where you are (the phone asks before sharing your location; nothing is sent anywhere). The zoom buttons hide while the sheet is open.
 - **Map tools:** pick a tool in the Tools tab and the sheet drops to its headline, then tap the map.
 - **Analyse** works the same as on a computer; run a tool, then close the sheet to see the result on the map with the headline still showing.
@@ -109,7 +115,7 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 
 1. In **Stations**, choose the type, tap **Add, then tap map**, and tap its position.
 2. Tap it in the list to edit: **Name**, **Role**, and **Reports to** (the HQ it answers to).
-3. Drag the symbol on the map to move it. The position is saved for the current phase only.
+3. To move it, tap its symbol on the map and use the move card (drag, or type a grid or place). The position is saved for the current phase only.
 
 **Hiding a station.** Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap **Show all** above the list. A hidden station applies in every phase.
 
@@ -201,7 +207,7 @@ Tap **Add relay node here** to build it: a trunk node with two trunk radios at t
 
 1. Build the plan in the first phase and give it a name in the **Name** box above the map.
 2. Tap **Add** to create the next phase. It starts as a copy of the current positions.
-3. Drag the stations that move. Only this phase changes.
+3. Move the stations that move (tap each one on the map). Only this phase changes.
 4. Switch phases with the **Phase** selector. Every tool works on the phase shown.
 
 **Delete** removes the current phase and its positions and routes; you cannot delete the last one.
@@ -295,7 +301,7 @@ The file holds your unit locations and frequencies: handle it like any document 
 
 ## Map tools
 
-The buttons under the map open five tools. Tap a button to open its tool and again to close it. While a tool is open, taps on the map go to the tool, and stations can't be dragged. Tapping on or near a station uses its exact position.
+The buttons under the map open five tools. Tap a button to open its tool and again to close it. While a tool is open, taps on the map go to the tool, and tapping a station doesn't open its move card. Tapping on or near a station uses its exact position.
 
 **Measure.** Tap points to measure a route. Each leg shows its distance and its bearing in degrees true and on the OS or UTM grid, labelled on the map. The panel gives the total, and the straight-line distance and bearing from start to end. Distances are great-circle distances, accurate across the largest areas. Use **Undo last point** or **Clear** to start again.
 

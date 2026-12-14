@@ -15,7 +15,7 @@ function terrainChanged(){
 emin=1e9;emax=-1e9;for(let i=0;i<T*T;i++){if(elev[i]<emin)emin=elev[i];if(elev[i]>emax)emax=elev[i]}
 for(let j=0;j<R;j++)for(let i=0;i<R;i++){const x=(i+.5)*RCS,y=(j+.5)*RCS;cellSl[j*R+i]=Math.hypot(el(x+100,y)-el(x-100,y),el(x,y+100)-el(x,y-100))/200;cellCl[j*R+i]=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)]}
 tver++;cache.clear();sendTerrain();renderBase();
-$('terrnote').textContent=`${AO.name?AO.name+': ':''}${areaTxt()} centred on ${gr(AREA/2,AREA/2)} (${AO.lat.toFixed(4)}, ${AO.lon.toFixed(4)}). Elevation ${Math.round(emin)}–${Math.round(emax)} m. Tap the map for a readout; drag a station to move it; drag empty ground to pan.`}
+$('terrnote').textContent=`${AO.name?AO.name+': ':''}${areaTxt()} centred on ${gr(AREA/2,AREA/2)} (${AO.lat.toFixed(4)}, ${AO.lon.toFixed(4)}). Elevation ${Math.round(emin)}–${Math.round(emax)} m. Tap the map for a readout; tap a station to move it; drag empty ground to pan.`}
 function reframe(old,keep){if(keep)return;const nw=AO;for(const s of st){const f=p=>{AO=old;const ll=xy2ll(p[0],p[1]);AO=nw;return ll2xy(...ll)};[s.x,s.y]=f([s.x,s.y]);for(const k in s.pos)s.pos[k]=f(s.pos[k]);for(const k in s.route)s.route[k]=s.route[k].map(f)}AO=nw}
 
 /* ---------- land cover: ESA WorldCover 2021 (10 m) ---------- */
