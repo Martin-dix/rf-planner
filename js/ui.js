@@ -55,7 +55,7 @@ return `<p class="note">Pointing at ${esc(t.name)}: <b>${r.az.toFixed(1)}° true
 function renderEdit(){const s=byId(sel);if(!s){$('edit').innerHTML='';return}
 const rf=(r,k,l,st2)=>`<label>${l}<input type="number" step="${st2}" data-rf="${k}" data-rid="${r.id}" value="${r[k]}"></label>`;
 $('edit').innerHTML=`<h2>Edit ${esc(s.name)}</h2>${s.off?'<p class="note">Hidden: not on the map or in any analysis. Tick it in the list above to bring it back.</p>':''}<div class="grid2"><label>Name<input data-f="name" value="${esc(s.name)}"></label><label>Role<select data-f="role">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===s.role?' selected':''}>${r.n}</option>`).join('')}</select></label>${fr(s)?`<label>Reports to<select data-f="up"><option value="0">None</option>${st.filter(q=>q.role==='hq'&&q!==s).map(q=>`<option value="${q.id}"${q.id===s.up?' selected':''}>${esc(q.name)}</option>`).join('')}</select></label>`:''}</div><div class="grid2"><label class="chk"><input type="checkbox" data-f="rron"${s.rings&&s.rings.length?' checked':''}> Show range rings</label>${s.rings&&s.rings.length?`<label>Ring distances (km)<input data-f="rrkm" value="${s.rings.join(', ')}" inputmode="decimal"></label>`:''}</div>
-<p class="note">${gr(s.x,s.y)}, ground ${el(s.x,s.y).toFixed(0)} m, ${CLN[clut[Math.min(T-1,s.y/CS|0)*T+Math.min(T-1,s.x/CS|0)]]}. Position is for ${esc(phName())}; drag it on the map to move.</p>
+<p class="note">${gr(s.x,s.y)}, ground ${el(s.x,s.y).toFixed(0)} m, ${CLN[clut[Math.min(T-1,s.y/CS|0)*T+Math.min(T-1,s.x/CS|0)]]}. Position is for ${esc(phName())}; tap it on the map to move it.</p>
 ${s.radios.map((r,i)=>`<fieldset class="radio"><legend>Radio ${i+1}${r.bw<360?` · ${r.bw}° beam`:' · omni'}</legend><div class="grid2"><label>Net<input data-rf="net" data-rid="${r.id}" value="${esc(r.net)}"></label><label>Band preset<select data-rf="band" data-rid="${r.id}">${Object.entries(BANDS).map(([k,b])=>`<option value="${k}"${k===r.band?' selected':''}>${b.n} (${b.lo}–${b.hi} MHz)</option>`).join('')}</select></label>${rf(r,'f','Frequency (MHz)',.0125)}${rf(r,'p','Power (W)',1)}${rf(r,'h','Mast height (m)',.5)}${rf(r,'g','Antenna gain (dBi)',.5)}${rf(r,'s','Sensitivity (dBm)',1)}${rf(r,'bw','Beamwidth (°, 360 = omni)',1)}${r.bw<360?aimSel(s,r)+(r.aim?`<label>Pointing (° true)<input type="number" value="${r.az.toFixed(1)}" disabled></label>`:rf(r,'az','Pointing (° true)',1))+rf(r,'fb','Front-to-back (dB)',1):''}</div>${r.bw<360&&r.aim?aimNote(s,r):''}${s.radios.length>1?`<div class="row"><button class="btn warn" data-delr="${r.id}">Remove this radio</button></div>`:''}</fieldset>`).join('')}
 <div class="row"><button class="btn" id="addr">Add a radio</button><button class="btn warn" id="delbtn">Delete station</button></div>`;
 $('delbtn').onclick=()=>{st=st.filter(q=>q.id!==s.id);for(const q of st)if(q.up===s.id)q.up=0;sel=st[0]?st[0].id:null;save();renderList();analyse()};
@@ -93,17 +93,16 @@ if(siteEdit&&mode==='site'){const H=byId(pick.h);if(H){const[a,o]=xy2ll(x,y);pic
 if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
 if(mt.tool&&mt.tool!=='goto'){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,tool:true};return}
 const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){if(s.off)continue;const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
-if(hit){sel=hit.id;renderList();draw();
-// On a phone a quick drag pans the map; press and hold a station to move it.
-if(document.body.classList.contains('mob')){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,hold:setTimeout(()=>{if(pan&&!pan.moved){drag={s:hit,moved:false};pan=null;if(navigator.vibrate)navigator.vibrate(20);showStatus('Moving '+hit.name+': drag it, then let go')}},400)}}
-else drag={s:hit,moved:false}}else{const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false}}});
+// Stations only move on purpose: a tap opens the move card; dragging moves a station only after "Drag on map" is chosen.
+if(hit&&mv&&mv.armed&&mv.s===hit){drag={s:hit,moved:false,o:[hit.x,hit.y]};return}
+const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,stn:hit}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
 if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
 if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;aimAll();draw();return}
 if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth)){pan.moved=true;clearTimeout(pan.hold)}if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
-if(drag){const m=drag.moved;drag=null;if(m){save();renderList();analyse()}else showStatus('Ready')}
-if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(!(pan.tool&&mtTap(q[0],q[1]))){probe=q;showProbe();draw()}}pan=null}};
+if(drag){const d=drag;drag=null;if(d.moved)mvDone(d.s,d.o);else showStatus('Ready')}
+if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{probe=q;showProbe();draw()}}pan=null}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=zmin();VS=vb()*ZF;VX=VY=0;clampView();draw()};
@@ -119,3 +118,29 @@ $('resetplan').addEventListener('click',()=>{if(st.length&&!armed('resetplan','T
 $('clearplan').addEventListener('click',()=>{if(!armed('clearplan','Tap again to clear everything'))return;blank();save();renderPhases();renderList();fillSet();analyse();$('planmsg').textContent='Cleared. Add stations in the Stations tab.'});
 function armed(id,msg){const b=$(id);if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl;return true}b.dataset.lbl=b.textContent;b.dataset.armed=1;b.textContent=msg;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.lbl}},4000);return false}
 function blank(){st=[];nid=1;rnid=1;sel=null;pick={};phases=[{id:1,name:'Phase 1'}];ph=1;pnid=2;routeEdit=false;probe=null}
+
+/* Move card: tap a station to move it by dragging, tapping its new spot, or typing a grid, lat/long or place name. */
+let mv=null;
+function mvOpen(s){mv={s,armed:false,undo:mv&&mv.s===s?mv.undo:null,msg:'',res:null};mvRender()}
+function mvClose(){mv=null;const c=$('mvcard');if(c)c.hidden=true;cv.style.cursor='';draw()}
+function mvSet(s,x,y){if(x<0||y<0||x>AREA||y>AREA){mv.msg=`That is outside the current area (${(gcDist(AREA/2,AREA/2,x,y)/1000).toFixed(0)} km from its centre). Move the area first in the Area tab.`;mvRender();return}const o=[s.x,s.y];s.x=x;s.y=y;mvDone(s,o)}
+function mvDone(s,o){mv=mv&&mv.s===s?mv:{s};mv.armed=false;mv.res=null;mv.undo=o;mv.msg=`Moved to ${gr(s.x,s.y)}.`;cv.style.cursor='';aimAll();save();renderList();analyse();mvRender();draw()}
+function mvRender(){let c=$('mvcard');if(!c){c=document.createElement('div');c.id='mvcard';c.setAttribute('role','dialog');c.setAttribute('aria-label','Move station');$('mapwrap').appendChild(c)}
+if(!mv||!st.includes(mv.s)||mv.s.off){c.hidden=true;return}const s=mv.s;c.hidden=false;
+c.innerHTML=`<div class="mvh"><b>${esc(s.name)}</b><span>${esc(gr(s.x,s.y))}</span><button class="mvx" id="mv-x" aria-label="Close">×</button></div>
+<div class="row"><button class="btn${mv.armed?' pri':''}" id="mv-drag" aria-pressed="${mv.armed}">${mv.armed?'Cancel drag':'Drag on map'}</button>${mv.undo?'<button class="btn" id="mv-undo">Undo move</button>':''}</div>
+${mv.armed?`<p class="note">Drag ${esc(s.name)} to its new position, or tap the map where it should go.</p>`:''}
+<label>Grid, lat/long or place<span class="row"><input id="mv-in" placeholder="e.g. SU 100 400 or Tidworth" autocomplete="off"><button class="btn pri" id="mv-go">Move</button></span></label>
+${mv.res?`<ul class="mvres">${mv.res.map((r,i)=>`<li><button class="btn" data-mvr="${i}">${esc(r.n)}</button></li>`).join('')}</ul>`:''}
+${mv.msg?`<p class="note" aria-live="polite">${esc(mv.msg)}</p>`:''}`;
+cv.style.cursor=mv.armed?'move':'';
+$('mv-x').onclick=mvClose;$('mv-drag').onclick=()=>{mv.armed=!mv.armed;mv.msg='';mvRender()};
+if(mv.undo)$('mv-undo').onclick=()=>{const u=mv.undo,o=[s.x,s.y];s.x=u[0];s.y=u[1];mv.undo=null;aimAll();save();renderList();analyse();mv.msg=`Moved back to ${gr(s.x,s.y)}.`;void o;mvRender();draw()};
+const go=()=>{const v=$('mv-in').value.trim();if(!v)return;const ll=parseAny(v);if(ll){const[x,y]=ll2xy(ll[0],ll[1]);mvSet(s,x,y);return}mvFind(v)};
+$('mv-go').onclick=go;$('mv-in').onkeydown=e=>{if(e.key==='Enter')go()};
+for(const b of c.querySelectorAll('[data-mvr]'))b.onclick=()=>{const r=mv.res[+b.dataset.mvr];mvSet(s,r.x,r.y)}}
+// Place names: OpenStreetMap search limited to the current area, so only the typed name leaves the device.
+function mvFind(v){mv.msg='Searching…';mv.res=null;mvRender();const c=[[0,0],[AREA,0],[0,AREA],[AREA,AREA]].map(p=>xy2ll(p[0],p[1])),la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...lo),Math.max(...la),Math.max(...lo),Math.min(...la)].map(q=>q.toFixed(5)).join(','),s=mv.s;
+fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox='+box+'&q='+encodeURIComponent(v)).then(r=>r.json()).then(a=>{if(!mv||mv.s!==s)return;const res=a.map(q=>{const[x,y]=ll2xy(+q.lat,+q.lon);return{n:q.display_name.split(',').slice(0,3).join(','),x,y}}).filter(r=>r.x>=0&&r.y>=0&&r.x<=AREA&&r.y<=AREA);
+if(!res.length){mv.msg=`No place called "${v}" found in the current area. Try a grid reference.`;mvRender();return}if(res.length===1){mvSet(s,res[0].x,res[0].y);return}mv.res=res;mv.msg='Choose the place:';mvRender()}).catch(()=>{if(mv&&mv.s===s){mv.msg='Place search needs an internet connection. Try a grid reference or lat/long.';mvRender()}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mv){if(mv.armed){mv.armed=false;mvRender()}else mvClose()}});

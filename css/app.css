@@ -167,3 +167,9 @@ body:not(.mob) #panel>:not(#tabs):not(#mhead){overflow-y:auto;min-height:0}
 body:not(.mob) #tabs{flex:none}
 body:not(.mob) #probe{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+#mvcard{position:absolute;z-index:6;left:10px;top:10px;width:min(340px,calc(100% - 80px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:14px}
+#mvcard .mvh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}#mvcard .mvh span{color:var(--mute);font-size:13px;flex:1}
+#mvcard .mvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}
+#mvcard .row{display:flex;gap:8px;flex-wrap:wrap}#mvcard label{display:block;margin-top:8px;font-size:13px;color:var(--mute)}#mvcard label .row{flex-wrap:nowrap;margin-top:4px}#mvcard input{flex:1}
+#mvcard .note{margin:6px 0 0}#mvcard .mvres{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}#mvcard .mvres .btn{width:100%;text-align:left;font-size:13px}
+body.mob #mvcard{position:fixed;left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top) + 108px);z-index:25}

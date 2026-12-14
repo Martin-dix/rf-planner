@@ -26,7 +26,7 @@ function mobSize(s){mob.size=s;document.documentElement.style.setProperty('--sh'
 // The headline in the sheet's top strip, so the answer shows even when the sheet is down.
 function mobPeek(){if(!mob.on)return;let t='',h='';const st0=$('status').textContent;
 if(mob.tab==='an'){t=(MODES[mode]&&MODES[mode].n)||'Analyse';const big=$('out').querySelector('.big'),p=big&&big.nextElementSibling;h=big?`<b>${esc(big.textContent)}</b> ${esc(p&&p.tagName==='P'?p.textContent.split(/(?<=\.)\s/)[0]:'')}`:esc(($('out').querySelector('.lead')||{}).textContent||st0)}
-else if(mob.tab==='stn'){t='Stations';const s=byId(sel);h=addRole?'<b>Tap the map</b> to place the new station':s?`<b>${esc(s.name)}</b> selected · hold it on the map to move`:`${st.length} station${st.length===1?'':'s'}`}
+else if(mob.tab==='stn'){t='Stations';const s=byId(sel);h=addRole?'<b>Tap the map</b> to place the new station':s?`<b>${esc(s.name)}</b> selected · tap it on the map to move`:`${st.length} station${st.length===1?'':'s'}`}
 else if(mob.tab==='tools'){t='Map tools';const b=$('mtp').querySelector('.big');h=mt.tool?`<b>${esc((MT_TOOLS.find(q=>q[0]===mt.tool)||[])[1]||'')}</b> ${b?esc(b.textContent):'· tap the map'}`:'Measure, range rings, line of sight, go to, convert'}
 else{t=(MOB_MORE.find(q=>q[0]===mob.tab)||[0,'More'])[1];h=''}
 if(!terrainReady)h=esc(terrErr?'The terrain could not be loaded':st0);
