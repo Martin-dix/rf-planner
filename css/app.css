@@ -181,3 +181,10 @@ body.mob .snf{grid-template-columns:repeat(2,minmax(0,1fr))}
 .netcard textarea{width:100%;font:inherit;font-variant-numeric:tabular-nums}
 .trt{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.trt th,.trt td{text-align:left;padding:4px 6px;border-top:1px solid var(--line);vertical-align:top}.trt th{font-weight:600;color:var(--mute)}
 .trt td.good{color:var(--ok)}.trt td.bad{color:var(--red)}
+#stlist{display:flex;flex-direction:column}#stlist[hidden],#stpage[hidden]{display:none}
+#stsearch{width:100%;margin:10px 0 8px}
+#slist .sted{flex:none;width:auto;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);font-size:14px;font-weight:600}
+details.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:0 12px}
+details.radio>summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--mute);list-style-position:outside;margin-left:14px}details.radio>summary b{color:var(--ink);font-size:16px}
+details.radio[open]{padding-bottom:12px}details.radio[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+#stpage h2{margin-top:6px}

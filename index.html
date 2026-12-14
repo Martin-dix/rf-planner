@@ -46,13 +46,17 @@
 <div class="pane" id="p-tools" hidden><p class="note">Tap a tool, then tap the map.</p></div>
 <div class="pane" id="p-more" hidden><div id="mmore"></div></div>
 <div class="pane" id="p-stn" hidden>
-<p class="note" id="slhid" hidden></p>
-<ul id="slist"></ul>
+<div id="stlist">
 <div class="row" style="margin-top:0">
 <label style="flex:1 1 150px">New station<select id="newrole"><option value="unit">Sub-unit</option><option value="hq">HQ</option><option value="trunk">Trunk node</option><option value="rebro">Rebro</option><option value="df">Enemy DF</option><option value="jam">Enemy jammer</option></select></label>
 <button class="btn pri" id="addbtn" style="align-self:end">Add, then tap map</button>
 </div>
-<div id="edit"></div>
+<label class="sr" for="stsearch">Filter stations</label><input id="stsearch" type="search" placeholder="Filter by name, type or net" autocomplete="off">
+<p class="note" id="slhid" hidden></p>
+<ul id="slist"></ul>
+</div>
+<div id="stpage" hidden><div class="row" style="margin-top:0"><button class="btn" id="stback">‹ All stations</button></div>
+<div id="edit"></div></div>
 </div>
 
 <div class="pane" id="p-nets" hidden><div id="netsbody"></div></div>
