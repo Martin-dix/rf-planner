@@ -13,7 +13,7 @@ function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`
 document.addEventListener('click',e=>{if(e.target.closest('#retryterr'))retryTerrain()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'?t.value:+t.value;save();analyse()}
+if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'||t.dataset.pk==='nnet'?t.value:+t.value;save();analyse()}
 else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.dataset.req,ns=new Set(sel);t.checked?ns.add(id):ns.delete(id);pick.req=pick.req||{};pick.req[H.id]=[...ns];save();analyse()}}
 else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
