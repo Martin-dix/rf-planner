@@ -113,9 +113,13 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 
 **Adding and editing a station**
 
-1. In **Stations**, choose the type, tap **Add, then tap map**, and tap its position.
-2. Tap it in the list to edit: **Name**, **Role**, and **Reports to** (the HQ it answers to).
+1. In **Stations**, choose the type, tap **Add, then tap map**, and tap its position. Its page opens so you can name it.
+2. To change a station, tap **Edit ›** on its row (or **Edit station** on the card that opens when you tap it on the map). Its page has **Name**, **Role**, **Reports to** (the HQ it answers to) and its radios. **‹ All stations** takes you back to the list where you left it.
 3. To move it, tap its symbol on the map and use the move card (drag, or type a grid or place). The position is saved for the current phase only.
+
+**The station list.** Tapping a row only selects the station: it is highlighted in the list and on the map, and it becomes the station tools like Coverage start from. Nothing opens until you tap **Edit ›**. Type in the box above the list to filter it by name, type or net.
+
+**Radios on a station's page** each show as one line (net, frequency, link ID for trunk, power, mast and beam). Tap a line to open its fields, or **Open all radios**. A station with one radio shows it open.
 
 **Hiding a station.** Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap **Show all** above the list. A hidden station applies in every phase.
 
