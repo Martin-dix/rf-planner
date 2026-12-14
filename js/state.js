@@ -4,17 +4,18 @@ let set={...S0},st=[],nid=1,rnid=1,sel=null,mode='cov',pick={},phases=[{id:1,nam
 const RB=(band,o={})=>{const b=BANDS[band];return{id:rnid++,net:b.n,band,f:b.f,p:b.p,g:b.g,s:b.s,h:b.h,az:0,bw:360,fb:20,...o}};
 function sample(){nid=1;rnid=1;pnid=3;phases=[{id:1,name:'Occupy'},{id:2,name:'Advance'}];ph=1;
 const S=(name,role,x,y,radios)=>({id:nid++,name,role,x,y,up:0,pos:{1:[x,y],2:[x,y]},route:{},radios});
-st=[S('Bde HQ','hq',25500,31000,[RB('vhf',{net:'Bde cmd',f:46.25,h:10}),RB('hcdr',{net:'Recce',f:310,h:8}),RB('trunk',{net:'Trunk',f:4500,h:15,az:235,bw:20})]),
+st=[S('Bde HQ','hq',25500,31000,[RB('vhf',{net:'Bde cmd',f:46.25,h:10}),RB('hcdr',{net:'Recce',f:310,h:8}),RB('tb4',{net:'Trunk',f:4500,h:15,az:235,bw:20})]),
 S('Bn HQ','hq',21000,19500,[RB('vhf',{net:'Bde cmd',f:46.25,h:8}),RB('vhf',{net:'Bn cmd',f:52.5,h:8})]),
 S('1 Coy','unit',13000,21500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('2 Coy','unit',35000,19500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('3 Coy','unit',23500,12000,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
 S('Recce','unit',41000,9000,[RB('hcdr',{net:'Recce',f:310})]),
-S('Trunk node','trunk',7000,44000,[RB('trunk',{net:'Trunk',f:4500,az:55,bw:20})]),
+S('Trunk node','trunk',7000,44000,[RB('tb4',{net:'Trunk',f:4590,az:55,bw:20})]),
 S('DF North','df',18000,1600,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
 S('DF East','df',48200,13000,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
 S('Jammer','jam',31000,2400,[RB('vhf',{net:'Jammer',f:52.5,p:200,g:6,h:8})])];
 const N=n=>st.find(q=>q.name===n);
+{const a=N('Bde HQ').radios[2],b=N('Trunk node').radios[0];a.lk=b.id;a.lo=1;b.lk=a.id}
 N('Bn HQ').up=N('Bde HQ').id;for(const n of['1 Coy','2 Coy','3 Coy'])N(n).up=N('Bn HQ').id;for(const n of['Recce','Trunk node'])N(n).up=N('Bde HQ').id;
 const mv={'Bn HQ':[22000,14500],'1 Coy':[14000,14500],'2 Coy':[33000,12500],'3 Coy':[24500,6500]};for(const n in mv)N(n).pos[2]=mv[n];
 N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
@@ -34,13 +35,13 @@ const rk=r=>r.nid&&r.sn?`${r.net} · ${SNL[r.sn]}`:r.net;
 function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},...(s.off?{off:true}:{}),...(Array.isArray(s.rings)&&s.rings.length?{rings:ringList(s.rings.join(','))}:{}),
-radios:s.radios.filter(r=>BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),...(r.nid?{nid:r.nid|0,sn:SNK.includes(r.sn)?r.sn:'main'}:{}),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
+radios:s.radios.map(r=>r&&r.band==='trunk'?{...r,band:trBand(+r.f)}:r).filter(r=>r&&BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),...(isTr(r.band)&&r.lk?{lk:r.lk|0,...(r.lo?{lo:1}:{})}:{}),...(r.nid?{nid:r.nid|0,sn:SNK.includes(r.sn)?r.sn:'main'}:{}),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
 set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFinite(o.AO.lat)&&isFinite(o.AO.lon)?{lat:+o.AO.lat,lon:+o.AO.lon,name:String(o.AO.name||'')}:{lat:51.22,lon:-1.85,name:'Salisbury Plain'};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
 phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
 for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}
 netPlan=Array.isArray(o.netPlan)?o.netPlan.filter(n=>n&&BANDS[n.band]).map(n=>({id:n.id|0,name:String(n.name||'Net').slice(0,30),band:n.band,f:Object.fromEntries(SNK.filter(k=>n.f&&isFinite(n.f[k])&&n.f[k]!==null&&n.f[k]!=='').map(k=>[k,+n.f[k]]))})):[];
-nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets()}
+nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
 const byId=id=>st.find(s=>s.id==id);
 // Hidden stations (unticked in the Stations list) are left off the map and out of every tool.
 const fr=s=>!ROLES[s.role].e&&!(s.site||s).off;
@@ -51,7 +52,22 @@ const rxG=e=>BANDS[e.band].g;
 /* auto-pointing: a directional radio with aim = a station id always points at that station */
 function trueBrg(ax,ay,bx,by){const r=Math.PI/180,[p1,l1]=xy2ll(ax,ay),[p2,l2]=xy2ll(bx,by),dl=(l2-l1)*r;return(Math.atan2(Math.sin(dl)*Math.cos(p2*r),Math.cos(p1*r)*Math.sin(p2*r)-Math.sin(p1*r)*Math.cos(p2*r)*Math.cos(dl))/r+360)%360}
 function gridBrg(ax,ay,bx,by){const a=xy2ll(ax,ay),b=xy2ll(bx,by),g=gridSys();let A,B,n;if(g==='bng'&&inGB(...a)&&inGB(...b)){A=wgs2bng(...a);B=wgs2bng(...b);n='OS grid'}else{const u=ll2utm(...a),v=ll2utm(...b);if(u.zone!==v.zone)return null;A=[u.E,u.N];B=[v.E,v.N];n='UTM grid'}return{b:(Math.atan2(B[0]-A[0],B[1]-A[1])*180/Math.PI+360)%360,n}}
-function aimAll(){for(const s of st)for(const r of s.radios){if(!r.aim)continue;const t=byId(r.aim);if(!t||t===s){r.aim=0;continue}r.az=Math.round(trueBrg(s.x,s.y,t.x,t.y)*10)/10}}
+/* Trunk pairs: a Band I, III or IV radio links to exactly one radio of the same band on another station (r.lk, both ways).
+   The end where the link was made has r.lo, so its Link ID is "this station-far station". A pair always points at each other. */
+function radioOf(rid){for(const s of st)for(const r of s.radios)if(r.id===rid)return{s,r};return null}
+function syncLinks(){for(const s of st)for(const r of s.radios){if(!r.lk)continue;const p=radioOf(r.lk);if(!p||p.s===s||p.r.band!==r.band||!isTr(r.band)||(p.r.lk&&p.r.lk!==r.id)){delete r.lk;delete r.lo;continue}
+p.r.lk=r.id;if(r.lo&&p.r.lo)delete p.r.lo;if(!r.lo&&!p.r.lo)r.lo=1;r.aim=p.s.id;p.r.aim=s.id}}
+function unlinkR(r){if(!r.lk)return;const p=radioOf(r.lk);if(p&&p.r.lk===r.id){delete p.r.lk;delete p.r.lo}delete r.lk;delete r.lo}
+function linkR(s,r,q){unlinkR(r);const p=radioOf(q);if(!p)return;unlinkR(p.r);r.lk=p.r.id;r.lo=1;p.r.lk=r.id;delete p.r.lo;r.aim=p.s.id;p.r.aim=s.id}
+// "TRUNK1-TRUNK5": the station where the link was made, then the far one. Follows renames.
+function linkId(s,r){if(!r.lk)return'';const p=radioOf(r.lk);if(!p)return'';return r.lo?`${s.name}-${p.s.name}`:`${p.s.name}-${s.name}`}
+// Older plans linked trunk radios by net and frequency: pair those up (pairs that point at each other first).
+function pairOld(){const T=[];for(const s of st)if(!ROLES[s.role].e)for(const r of s.radios)if(isTr(r.band)&&!r.lk)T.push({s,r});
+const ok=(a,b)=>a.s!==b.s&&a.r.band===b.r.band&&a.r.net===b.r.net&&Math.abs(a.r.f-b.r.f)<.0125&&!a.r.lk&&!b.r.lk;
+for(const pass of[1,2])for(const a of T)for(const b of T){if(!ok(a,b))continue;const n=T.filter(c=>ok(a,c)).length;if(pass===1?(a.r.aim===b.s.id&&b.r.aim===a.s.id):n===1&&T.filter(c=>ok(b,c)).length===1){a.r.lk=b.r.id;a.r.lo=1;b.r.lk=a.r.id}}}
+// Two radios that talk to each other: a trunk pair, or any other radios on the same band and frequency.
+const lnk=(a,b)=>a.band===b.band&&(isTr(a.band)?!!a.lk&&a.lk===b.id&&b.lk===a.id:Math.abs(a.f-b.f)<.0125);
+function aimAll(){syncLinks();for(const s of st)for(const r of s.radios){if(!r.aim)continue;const t=byId(r.aim);if(!t||t===s){r.aim=0;continue}r.az=Math.round(trueBrg(s.x,s.y,t.x,t.y)*10)/10}}
 const farRadio=(r,t)=>t&&(t.radios.find(q=>q.net===r.net&&q.band===r.band)||t.radios.find(q=>q.band===r.band));
 function pat(e,tx,ty){if(!(e.bw<360))return 0;const b=Math.atan2(tx-e.x,-(ty-e.y))*180/Math.PI,d=Math.abs(((b-e.az)%360+540)%360-180);return Math.min(12*(d/e.bw)**2,e.fb)}
 /* Radio noise picked up by the antenna (ITU-R P.372 median man-made noise for the chosen environment, plus galactic noise),
@@ -69,9 +85,9 @@ const cls=(m,f)=>isNaN(m)?0:m>=needG(f)?2:m>=needP(f)?1:0,pct=(m,f)=>{const v=10
 const pcol=f=>m=>{const c=cls(m,f);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
 const CC=['#c8102e','#d98e04','#1d8a43'],CW=['fails','possible','good'],CK=['bad','warn','good'];
 // Stations that hear transmitter e: each other station's radio on the same net (same band and frequency), strongest first.
-function coverHears(e){return ents(q=>q.site!==e.site&&q.band===e.band&&q.net===e.net&&Math.abs(q.f-e.f)<.0125&&!ROLES[q.site.role].e).map(q=>{const m=dirM(e,q,ploss(e.x,e.y,e.h,q.x,q.y,q.h,e.f,set.k));return{q,m,p:prob(m,e.f),k:cls(m,e.f),d:Math.hypot(q.x-e.x,q.y-e.y)}}).sort((a,b)=>b.m-a.m)}
+function coverHears(e){return ents(q=>q.site!==e.site&&(isTr(e.band)?lnk(e,q):q.band===e.band&&q.net===e.net&&Math.abs(q.f-e.f)<.0125)&&!ROLES[q.site.role].e).map(q=>{const m=dirM(e,q,ploss(e.x,e.y,e.h,q.x,q.y,q.h,e.f,set.k));return{q,m,p:prob(m,e.f),k:cls(m,e.f),d:Math.hypot(q.x-e.x,q.y-e.y)}}).sort((a,b)=>b.m-a.m)}
 function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
-function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
+function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(isTr(a.band)&&a.lk===b.id&&b.lk===a.id?4:0)+(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
 function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
 const det=a*c-b*b;if(!(det>1e-30))return{A:1e6,B:1e6,ang:0};const xx=c/det,yy=a/det,xy=-b/det,tr=(xx+yy)/2,ds2=Math.sqrt((xx-yy)**2/4+xy*xy),k=2.4477;return{A:k*Math.sqrt(tr+ds2),B:k*Math.sqrt(Math.max(0,tr-ds2)),ang:.5*Math.atan2(2*xy,xx-yy)}}
 const km=m=>m>=1e5?'>100 km':m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m';

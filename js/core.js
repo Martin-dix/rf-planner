@@ -8,7 +8,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dBm=w=>10*Math.log10(Math.max(1e-6,w)*1000);
 const f1=x=>(x>=0?'+':'')+x.toFixed(1);
-const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},trunk:{n:'Trunk (SHF)',f:4500,lo:1000,hi:15000,p:1,g:20,s:-85,h:15}};
+const BANDS={vhf:{n:'VHF CNR',f:50,lo:30,hi:87.975,p:50,g:0,s:-116,h:4},hcdr:{n:'HCDR',f:300,lo:225,hi:450,p:20,g:3,s:-100,h:6},tb1:{n:'Trunk Band I',f:300,lo:225,hi:400,p:10,g:13,s:-95,h:15,bw:30},tb3:{n:'Trunk Band III',f:2000,lo:1350,hi:2690,p:5,g:18,s:-90,h:15,bw:20},tb4:{n:'Trunk Band IV',f:4700,lo:4400,hi:5000,p:1,g:20,s:-85,h:15,bw:20}};
+// Trunk bands: radios on these work in pairs (one link each) with a Tx and an Rx frequency.
+const TRB=['tb1','tb3','tb4'],isTr=b=>TRB.includes(b);
+// Older plans had one 'Trunk (SHF)' band: map it to the band its frequency falls in.
+const trBand=f=>f>=225&&f<=400?'tb1':f>=1350&&f<=2690?'tb3':'tb4';
 const ROLES={hq:{n:'HQ',e:0},unit:{n:'Sub-unit',e:0},trunk:{n:'Trunk node',e:0},rebro:{n:'Rebro',e:0},df:{n:'Enemy DF',e:1},jam:{n:'Enemy jammer',e:1}};
 const CLN=['open ground','woods','built-up','water','shrubland'];
 const MODELS={auto:{n:'Automatic (by frequency)',f:'All bands',use:'Mixed networks: VHF/UHF nets and SHF trunk links together',why:'Uses Standard terrain below 1 GHz and Line-of-sight link from 1 GHz, so each band gets a suitable model.',lim:'Same limits as the two models it chooses.',how:'Standard terrain below 1 GHz; line-of-sight link (free space + Deygout) from 1 GHz.'},

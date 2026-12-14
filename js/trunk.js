@@ -5,8 +5,9 @@ function fresMin(A,B,hA,hB){const dx=B.x-A.x,dy=B.y-A.y,D=Math.max(30,Math.hypot
 for(let i=1;i<n;i++){const t=i/n,d=t*Dk,gc=el(A.x+dx*t,A.y+dy*t)+500*d*(Dk-d)/ae,los=ha+(hb-ha)*t,d1=t*D,F=Math.sqrt(lam*d1*(D-d1)/D),q=(los-gc)/F;if(q<r){r=q;at=t}}return{r,at,D}}
 // How a link performs with masts hA and hB.
 function tlinkEval(A,B,hA,hB){const m=linkM({...A,h:hA},{...B,h:hB}),p=prob(m,A.f),fz=fresMin(A,B,hA,hB);return{hA,hB,m,p,fz:fz.r,at:fz.at,good:p*100>=set.pGood,clear:fz.r>=.6}}
-// Every pair of trunk radios at different friendly stations on the same net and frequency.
-function trunkLinks(){const E=ents(e=>e.band==='trunk'&&fr(e.site)),L=[];for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const A=E[i],B=E[j];if(A.site===B.site||A.net!==B.net||Math.abs(A.f-B.f)>=.0125)continue;L.push({A,B})}return L}
+// Every linked pair of trunk radios between friendly stations, the end where the link was made first.
+function trunkLinks(){const E=ents(e=>isTr(e.band)&&fr(e.site)),L=[];for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const A=E[i],B=E[j];if(A.site===B.site||!lnk(A,B))continue;L.push(B.lo&&!A.lo?{A:B,B:A}:{A,B})}return L}
+const tlId=l=>`${l.A.site.name}-${l.B.site.name}`;
 const MAST_MIN=2,MAST_STEP=.5;
 // Lowest masts (smallest taller mast first, then smallest total) that make the link good with 60% Fresnel clearance;
 // failing that, good only. Returns null if nothing up to max works.
@@ -34,7 +35,7 @@ for(const r of R){if(!r.ok)break;if(top.some(t=>Math.hypot(t.x-r.x,t.y-r.y)<sep)
 for(const t of top){t.f1=mastFind({...A,bw:360},{...A,x:t.x,y:t.y,bw:360},max);t.f2=mastFind({...B,x:t.x,y:t.y,bw:360},{...B,bw:360},max)}
 return{top,best:R[0],n:C.length+fine.length}}
 // Frequency for the new second leg: 100 MHz away from the first, inside the trunk band.
-const relayF2=f=>{const b=BANDS.trunk;return f+100<=b.hi?f+100:f-100};
+const relayF2=(f,band)=>{const b=BANDS[band]||BANDS.tb4,d=Math.min(100,(b.hi-b.lo)/4);return f+d<=b.hi?f+d:f-d};
 
 // The Trunk links tool's view while it searches for a relay for one link.
 async function relayView(g,l,i,max){const{A,B}=l,sn=e=>esc(e.site.name),D=Math.hypot(B.x-A.x,B.y-A.y);
@@ -51,10 +52,11 @@ out(`<p class="lead">Relay sites for link ${i+1}: ${sn(A)} ↔ ${sn(B)}</p><p>${
 <div>Leg 1, ${sn(A)} → relay: ${leg(t.f1,sn(A),'relay',d1)}</div><div>Leg 2, relay → ${sn(B)}: ${leg(t.f2,'relay',sn(B),d2)}</div>
 <div>From the relay: ${sn(A)} ${deg(trueBrg(t.x,t.y,A.x,A.y))} true, ${sn(B)} ${deg(trueBrg(t.x,t.y,B.x,B.y))} true</div>
 <div class="row"><button class="btn" data-rladd="${k}">Add relay node here</button></div></li>`}).join('')}</ul>
-<p class="note">Adding a relay puts a trunk node here with two trunk radios at the masts shown, keeps leg 1 on ${esc(A.net)} (${A.f} MHz), moves leg 2 to a new net on ${relayF2(A.f)} MHz (change it to your allocated frequency), points all four dishes, and sets the masts at both ends.</p>${back}`);
+<p class="note">Adding a relay puts a trunk node here with two trunk radios at the masts shown, keeps leg 1 on ${esc(A.net)} (${A.f} MHz), moves leg 2 to a new net on ${relayF2(A.f,A.band)} MHz (change it to your allocated frequency), points all four dishes, and sets the masts at both ends.</p>${back}`);
 $('tlback').onclick=()=>{pick.tlr=null;save();analyse()};
 for(const b of $('out').querySelectorAll('[data-rladd]'))b.onclick=()=>{const t=res.top[+b.dataset.rladd];addRelay(A,B,t)}}
 function addRelay(A,B,t){const sa=byId(A.site.id),sb=byId(B.site.id),ra=sa&&sa.radios.find(x=>x.id===A.rid),rb=sb&&sb.radios.find(x=>x.id===B.rid);if(!ra||!rb||!t.f1||!t.f2)return;
-const n=st.filter(s=>s.role==='trunk'&&/^TN Relay/.test(s.name)).length+1,net2=(ra.net+' (2)').slice(0,30),f2=relayF2(ra.f),bw=r=>r.bw<360?r.bw:20;
-const s=newSite('trunk','TN Relay '+n,t.x,t.y,[RB('trunk',{net:ra.net,f:ra.f,p:ra.p,g:ra.g,s:ra.s,h:t.f1.hB,bw:bw(ra),fb:ra.fb,aim:sa.id}),RB('trunk',{net:net2,f:f2,p:rb.p,g:rb.g,s:rb.s,h:t.f2.hA,bw:bw(rb),fb:rb.fb,aim:sb.id})]);
-s.up=sa.up||sb.up||0;ra.h=t.f1.hA;ra.aim=s.id;rb.h=t.f2.hB;rb.aim=s.id;rb.net=net2;rb.f=f2;pick.tlr=null;sel=s.id;aimAll();save();renderList();analyse()}
+const n=st.filter(s=>s.role==='trunk'&&/^TN Relay/.test(s.name)).length+1,net2=(ra.net+' (2)').slice(0,30),f2=relayF2(ra.f,ra.band),bw=r=>r.bw<360?r.bw:20;
+const r1=RB(ra.band,{net:ra.net,f:rb.f,p:ra.p,g:ra.g,s:ra.s,h:t.f1.hB,bw:bw(ra),fb:ra.fb}),r2=RB(rb.band,{net:net2,f:f2,p:rb.p,g:rb.g,s:rb.s,h:t.f2.hA,bw:bw(rb),fb:rb.fb});
+const s=newSite('trunk','TN Relay '+n,t.x,t.y,[r1,r2]);
+s.up=sa.up||sb.up||0;ra.h=t.f1.hA;rb.h=t.f2.hB;rb.net=net2;rb.f=relayF2(f2,rb.band);unlinkR(ra);linkR(sa,ra,r1.id);linkR(s,r2,rb.id);pick.tlr=null;sel=s.id;aimAll();save();renderList();analyse()}
