@@ -57,16 +57,16 @@
 <td>Add, edit and delete stations and their radios</td>
 </tr>
 <tr>
+<td>Nets</td>
+<td>Your VHF frequency plan: nets with Main, Alt and sub-net frequencies</td>
+</tr>
+<tr>
 <td>Settings</td>
 <td>Planning assumptions, grid style, and saving or clearing the plan</td>
 </tr>
 <tr>
 <td>Area</td>
 <td>Choose the area and its size, and load its terrain and land cover</td>
-</tr>
-<tr>
-<td>Model</td>
-<td>How the predictions are made, and the default equipment values</td>
 </tr>
 <tr>
 <td>Help</td>
@@ -77,7 +77,7 @@
 <h2 id="h-on-a-phone">On a phone</h2>
 <p>On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom. A computer keeps the layout described above.</p>
 <ul>
-<li><strong>Tab bar</strong> along the bottom: <strong>Analyse</strong>, <strong>Stations</strong>, <strong>Tools</strong> (the map tools) and <strong>More</strong> (Area, Settings, Model, Plan summary, Export, Help, the phase controls and the base map).</li>
+<li><strong>Tab bar</strong> along the bottom: <strong>Analyse</strong>, <strong>Stations</strong>, <strong>Tools</strong> (the map tools) and <strong>More</strong> (Area, Settings, Nets, Plan summary, Export, Help, the phase controls and the base map).</li>
 <li><strong>The sheet</strong> has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.</li>
 <li><strong>Phase</strong> is the chip at the top right of the screen.</li>
 <li><strong>+ button</strong> above the sheet: adds a station. Pick its type, tap <strong>Add, then tap map</strong>, and the sheet drops out of the way so you can tap where it goes.</li>
@@ -192,7 +192,11 @@
 <tbody>
 <tr>
 <td>Net</td>
-<td>Net name. Radios with the same net name form a net</td>
+<td>A net from your plan in the Nets tab, or <strong>Other</strong> to type a net name. Radios with the same net name and frequency form a net</td>
+</tr>
+<tr>
+<td>Sub-net</td>
+<td>Only for a net from the plan: Main, Alt or SN 1–6. The frequency follows from the plan</td>
 </tr>
 <tr>
 <td>Band preset</td>
@@ -200,7 +204,7 @@
 </tr>
 <tr>
 <td>Frequency (MHz)</td>
-<td>The assigned frequency</td>
+<td>The assigned frequency. For a radio on a planned net it is filled in from the Nets tab and marked 🔗</td>
 </tr>
 <tr>
 <td>Power (W)</td>
@@ -238,7 +242,66 @@
 </table></div>
 <p>Tap <strong>Add a radio</strong> to give a station more radios, for example an HQ on a command net, a higher net and a trunk link. <strong>Remove this radio</strong> deletes one. <strong>Delete station</strong> removes the station and clears any Reports to links pointing at it.</p>
 <p><strong>Auto-pointing trunk and other directional links.</strong> Set <strong>Point at</strong> to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap <strong>Point … back at …</strong> to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.</p>
-<p>The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity.</p>
+<p>The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity. The presets are:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Preset</th>
+<th>Range</th>
+<th>Default frequency</th>
+<th>Power</th>
+<th>Antenna gain</th>
+<th>Sensitivity</th>
+<th>Mast</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VHF CNR</td>
+<td>30–87.975 MHz</td>
+<td>50 MHz</td>
+<td>50 W</td>
+<td>0 dBi</td>
+<td>−116 dBm</td>
+<td>4 m</td>
+</tr>
+<tr>
+<td>HCDR</td>
+<td>225–450 MHz</td>
+<td>300 MHz</td>
+<td>20 W</td>
+<td>3 dBi</td>
+<td>−100 dBm</td>
+<td>6 m</td>
+</tr>
+<tr>
+<td>Trunk (SHF)</td>
+<td>1–15 GHz</td>
+<td>4500 MHz</td>
+<td>1 W</td>
+<td>20 dBi</td>
+<td>−85 dBm</td>
+<td>15 m</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The VHF frequency plan (Nets tab)</strong></p>
+<p>Set up each VHF net once, then pick it for each radio.</p>
+<ol>
+<li>In <strong>Nets</strong>, tap <strong>New net</strong>, name it, and enter a frequency for <strong>Main</strong> and any of <strong>Alt</strong> and <strong>SN 1</strong> to <strong>SN 6</strong>. Leave unused sub-nets empty.</li>
+<li>In <strong>Stations</strong>, set each radio's <strong>Net</strong> to the net and choose its <strong>Sub-net</strong>. The frequency is filled in from the plan and can't be typed over (it shows 🔗).</li>
+<li>
+<p>Change a frequency in <strong>Nets</strong> and every radio on that sub-net follows straight away.</p>
+</li>
+<li>
+<p><strong>Build from my stations</strong> makes a net for each VHF net name already in your plan. The most-used frequency becomes Main and the others Alt and the sub-nets, and the radios are linked to them. Use it once to convert an existing plan.</p>
+</li>
+<li><strong>Move whole net to Alt</strong> (or back to Main) moves every radio on the net in one go, for example to see the effect of going to Alt when jammed.</li>
+<li>Each net lists its radios and how many are on each sub-net, and warns about a frequency used twice or less than 25 kHz from another in the plan.</li>
+<li><strong>Delete net</strong> asks you to confirm. Its radios keep their last net name and frequency, typed in.</li>
+<li>HCDR, trunk and anything else not in the plan keep a typed net name (choose <strong>Other</strong> in the Net list).</li>
+<li>In the Network tool and the plan summary, planned nets show their sub-net, for example "Div comd · Alt". The plan summary's <strong>Radios and frequencies</strong> section starts with the frequency plan table.</li>
+</ol>
 <h2 id="h-the-analysis-tools">The analysis tools</h2>
 <p>Open <strong>Analyse</strong> and tap a tool. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.</p>
 <div class="scroll"><table>
@@ -748,7 +811,16 @@
 <p>The planner gives planning estimates, not guarantees. Confirm critical links on the ground before relying on them.</p>
 <p><strong>Model</strong></p>
 <ul>
-<li><strong>Path loss</strong> depends on the model you choose (see <em>Choosing a propagation model</em>). The standard model is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.</li>
+<li><strong>Free space:</strong> 32.45 + 20 log f(MHz) + 20 log d(km).</li>
+<li><strong>Plane earth:</strong> 40 log d(m) − 20 log h₁h₂.</li>
+<li><strong>Diffraction:</strong> Bullington equivalent knife edge, J(v) per ITU-R P.526.</li>
+<li><strong>Clutter at each end:</strong> built-up 8 / 14 / 20 dB and shrubland 2 / 4 / 6 dB (VHF / UHF / SHF). Woodland is 6 dB below 230 MHz; from 230 MHz, Weissberger foliage loss over the depth of wood the path crosses from that end (up to 400 m).</li>
+<li>
+<p><strong>σ (location variability):</strong> 5.25 + 0.42 log(f/100) + 1.01 log²(f/100) dB (ITU-R P.1406, clamped to 100–3000 MHz). A 0 dB margin is 50%, +1.28σ is 90% and +1.64σ is 95%.</p>
+</li>
+<li>
+<p><strong>Path loss</strong> depends on the model you choose (see <em>Choosing a propagation model</em>). The standard model is the larger of free-space and plane-earth loss, plus Bullington knife-edge diffraction over the terrain profile (ITU-R P.526), plus clutter loss at each end, plus system loss.</p>
+</li>
 <li><strong>Plane earth</strong> uses antenna heights above the average terrain along the path, so hilltop sites get credit for their height.</li>
 <li><strong>Earth curvature</strong> uses the effective-earth factor k.</li>
 <li><strong>Directional antennas</strong> lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.</li>

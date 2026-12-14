@@ -13,5 +13,3 @@ $('areagps').addEventListener('click',()=>{if(!navigator.geolocation){$('areamsg
 $('reloadter').addEventListener('click',()=>setArea(AO.lat,AO.lon,AO.name));
 $('areasize').addEventListener('change',e=>{$('areamsg').textContent='Loading the new area size…';setSize(+e.target.value).then(()=>{$('areamsg').textContent=`Area is now ${areaTxt()}.`})});
 
-$('modellist').innerHTML=Object.values(MODELS).map(m=>`<h3 style="font-size:16px;margin:12px 0 2px">${m.n}</h3>`+`<dl><dt>Used for</dt><dd>${m.use}</dd><dt>Frequencies</dt><dd>${m.f}</dd><dt>Benefits</dt><dd>${m.why}</dd><dt>Limits</dt><dd>${m.lim}</dd></dl>`).join('');
-$('presets').innerHTML=Object.values(BANDS).map(b=>`<dt>${b.n}</dt><dd>${b.lo}–${b.hi} MHz · default ${b.f} MHz · ${b.p} W · ${b.g} dBi · ${b.s} dBm · ${b.h} m mast</dd>`).join('');
