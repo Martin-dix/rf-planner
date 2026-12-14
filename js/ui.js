@@ -18,7 +18,7 @@ else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.d
 else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
 else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
-else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='noise')noiseNote();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
 else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);save();analyse()}
 else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
 else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
@@ -42,7 +42,8 @@ $('helpbtn').addEventListener('click',()=>{openTab('help');$('panel').scrollInto
 $('p-help').addEventListener('click',e=>{const a=e.target.closest('a[data-goto],a[href^="#h-"]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.goto||a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* tabs */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='help'&&!$('p-help').dataset.loaded){$('p-help').dataset.loaded=1;fetch('help.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{$('p-help').innerHTML=t}).catch(()=>{$('p-help').dataset.loaded='';$('p-help').innerHTML='<p class="note">The user guide could not be loaded. Check your connection and open Help again.</p>'})}for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+b.dataset.t;if(b.dataset.t==='set')fillSet()});
-function fillSet(){for(const i of document.querySelectorAll('#p-set [data-s]'))i.value=i.tagName==='SELECT'?String(set[i.dataset.s]):set[i.dataset.s];const ks=$('p-set').querySelector('[data-s=k]');if(![...ks.options].some(o=>o.value===String(set.k)))ks.value='1.333'}
+function noiseNote(){const n=$('noisenote');if(!n)return;const d=f=>{const v=noiseD(f);return v<.5?'under 1':'+'+v.toFixed(0)};n.textContent=(set.noise|0)?`Background radio noise raises each receiver's real threshold above its quoted sensitivity: about ${d(44)} dB at 44 MHz (VHF CNR), ${d(300)} dB at 300 MHz (HCDR) and ${d(4500)} dB at SHF. Choose a noisier setting near towns, vehicles or generators.`:'Off: receivers are limited only by their own sensitivity. This overstates low-VHF range.'}
+function fillSet(){noiseNote();for(const i of document.querySelectorAll('#p-set [data-s]'))i.value=i.tagName==='SELECT'?String(set[i.dataset.s]):set[i.dataset.s];const ks=$('p-set').querySelector('[data-s=k]');if(![...ks.options].some(o=>o.value===String(set.k)))ks.value='1.333'}
 
 /* stations list + editor */
 function renderList(){const nOff=st.filter(s=>s.off).length;$('slhid').innerHTML=nOff?`${nOff} hidden: not on the map or in any analysis. <button class="btn" id="slshow">Show all</button>`:'';$('slhid').hidden=!nOff;if(nOff)$('slshow').onclick=()=>{for(const s of st)delete s.off;save();renderList();analyse()};
