@@ -176,6 +176,8 @@ Under **Links that matter**, tick the stations this HQ must reach directly. Its 
 
 **Network.** Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists **single points of failure** (stations whose loss cuts others off, ringed red on the map) and **critical links** (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.
 
+To look at one net on its own, choose it in the **Net** list. The map then shows only that net's links, and the results list each member's direct link to the net's control station (the top HQ if it is on the net, otherwise the highest station on it), with its probability and distance, and which other members it hears well. Choose **All nets** to go back to the whole network.
+
 **Trunk links.** Lists every trunk link (two trunk radios at different stations on the same net and frequency), numbered on the map and coloured green, amber or red. For each link it gives:
 
 - whether it works now: the probability and margin, and how much of the first Fresnel zone is clear at the worst point (60% is the rule for a reliable link);
