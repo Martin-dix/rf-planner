@@ -54,7 +54,7 @@ const p=r.lk&&radioOf(r.lk),B=BANDS[r.band],rf=(r,k,l,st2)=>`<label>${l}<input t
 if(top)return `<label>Links to<select data-rf="lk" data-rid="${r.id}"><option value="0"${p?'':' selected'}>Not linked</option>${C.map(c=>{const busy=c.x.lk&&c.x.lk!==r.id;return `<option value="${c.x.id}"${p&&c.x===p.r?' selected':''}${busy?' disabled':''}>${esc(c.q.name)} · Radio ${c.i+1} · ${c.d.toFixed(c.d<10?1:0)} km${busy?` · in ${esc(linkId(c.q,c.x))}`:''}</option>`}).join('')}</select></label>`+
 `<label>Link ID<input value="${esc(p?linkId(s,r):'')}" placeholder="Not linked" disabled title="Set from the two station names when you choose Links to"></label>`+
 (C.length?'':`<p class="note" style="grid-column:1/-1;margin:0">No other station has a ${B.n} radio yet. Add one to link to it.</p>`)+
-rf(r,'f','Tx (MHz)',.0125)+(p?`<label>Rx (MHz)<input type="number" step=".0125" data-rf="rx" data-rid="${r.id}" value="${p.r.f}" title="The Tx of ${esc(p.s.name)}"></label>`:'<label>Rx (MHz)<input placeholder="Link it first" disabled></label>');
+rf(r,'f','Tx (MHz)',.0125)+(p?`<label>Rx (MHz)<input type="number" step=".0125" data-rf="rx" data-rid="${r.id}" value="${p.r.f}" title="The Tx of ${esc(p.s.name)}"></label><label class="chk" style="grid-column:1/-1"><input type="checkbox" data-rf="fl" data-rid="${r.id}"${r.fl?' checked':''}> Lock this pair (Assign frequencies in Nets › Trunk leaves it alone)</label>`:'<label>Rx (MHz)<input placeholder="Link it first" disabled></label>');
 return (p?`<label>Pointing (° true)<input type="number" value="${r.az.toFixed(1)}" disabled title="Points at ${esc(p.s.name)} automatically"></label>`:(r.bw<360?rf(r,'az','Pointing (° true)',1):''))+(r.bw<360?rf(r,'fb','Front-to-back (dB)',1):'')}
 function aimSel(s,r){const c=st.filter(q=>q!==s&&(fr(q)||q.id===r.aim)&&q.radios.some(x=>x.band===r.band)),sc=c.filter(q=>q.radios.some(x=>x.net===r.net&&x.band===r.band)),rest=c.filter(q=>!sc.includes(q)),o=q=>`<option value="${q.id}"${q.id===r.aim?' selected':''}>${esc(q.name)}</option>`;
 return `<label>Point at<select data-rf="aim" data-rid="${r.id}"><option value="0"${r.aim?'':' selected'}>Manual: set the bearing myself</option>${sc.length?`<optgroup label="On net ${esc(r.net)}">${sc.map(o).join('')}</optgroup>`:''}${rest.length?`<optgroup label="Other stations">${rest.map(o).join('')}</optgroup>`:''}</select></label>`}
@@ -80,6 +80,7 @@ else if(k==='rrkm'){const d=ringList(t.value);if(d.length)s.rings=d;else delete 
 save();renderList();analyse()}
 function editRadio(t){const s=byId(sel);if(!s)return;const r=s.radios.find(r=>r.id==t.dataset.rid);if(!r)return;const k=t.dataset.rf;
 if(k==='band'){const b=BANDS[t.value];if(t.value!==r.band)unlinkR(r);Object.assign(r,{band:t.value,f:b.f,p:b.p,g:b.g,s:s.role==='df'?-120:b.s});if(fr(s))r.h=b.h;if(b.bw)r.bw=b.bw}
+else if(k==='fl'){const p=r.lk&&radioOf(r.lk);if(t.checked){r.fl=1;if(p)p.r.fl=1}else{delete r.fl;if(p)delete p.r.fl}}
 else if(k==='lk'){const v=+t.value;if(v)linkR(s,r,v);else unlinkR(r);aimAll()}
 else if(k==='rx'){const p=r.lk&&radioOf(r.lk);let v=+t.value;if(!p||!isFinite(v))return;const b=BANDS[p.r.band];v=Math.min(b.hi,Math.max(b.lo,v));p.r.f=v}
 else if(k==='net')r.net=t.value.trim().slice(0,30)||r.net;
