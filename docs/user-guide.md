@@ -143,7 +143,7 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 
 | Tool | Question it answers | You choose |
 | --- | --- | --- |
-| Coverage | Where can this radio be received? | A radio; receiver height |
+| Coverage | Which stations on its net hear this radio, and where can it be received? | A radio; receiver height |
 | Net coverage | Where is the dead ground for a whole net, which member covers each area, and does each pair of members link directly? | A net; overall coverage, best station or rebros only |
 | Intercept | Where can the enemy detect this station, which DF sites hear it, and how accurately can they fix it? | A friendly station; enemy receiver sensitivity; DF bearing accuracy |
 | HQ siting | Where in this area should this HQ go? | An HQ; a search area and radius; keep-away distance; DF accuracy; score weights |
@@ -156,7 +156,7 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 | Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
 | Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
 
-**Coverage.** For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.
+**Coverage.** For a friendly radio, the results list every other station with a radio on the same net and frequency, strongest first, with its chance of a good link (using each station's real mast and antenna) and distance, headed by how many hear it well and naming any that only possibly or unlikely do. The map shows where else the radio can be received. For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.
 
 **Net coverage.** *Overall coverage* combines every member of the net: each spot shows the best signal from any member, green good and amber possible. *Best station* colours each spot by the member with the strongest signal there (solid = good, faint = possible), with a key and each member's share of the area in km². Use it to see which station carries which ground, where a rebro is doing the work, and members that are never the best station. Tap the map for the best station at that point.
 

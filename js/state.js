@@ -58,6 +58,8 @@ const prob=(m,f)=>Phi(m/sigL(f)),needG=f=>zq(Math.min(.999,Math.max(.501,set.pGo
 const cls=(m,f)=>isNaN(m)?0:m>=needG(f)?2:m>=needP(f)?1:0,pct=(m,f)=>{const v=100*prob(m,f);return(v>99.5?'>99':v<.5?'<1':v.toFixed(0))+'%'};
 const pcol=f=>m=>{const c=cls(m,f);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
 const CC=['#c8102e','#d98e04','#1d8a43'],CW=['fails','possible','good'],CK=['bad','warn','good'];
+// Stations that hear transmitter e: each other station's radio on the same net (same band and frequency), strongest first.
+function coverHears(e){return ents(q=>q.site!==e.site&&q.band===e.band&&q.net===e.net&&Math.abs(q.f-e.f)<.0125&&!ROLES[q.site.role].e).map(q=>{const m=dirM(e,q,ploss(e.x,e.y,e.h,q.x,q.y,q.h,e.f,set.k));return{q,m,p:prob(m,e.f),k:cls(m,e.f),d:Math.hypot(q.x-e.x,q.y-e.y)}}).sort((a,b)=>b.m-a.m)}
 function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
 function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
 function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
