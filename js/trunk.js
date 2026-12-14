@@ -60,3 +60,42 @@ const n=st.filter(s=>s.role==='trunk'&&/^TN Relay/.test(s.name)).length+1,net2=(
 const r1=RB(ra.band,{net:ra.net,f:rb.f,p:ra.p,g:ra.g,s:ra.s,h:t.f1.hB,bw:bw(ra),fb:ra.fb}),r2=RB(rb.band,{net:net2,f:f2,p:rb.p,g:rb.g,s:rb.s,h:t.f2.hA,bw:bw(rb),fb:rb.fb});
 const s=newSite('trunk','TN Relay '+n,t.x,t.y,[r1,r2]);
 s.up=sa.up||sb.up||0;ra.h=t.f1.hA;rb.h=t.f2.hB;rb.net=net2;rb.f=relayF2(f2,rb.band);unlinkR(ra);linkR(sa,ra,r1.id);linkR(s,r2,rb.id);pick.tlr=null;sel=s.id;aimAll();save();renderList();analyse()}
+
+/* ---------- trunk frequency assignment ----------
+   Each trunk link needs two frequencies from its band's list: A transmits fa, B transmits fb.
+   Rules, per band (Settings in Nets > Trunk): Tx/Rx separation on a link and between any Tx and Rx at the same node;
+   co-site Tx/Tx separation between transmitters (and between receivers) at the same node; no clash with HCDR at the
+   same station; a frequency can be reused on another link only if neither link's dishes point at the other. */
+const TRR0={tb1:{rx:25,tx:5},tb3:{rx:50,tx:5},tb4:{rx:80,tx:60}};
+const trRule=b=>{const o=(set.trr&&set.trr[b])||{},d=TRR0[b];return{rx:isFinite(+o.rx)&&+o.rx>0?+o.rx:d.rx,tx:isFinite(+o.tx)&&+o.tx>=0?+o.tx:d.tx}};
+const trList=b=>[...new Set(((set.trf&&set.trf[b])||[]).map(Number).filter(f=>isFinite(f)&&f>=BANDS[b].lo&&f<=BANDS[b].hi))].sort((x,y)=>x-y);
+const hcdrAt=s=>s.radios.filter(r=>r.band==='hcdr').map(r=>r.f);
+const trLocked=l=>!!(radioOf(l.A.id)||{r:{}}).r.fl;
+// Does an end of link l point its dish at a station of link m? Omni counts as pointing everywhere.
+const trPoints=(l,m)=>[l.A,l.B].some(e=>[m.A,m.B].some(q=>q.site!==e.site&&(e.bw>=360||offAz(e.az,trueBrg(e.x,e.y,q.x,q.y))<=e.bw/2)));
+// Why fa/fb can't go on link l next to the links already in asg (Map link -> {fa,fb}); null when it fits.
+function trFits(l,fa,fb,asg,R){if(Math.abs(fa-fb)<R.rx-1e-9)return{k:'pair',d:Math.abs(fa-fb)};
+for(const[e,tx,rx]of[[l.A,fa,fb],[l.B,fb,fa]]){for(const h of hcdrAt(e.site))if(Math.abs(tx-h)<R.rx-1e-9||Math.abs(rx-h)<R.rx-1e-9)return{k:'hcdr',at:e.site.name};
+for(const[m,a]of asg){if(m===l||m.A.band!==l.A.band)continue;for(const[e2,tx2,rx2]of[[m.A,a.fa,a.fb],[m.B,a.fb,a.fa]]){if(e2.site!==e.site)continue;
+if(Math.abs(tx-tx2)<R.tx-1e-9||Math.abs(rx-rx2)<R.tx-1e-9)return{k:'tx',at:e.site.name,m};if(Math.abs(tx-rx2)<R.rx-1e-9||Math.abs(rx-tx2)<R.rx-1e-9)return{k:'rx',at:e.site.name,m}}}}
+for(const[m,a]of asg){if(m===l||m.A.band!==l.A.band)continue;const near=[fa,fb].some(f=>[a.fa,a.fb].some(g=>Math.abs(f-g)<Math.max(R.tx,.001)));if(near&&(trPoints(l,m)||trPoints(m,l)))return{k:'reuse',m}}
+return null}
+const trWhy=(w,R,b)=>!w?'':w.k==='list'?`no two frequencies in the ${BANDS[b].n} list are ${R.rx} MHz apart`:w.k==='pair'?`Tx and Rx are only ${+w.d.toFixed(3)} MHz apart (needs ${R.rx})`:w.k==='hcdr'?`clashes with HCDR at ${w.at} (needs ${R.rx} MHz from it)`:w.k==='tx'?`needs ${R.tx} MHz from ${tlId(w.m)}'s frequencies at ${w.at} (co-site Tx/Tx)`:w.k==='rx'?`needs ${R.rx} MHz between Tx and Rx at ${w.at} (with ${tlId(w.m)})`:`would share a frequency with ${tlId(w.m)}, which it points at`;
+// Current frequencies, checked against the rules: one row per link.
+function trCheck(skip){const L=trunkLinks(),asg=new Map(L.filter(l=>!(skip&&skip.has(tlId(l)))).map(l=>[l,{fa:l.A.f,fb:l.B.f}]));return L.map(l=>{const R=trRule(l.A.band),w=trFits(l,l.A.f,l.B.f,asg,R),reuse=L.filter(m=>m!==l&&m.A.band===l.A.band&&[l.A.f,l.B.f].some(f=>[m.A.f,m.B.f].some(g=>Math.abs(f-g)<.001)));
+return{l,id:tlId(l),band:l.A.band,fa:l.A.f,fb:l.B.f,lock:trLocked(l),why:trWhy(w,R,l.A.band),reuse}})}
+// Assign every unlocked link a pair, most constrained links first, reusing pairs where the rules allow. Writes the radios' Tx.
+function trAssign(){const L=trunkLinks(),res=new Map(),deg=s=>L.filter(m=>m.A.site===s||m.B.site===s).length,hAll=st.flatMap(hcdrAt);
+for(const b of TRB){const Ls=L.filter(l=>l.A.band===b);if(!Ls.length)continue;const R=trRule(b),F=trList(b).filter(f=>b!=='tb1'||!hAll.some(h=>Math.abs(f-h)<Math.max(R.tx,.5))),asg=new Map();
+for(const l of Ls)if(trLocked(l))asg.set(l,{fa:l.A.f,fb:l.B.f});
+const todo=Ls.filter(l=>!trLocked(l)).sort((x,y)=>(deg(y.A.site)+deg(y.B.site))-(deg(x.A.site)+deg(x.B.site))||Math.hypot(y.A.x-y.B.x,y.A.y-y.B.y)-Math.hypot(x.A.x-x.B.x,x.A.y-x.B.y));
+const P=[];for(const fa of F)for(const fb of F)if(Math.abs(fa-fb)>=R.rx-1e-9)P.push([fa,fb]);
+const cands=l=>{const used=new Set([...asg.values()].flatMap(a=>[a.fa,a.fb])),score=([fa,fb])=>(used.has(fa)?0:1)+(used.has(fb)?0:1);return P.slice().sort((p,q)=>score(p)-score(q)||p[0]-q[0]||p[1]-q[1])};
+// Search with backtracking (most constrained links first); give up after a fixed amount of work and fall back to first-fit.
+let work=0,solved=false;if(F.length>=2){const dfs=k=>{if(k===todo.length)return true;const l=todo[k];for(const[fa,fb]of cands(l)){if(++work>60000)return false;if(trFits(l,fa,fb,asg,R))continue;asg.set(l,{fa,fb});if(dfs(k+1))return true;asg.delete(l);if(work>60000)return false}return false};solved=dfs(0);if(!solved)for(const l of todo)asg.delete(l)}
+for(const l of todo){if(F.length<2){res.set(l,`the ${BANDS[b].n} list needs at least two frequencies`);continue}
+if(!P.length){res.set(l,trWhy({k:'list'},R,b));continue}
+if(!solved){let pick=null;const tally=new Map();for(const[fa,fb]of cands(l)){const w=trFits(l,fa,fb,asg,R);if(!w){pick=[fa,fb];break}const key=w.k+(w.at||'')+(w.m?tlId(w.m):'');if(!tally.has(key))tally.set(key,{w,n:0});tally.get(key).n++}
+if(!pick){const top=[...tally.values()].sort((a,c)=>c.n-a.n)[0];res.set(l,trWhy(top?top.w:{k:'list'},R,b));continue}asg.set(l,{fa:pick[0],fb:pick[1]})}
+const a=asg.get(l),ra=radioOf(l.A.id),rb=radioOf(l.B.id);if(ra)ra.r.f=a.fa;if(rb)rb.r.f=a.fb;l.A.f=a.fa;l.B.f=a.fb}}
+return res}

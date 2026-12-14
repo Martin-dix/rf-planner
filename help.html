@@ -58,7 +58,7 @@
 </tr>
 <tr>
 <td>Nets</td>
-<td>Your VHF frequency plan: nets with Main, Alt and sub-net frequencies</td>
+<td>Your frequency plan: VHF nets with Main, Alt and sub-net frequencies, and trunk frequencies with automatic assignment</td>
 </tr>
 <tr>
 <td>Settings</td>
@@ -260,6 +260,48 @@
 <li>the far end's <strong>Rx</strong> is this end's <strong>Tx</strong>, and the other way round.</li>
 </ul>
 <p>Choose <strong>Not linked</strong> on either end to break the link. Changing a radio's band, removing it or deleting its station breaks its link too. Only linked radios count as a trunk link in the tools; plans made before this change are linked up automatically from their nets and frequencies.</p>
+<p><strong>Trunk frequencies (Nets › Trunk).</strong> Each trunk link needs two frequencies: one for each direction. Open <strong>Nets</strong> and choose <strong>Trunk</strong>.</p>
+<ol>
+<li>For each band you use, type or paste the frequencies you've been allocated, separated by commas or spaces. Values outside the band are left out, with a message.</li>
+<li>Check the two rules for each band. They start at the usual figures and can be changed:</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Tx/Rx separation</th>
+<th>Co-site Tx/Tx separation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Band I (225–400 MHz)</td>
+<td>25 MHz</td>
+<td>5 MHz</td>
+</tr>
+<tr>
+<td>Band III (1350–2690 MHz)</td>
+<td>50 MHz</td>
+<td>5 MHz</td>
+</tr>
+<tr>
+<td>Band IV (4400–5000 MHz)</td>
+<td>80 MHz</td>
+<td>60 MHz</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>Tap <strong>Assign frequencies</strong>. Every unlocked link gets a Tx for each end, taken from the list, and the radios are updated.</li>
+</ol>
+<p>The assignment keeps to these rules:</p>
+<ul>
+<li>the two frequencies on a link are at least the Tx/Rx separation apart;</li>
+<li>at each node, transmitters are at least the co-site Tx/Tx separation apart (receivers too), and every transmitter is at least the Tx/Rx separation from every receiver;</li>
+<li>Band I keeps the Tx/Rx separation from any HCDR frequency at the same station, and stays off HCDR frequencies used anywhere in the plan;</li>
+<li>a frequency can be reused on another link, but only if neither link's dishes point at the other (a dish "points at" a station inside its beamwidth).</li>
+</ul>
+<p>The table lists every link by Link ID with its frequencies (A is the station where the link was made) and a check: <strong>OK</strong>, <strong>OK · reused with</strong> another link, or the rule a link breaks. The check uses the current frequencies, so changes you make by hand in the Stations tab are checked too. If a link can't be given a pair, it says why: add frequencies, or move the link to another band. Tick <strong>Lock</strong> in the table, or <strong>Lock this pair</strong> on the radio, to keep a link's frequencies when you assign again.</p>
 <p><strong>Auto-pointing other directional links.</strong> Set <strong>Point at</strong> to the far-end station. The planner works out the bearing and keeps it right whenever either station moves, in every phase, and the beam on the map follows. Under the radio it shows the bearing in degrees true and on the OS or UTM grid, with the distance, for the detachment to set on the ground. If the far end has a directional radio on the same net that is not yet pointing back, tap <strong>Point … back at …</strong> to aim it too. Deleting the far-end station returns the radio to Manual and keeps its last bearing.</p>
 <p>The band presets are generic planning figures, not the specification of any fielded radio. Always replace them with your equipment's real power, gain and sensitivity. The presets are:</p>
 <div class="scroll"><table>

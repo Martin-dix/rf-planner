@@ -35,7 +35,7 @@ const rk=r=>r.nid&&r.sn?`${r.net} · ${SNL[r.sn]}`:r.net;
 function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},...(s.off?{off:true}:{}),...(Array.isArray(s.rings)&&s.rings.length?{rings:ringList(s.rings.join(','))}:{}),
-radios:s.radios.map(r=>r&&r.band==='trunk'?{...r,band:trBand(+r.f)}:r).filter(r=>r&&BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),...(isTr(r.band)&&r.lk?{lk:r.lk|0,...(r.lo?{lo:1}:{})}:{}),...(r.nid?{nid:r.nid|0,sn:SNK.includes(r.sn)?r.sn:'main'}:{}),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
+radios:s.radios.map(r=>r&&r.band==='trunk'?{...r,band:trBand(+r.f)}:r).filter(r=>r&&BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),...(isTr(r.band)&&r.lk?{lk:r.lk|0,...(r.lo?{lo:1}:{}),...(r.fl?{fl:1}:{})}:{}),...(r.nid?{nid:r.nid|0,sn:SNK.includes(r.sn)?r.sn:'main'}:{}),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
 set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFinite(o.AO.lat)&&isFinite(o.AO.lon)?{lat:+o.AO.lat,lon:+o.AO.lon,name:String(o.AO.name||'')}:{lat:51.22,lon:-1.85,name:'Salisbury Plain'};mode=MODES[o.mode]?o.mode:'cov';pick=o.pick||{};sel=o.sel||null;
 phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
@@ -57,7 +57,7 @@ function gridBrg(ax,ay,bx,by){const a=xy2ll(ax,ay),b=xy2ll(bx,by),g=gridSys();le
 function radioOf(rid){for(const s of st)for(const r of s.radios)if(r.id===rid)return{s,r};return null}
 function syncLinks(){for(const s of st)for(const r of s.radios){if(!r.lk)continue;const p=radioOf(r.lk);if(!p||p.s===s||p.r.band!==r.band||!isTr(r.band)||(p.r.lk&&p.r.lk!==r.id)){delete r.lk;delete r.lo;continue}
 p.r.lk=r.id;if(r.lo&&p.r.lo)delete p.r.lo;if(!r.lo&&!p.r.lo)r.lo=1;r.aim=p.s.id;p.r.aim=s.id}}
-function unlinkR(r){if(!r.lk)return;const p=radioOf(r.lk);if(p&&p.r.lk===r.id){delete p.r.lk;delete p.r.lo}delete r.lk;delete r.lo}
+function unlinkR(r){if(!r.lk)return;const p=radioOf(r.lk);if(p&&p.r.lk===r.id){delete p.r.lk;delete p.r.lo;delete p.r.fl}delete r.lk;delete r.lo;delete r.fl}
 function linkR(s,r,q){unlinkR(r);const p=radioOf(q);if(!p)return;unlinkR(p.r);r.lk=p.r.id;r.lo=1;p.r.lk=r.id;delete p.r.lo;r.aim=p.s.id;p.r.aim=s.id}
 // "TRUNK1-TRUNK5": the station where the link was made, then the far one. Follows renames.
 function linkId(s,r){if(!r.lk)return'';const p=radioOf(r.lk);if(!p)return'';return r.lo?`${s.name}-${p.s.name}`:`${p.s.name}-${s.name}`}
