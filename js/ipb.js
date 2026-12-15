@@ -2,7 +2,8 @@
    the threat (or low-signature ground when there is no threat) and radio shadows, inside an analysis area you draw.
    Line of sight from a mast of the chosen height, allowing for diffraction at the chosen band and the earth's curve. */
 const IPB_DIR={N:0,NE:45,E:90,SE:135,S:180,SW:225,W:270,NW:315},IPB_RAYS=24,IPB_R=25000,IPB_RC=40000;
-const IPB_COL=[null,[239,159,39,.62],[29,158,117,.45],[70,70,70,.45]]; // commanding, screened/low-signature, radio shadow
+const IPB_COL=[null,[239,159,39,.62],[29,158,117,.45],[70,70,70,.45],[127,119,221,.6]]; // commanding, screened/low-signature, radio shadow, built-up
+const ipbNames=new Map(); // reverse-geocoded town names, by rounded position
 let ipbRes=null,ipbBusy=0,ipbTool=null,ipbTmp=null,ipbImg=null,ipbTried='';
 const aoSig=()=>`${(+AO.lat).toFixed(4)},${(+AO.lon).toFixed(4)},${AREA}`;
 function ipbShape(){if(ipb.shape&&ipb.ao&&ipb.ao!==aoSig())ipb.shape=null;return ipb.shape}
@@ -36,11 +37,24 @@ const seen=new Uint8Array(N),areas=[];for(let k=0;k<N;k++){if(cls[k]!==2||seen[k
 const km2=m.length*step*step/1e6;if(km2<.5)continue;const mxs=m.reduce((s,a)=>s+cell(a).x,0)/m.length,mys=m.reduce((s,a)=>s+cell(a).y,0)/m.length,best=m.reduce((b,a)=>{const c=cell(a),d=Math.hypot(c.x-mxs,c.y-mys);return!b||d<b.d?{a,d}:b},null);
 areas.push({...cell(best.a),km2,hz:tb!==null?m.reduce((s,a)=>s+HZ[a],0)/m.length:null,v:m.reduce((s,a)=>s+V[a],0)/m.length})}
 areas.sort((a,b)=>b.km2-a.km2);areas.length=Math.min(areas.length,5);
-const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);for(let k=0;k<N;k++){const col=IPB_COL[cls[k]];if(!col)continue;im.data.set([col[0],col[1],col[2],Math.round(col[3]*255)],k*4)}g.putImageData(im,0,0);
+// Built-up ground: cells at least 35% built-up in the land cover. Needs real land cover (not a fixed clutter type).
+const U=new Uint8Array(N),towns=[];if(ipbLC()){for(let k=0;k<N;k++){if(V[k]<0)continue;const i=k%nx,j=k/nx|0;let b=0;for(let a=0;a<6;a++)for(let c2=0;c2<6;c2++)if(ct(x0+(i+(a+.5)/6)*step,y0+(j+(c2+.5)/6)*step)===2)b++;U[k]=b>=13}
+const su=new Uint8Array(N);for(let k=0;k<N;k++){if(!U[k]||su[k])continue;const q=[k],m=[];su[k]=1;while(q.length){const a=q.pop();m.push(a);const ai=a%nx,aj=a/nx|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const bi=ai+di,bj=aj+dj;if(bi<0||bj<0||bi>=nx||bj>=ny)continue;const b=bj*nx+bi;if(!su[b]&&U[b]){su[b]=1;q.push(b)}}}
+const km2=m.length*step*step/1e6;if(km2<1)continue;const mxs=m.reduce((s,a)=>s+cell(a).x,0)/m.length,mys=m.reduce((s,a)=>s+cell(a).y,0)/m.length,best=m.reduce((b,a)=>{const c=cell(a),d=Math.hypot(c.x-mxs,c.y-mys);return!b||d<b.d?{a,d}:b},null);towns.push({...cell(best.a),km2,top:Math.min(...m.map(a=>cell(a).y))-step/2})}
+towns.sort((a,b)=>b.km2-a.km2);towns.length=Math.min(towns.length,5);for(const t of towns)t.name=ipbNames.get(ipbNk(t))||''}
+const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);for(let k=0;k<N;k++){const col=IPB_COL[U[k]?4:cls[k]];if(!col)continue;im.data.set([col[0],col[1],col[2],Math.round(col[3]*255)],k*4)}g.putImageData(im,0,0);
 const n=k=>[...cls].filter(v=>v===k).length*step*step/1e6;
-ipbRes={x0,y0,step,nx,ny,V,C,cls,sites,areas,tb,km:{c:n(1),s:n(2),d:n(3),all:vals.length*step*step/1e6},sig:ipbSig()};ipbImg=c;ipbBusy=0;ipb.ran=true;ipb.ao=aoSig();save();
-showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw()}
-const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut?clutSig():0]);
+ipbRes={x0,y0,step,nx,ny,V,C,cls,U,sites,areas,towns,tb,km:{c:n(1),s:n(2),d:n(3),u:U.reduce((s,v)=>s+v,0)*step*step/1e6,all:vals.length*step*step/1e6},sig:ipbSig()};ipbImg=c;ipbBusy=0;ipb.ran=true;ipb.ao=aoSig();save();
+showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw();ipbNameTowns(ipbRes)}
+const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut||ipbLC()?clutSig():0]);
+// Real land cover is loaded (built-up ground can only be found from that).
+function ipbLC(){return +set.clut<0&&lcState==='ok'}
+const ipbNk=t=>{const[la,lo]=xy2ll(t.x,t.y);return la.toFixed(2)+','+lo.toFixed(2)};
+// Names the built-up areas from OpenStreetMap (one request a second, as Nominatim asks). Only town positions are sent.
+async function ipbNameTowns(R){for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
+try{const[la,lo]=xy2ll(t.x,t.y),r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}`);const a=(await r.json()).address||{};t.name=String(a.city||a.town||a.village||a.suburb||a.municipality||'').slice(0,40);ipbNames.set(k,t.name)}catch(e){return}
+if(ipbRes!==R)return;ipbPanel();draw();await new Promise(r=>setTimeout(r,1100))}}
+const townName=(t,i)=>t.name||`Built-up ${i+1}`;
 // Changes when the land cover changes (loaded, failed, or a fixed clutter type picked in Settings).
 function clutSig(){let h=0;for(let k=0;k<clut.length;k+=97)h=(h*31+clut[k])|0;return h}
 const ipbLive=()=>ipbRes&&ipbRes.sig===ipbSig()?ipbRes:null;
@@ -51,7 +65,7 @@ const P=ipbTmp?ipbTmp.pts:s&&show?s.pts:null;if(P&&P.length>1){cx.save();cx.begi
 const b=ipbBearing();if(b!==null&&show){const[cx0,cy0]=ipbCentre(),bx=ipbBox(),L=Math.max(bx[2]-bx[0],bx[3]-bx[1])/2+3000,dx=Math.sin(b*Math.PI/180),dy=-Math.cos(b*Math.PI/180),x1=mx(cx0+dx*L),y1=my(cy0+dy*L),x0=mx(cx0+dx*(L-6000)),y0=my(cy0+dy*(L-6000)),a=Math.atan2(y1-y0,x1-x0);
 cx.save();cx.strokeStyle=cx.fillStyle='#c8102e';cx.lineWidth=4*z;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1-14*z*Math.cos(a-.45),y1-14*z*Math.sin(a-.45));cx.lineTo(x1-14*z*Math.cos(a+.45),y1-14*z*Math.sin(a+.45));cx.closePath();cx.fill();cx.restore();tagBox({x:cx0+dx*L,y:cy0+dy*L,c:'#c8102e',mid:1,t:['Threat '+ipb.thr]},z)}}
 function ipbLabels(z){const R=ipb.show!=='plan'&&ipbLive();if(!R)return;const pin=(x,y,t,sq)=>{const X=mx(x),Y=my(y);cx.save();cx.beginPath();sq?cx.rect(X-11*z,Y-9*z,22*z,18*z):cx.arc(X,Y,11*z,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=2*z;cx.strokeStyle=sq?'#0f6e56':'#854f0b';cx.stroke();cx.fillStyle=sq?'#085041':'#633806';cx.font=`700 ${12*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,X,Y+.5*z);cx.restore()};
-R.sites.forEach((s,i)=>pin(s.x,s.y,String(i+1)));R.areas.forEach((a,i)=>pin(a.x,a.y,'ABCDE'[i],1))}
+(R.towns||[]).forEach((t,i)=>tagBox({x:t.x,y:(t.top??t.y)-14*z/VS,c:'#3c3489',mid:1,t:[townName(t,i)]},z));R.sites.forEach((s,i)=>pin(s.x,s.y,String(i+1)));R.areas.forEach((a,i)=>pin(a.x,a.y,'ABCDE'[i],1))}
 // ---------- drawing tools ----------
 function ipbStart(t){ipbTool=t;if(document.body.classList.contains('mob')&&typeof mobSize==='function')mobSize('peek');
 showStatus(t==='thr'?'Tap where the threat is · Esc to cancel':t==='free'?'Draw round the analysis area, then let go · Esc to cancel':t==='circ'?'Drag from the centre to draw the circle · Esc to cancel':`Drag corner to corner to draw the ${t==='sq'?'square':'rectangle'} · Esc to cancel`);cv.style.cursor='crosshair'}
@@ -76,6 +90,7 @@ const R=ipbLive();$('ipbmsg').textContent=ipbBusy?'Reading the ground…':!R?(ip
 if(!R){$('ipbout').innerHTML='';return}const tN=R.tb!==null;
 $('ipbout').innerHTML=`<h3>Commanding ground</h3><p class="note">Sees the most ground out to 40 km: good rebro, relay and trunk sites, and likely enemy ESM and DF sites.</p><ul class="res">${R.sites.map((x,i)=>`<li><span><b>${i+1}</b> · ${esc(gr(x.x,x.y))} · ${x.z.toFixed(0)} m</span><span>sees ${Math.round(100*x.v)}% <button class="btn" data-ipbp="rebro" data-i="${i}">Place rebro</button></span></li>`).join('')||'<li><span class="note">No standout high ground in this area.</span></li>'}</ul>
 <h3>${tN?`Screened from the ${ipb.thr} threat`:'Low-signature ground'}</h3><p class="note">${tN?`Ground where the ${ipb.thr} side is hidden for at least 90% of the way out from 3 to 25 km: hard for an enemy in that direction to intercept or DF.`:'The quarter of the area that sees, and is seen from, the least of the ground around it: hard to intercept or DF from any direction, though comms are shorter.'}</p><ul class="res">${R.areas.map((a,i)=>`<li><span><b>${'ABCDE'[i]}</b> · ${esc(gr(a.x,a.y))} · ${ipbKm(a.km2)} km²</span><span>${tN?`horizon ${a.hz>=0?'+':''}${a.hz.toFixed(1)}°`:`sees ${Math.round(100*a.v)}%`} <button class="btn" data-ipbp="hq" data-i="${i}">Place HQ</button></span></li>`).join('')||`<li><span class="note">None larger than 0.5 km².</span></li>`}</ul>
+${!ipbLC()?'<h3>Built-up areas</h3><p class="note">Needs land cover: set Clutter to Automatic in Settings and let it load.</p>':`<h3>Built-up areas (busy EM environment)</h3><p class="note">Towns are full of civilian signals and man-made noise (at VHF, town noise is about 15 dB above quiet countryside), with buildings causing reflections. Your emissions are harder to pick out and DF among it, so they're a place to hide an HQ, but your own nets lose range there, and civilian masts and power lines bring interference. ${ipbKm(R.km.u)} km² in all.</p><ul class="res">${R.towns.map((t,i)=>`<li><span><b>${esc(townName(t,i))}</b> · ${esc(gr(t.x,t.y))} · ${ipbKm(t.km2)} km²</span><span><button class="btn" data-ipbp="hq" data-k="towns" data-i="${i}">Place HQ</button></span></li>`).join('')||'<li><span class="note">No built-up areas larger than 1 km².</span></li>'}</ul>`}
 <p>Radio shadow (sees under 8% of the ground around it): ${ipbKm(R.km.d)} km² of ${ipbKm(R.km.all)} km². Comms will struggle there whoever is transmitting.</p>
 <p class="note">Line of sight from a ${ipb.mast} m mast to a ${+set.rxh||2} m receiver in ${IPB_RAYS} directions (out to 40 km for commanding ground, 25 km for the rest; "sees" is the share of that circle), with a small allowance for the Fresnel zone at ${BANDS[ipb.band].n}, over the earth's curve. ${ipbClutTxt()}. It doesn't replace a coverage check once stations are placed.</p>`}
 function ipbChanged(){ipbPanel();draw()}
@@ -91,7 +106,7 @@ $('ipbclut').addEventListener('change',e=>{ipb.clut=e.target.checked;save();ipbC
 $('ipbclear').addEventListener('click',ipbClear);
 $('ipbrun').addEventListener('click',async()=>{if(ipb.show==='plan'){ipb.show='both';save()}ipbPanel();await ipbRun()});
 for(const r of document.querySelectorAll('[name=ipbshow]'))r.addEventListener('change',()=>{ipb.show=r.value;save();if(ipb.show!=='plan'&&!ipbLive()&&ipb.ran)ipbRun();ipbChanged()});
-$('ipbout').addEventListener('click',e=>{const b=e.target.closest('[data-ipbp]');if(!b||!ipbRes)return;const role=b.dataset.ipbp,x=(role==='hq'?ipbRes.areas:ipbRes.sites)[+b.dataset.i];if(!x)return;
+$('ipbout').addEventListener('click',e=>{const b=e.target.closest('[data-ipbp]');if(!b||!ipbRes)return;const role=b.dataset.ipbp,x=(b.dataset.k==='towns'?ipbRes.towns:role==='hq'?ipbRes.areas:ipbRes.sites)[+b.dataset.i];if(!x)return;
 const n=st.filter(s=>s.role===role).length+1,s=newSite(role,`${ROLES[role].n} ${n}`,x.x,x.y);if(ipb.show==='ipb')ipb.show='both';save();renderList();analyse();ipbPanel();showStatus(`${s.name} placed at ${gr(x.x,x.y)}. Edit it in the Stations tab.`)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTimeout(()=>{ipbPanel();draw()})});
 // A saved plan showing EM IPB: work it out again once the terrain is in.
@@ -100,7 +115,7 @@ setInterval(()=>{if(terrainReady&&ipb.ran&&ipb.show!=='plan'&&!ipbBusy&&!ipbTool
 // KMZ: the analysis area and the numbered sites, when EM IPB has been run for this plan.
 function ipbKml(){const R=ipbLive();if(!R)return'';const pt=(x,y,n,d)=>{const[la,lo]=xy2ll(x,y);return `<Placemark><name>${kx(n)}</name><description>${kx(d)}</description><Point><coordinates>${lo.toFixed(6)},${la.toFixed(6)},0</coordinates></Point></Placemark>`},s=ipbShape(),tN=R.tb!==null;
 const poly=s?`<Placemark><name>EM IPB analysis area</name><Style><LineStyle><color>ff1b2016</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...s.pts,s.pts[0]].map(p=>{const[la,lo]=xy2ll(p[0],p[1]);return lo.toFixed(6)+','+la.toFixed(6)+',0'}).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`:'';
-return `<Folder><name>EM IPB</name><description>${kx(`${shapeText()}, ${BANDS[ipb.band].n}, ${ipb.mast} m mast, threat ${ipb.thr}. ${ipbClutTxt()}.`)}</description>${poly}${R.sites.map((x,i)=>pt(x.x,x.y,`Commanding ${i+1}`,`${gr(x.x,x.y)}, ${x.z.toFixed(0)} m, sees ${Math.round(100*x.v)}% out to 40 km`)).join('')}${R.areas.map((a,i)=>pt(a.x,a.y,`${tN?'Screened':'Low signature'} ${'ABCDE'[i]}`,`${gr(a.x,a.y)}, ${ipbKm(a.km2)} km²`)).join('')}</Folder>`}
+return `<Folder><name>EM IPB</name><description>${kx(`${shapeText()}, ${BANDS[ipb.band].n}, ${ipb.mast} m mast, threat ${ipb.thr}. ${ipbClutTxt()}.`)}</description>${poly}${R.sites.map((x,i)=>pt(x.x,x.y,`Commanding ${i+1}`,`${gr(x.x,x.y)}, ${x.z.toFixed(0)} m, sees ${Math.round(100*x.v)}% out to 40 km`)).join('')}${R.areas.map((a,i)=>pt(a.x,a.y,`${tN?'Screened':'Low signature'} ${'ABCDE'[i]}`,`${gr(a.x,a.y)}, ${ipbKm(a.km2)} km²`)).join('')}${(R.towns||[]).map((t,i)=>pt(t.x,t.y,`Built-up: ${townName(t,i)}`,`${gr(t.x,t.y)}, ${ipbKm(t.km2)} km², busy EM environment`)).join('')}</Folder>`}
 
 // How woods and buildings were counted, for notes, the summary and the KMZ.
 function ipbClutTxt(){return !ipb.clut?'Terrain only: woods and buildings not counted':(+set.clut<0&&lcState!=='ok')?'Terrain only: land cover was not loaded':'Woods (15 m), built-up areas (12 m) and shrubland (3 m) count as solid obstructions'}

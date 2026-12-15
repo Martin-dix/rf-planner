@@ -125,6 +125,7 @@ Choosing a shape starts drawing straight away, with a note at the top of the map
 
 - **Commanding ground** (amber on the map, numbered pins 1–5): the high points that see the most of the ground around them out to 40 km. These are good rebro and trunk sites, and are also where the enemy will put his own intercept and DF. Each has a **Place rebro** button that puts a new rebro there.
 - **Screened areas** (green, lettered squares A–E): with a threat set, ground hidden from the enemy's direction by the terrain, with the horizon angle towards the threat (a higher angle gives more cover). With no threat, this becomes **low-signature ground**: places that see, and are seen from, the least of the area all round. Each has a **Place HQ** button.
+- **Built-up areas** (purple, labelled with the town name): towns of more than 1 km² from the land cover, largest first, with their size. Towns are a busy electromagnetic environment: civilian signals, man-made noise (at VHF, town noise is about 15 dB above quiet countryside) and reflections off buildings. Your emissions are harder to pick out and DF there, so a town is a place to hide an HQ (each has a **Place HQ** button), but your own nets lose range and civilian masts and power lines bring interference. Names come from OpenStreetMap, which is sent only the town positions; offline, they show as Built-up 1, 2 and so on. This needs real land cover, so Clutter in Settings must be on Automatic.
 - **Radio shadow** (grey): ground that sees almost nothing within 25 km, with its total area. Avoid it for anything that must talk.
 
 If you change the shape, threat, band, mast, receiver height or k-factor, the results are marked out of date and rerun automatically while they are on show. The settings are saved with the plan.
@@ -380,7 +381,7 @@ If the two radios are on different bands, the report analyses the link on the re
 - **Routes**.
 - **Enemy positions**. Untick to leave them out.
 
-If EM IPB has been run, an **EM IPB** folder is added with the analysis area outline and a pin for each commanding site and screened area.
+If EM IPB has been run, an **EM IPB** folder is added with the analysis area outline and a pin for each commanding site, screened area and built-up area.
 
 You can export this phase only, or all phases with one folder each. The other phases start switched off.
 
@@ -447,7 +448,7 @@ The plan summary prints the whole plan as one document, like a signals annex. Op
 | Jamming vulnerability | Each jammer against the friendly net nearest its frequency |
 | Rebros | Each rebro, its nets and how well it reaches each member |
 | Alternate HQ sites | The HQ siting results for each HQ |
-| EM IPB | The analysis area, threat, commanding ground and screened or low-signature areas, with grid references, if EM IPB has been run |
+| EM IPB | The analysis area, threat, commanding ground, screened or low-signature areas and built-up areas, with grid references, if EM IPB has been run |
 | Issues | Failed links, masts over the limit, and the frequency check |
 | Assumptions and limits | The model, settings, data sources and what is not modelled |
 

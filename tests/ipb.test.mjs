@@ -92,3 +92,19 @@ test('Clear resets the analysis but keeps band, mast and the woods setting', asy
   assert.equal(p.ipb.shape, null); assert.equal(p.ipb.thr, 'none'); assert.equal(p.ipb.show, 'plan'); assert.equal(p.ipb.ran, false);
   assert.equal(p.ipb.band, 'hcdr'); assert.equal(p.ipb.mast, 15); assert.equal(p.ipb.clut, false);
 });
+
+test('built-up land cover shows as a busy EM area, only with real land cover', async () => {
+  const p = setup();
+  const T = p.T; // a 4 x 3 km town at (50-54 km, 20-23 km)
+  for (let r = 200; r < 230; r++) for (let c = 500; c < 540; c++) p.clut[r * T + c] = 2;
+  p.set.clut = -1;
+  p.lcState = 'ok';
+  await p.ipbRun();
+  const R = p.ipbRes;
+  assert.equal(R.towns.length, 1, 'one built-up area');
+  near(R.towns[0].x, 52000, 2000, 'town x'); near(R.towns[0].y, 21500, 2000, 'town y');
+  near(R.towns[0].km2, 12, 6, 'town size');
+  p.lcState = 'failed';
+  await p.ipbRun();
+  assert.equal(p.ipbRes.towns.length, 0, 'no land cover, no towns');
+});
