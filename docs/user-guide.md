@@ -23,7 +23,7 @@ The planner opens empty. Follow these steps to get from a blank map to a first c
 6. **Look at the result.** Open **Analyse** and tap **Coverage**. Green ground is good, amber is possible, uncoloured is unlikely to work.
 7. **Check the net.** Tap **Net coverage** to see dead ground for the whole net and the probability of each direct link.
 
-Tap **Settings → Copy plan** when you are done if you want a copy of the plan to keep or share.
+Tap **Settings → Save to file** when you are done if you want a copy of the plan to keep or share.
 
 ## The screen
 
@@ -457,13 +457,19 @@ The HQ siting weights, rebro mast height and keep-away distance are set inside t
 
 **Saving.** The plan saves itself in this browser on this device as you work. It is not stored online, so it will not appear on another device or browser, and clearing the browser's data deletes it.
 
-**Sharing or backing up a plan**
+**Plan files (Settings › Plan)**
 
-1. **Settings → Copy plan** copies the whole plan (stations, radios, phases, routes, area and settings) as text.
-2. Paste it into a message or file.
-3. On the other device, paste it into **Paste a copied plan** and tap **Load pasted plan**. You can also save the text as a .json file and open it with **Or open a saved plan file**.
+- **Plan name:** give the plan a name, for example the exercise. It is saved with the plan and used for the file name.
+- **Save to file** saves the whole plan (stations, radios, phases, routes, nets and trunk frequencies, area and settings) as a .json file named after the plan and the time, for example "Ex Iron Hawk 2026-12-15 0814.json". Some browsers ask where to save it; others put it in your downloads folder. On an iPhone it goes to the Files app.
+- **Open file** opens a saved plan, replacing the one on screen. You can also drop a plan file anywhere on the page. Plans saved from older versions open too.
+- Under the buttons it says when you last saved to a file, and whether the plan has changed since.
+- To move a plan to another computer or phone, or send it to someone, save it to a file and open the file there.
 
-**Starting again.** **Clear all** wipes stations, radios, phases and routes; tap it twice to confirm. **Load example plan** loads a worked example around Salisbury Plain for practice.
+**Backups.** Before anything replaces your plan (opening a file, loading the example, pasting a plan, restoring a backup or Clear all), and every half hour while you work, a copy is kept in this browser. The last 10 are listed under **Backups in this browser** with their time and reason. **Restore** (tap twice) brings one back, keeping a backup of what you had; **Save to file** saves that backup as a file. Backups live in this browser only, so clearing its data removes them too: save to a file for anything you want to keep.
+
+**Copy and paste a plan as text.** Under **Copy and paste a plan as text**, **Copy plan** copies the plan as text to paste into a message, and **Load pasted plan** loads text pasted into the box.
+
+**Starting again.** **Clear all** wipes stations, radios, phases and routes; tap it twice to confirm. **Load example plan** loads a worked example around Salisbury Plain for practice. A backup is kept before either.
 
 **What leaves your device**
 
@@ -525,6 +531,7 @@ Planned next: the ITM (Longley-Rice) model.
 | Everything is green | Check the sensitivity and power figures; the generic presets may be too optimistic for your mode |
 | "Computing…" takes a long time on a phone | HQ siting with many radios is the heaviest tool; wait, or use a laptop |
 | A station is missing from the map and the results | It may be hidden. Tick its box in the **Stations** list, or tap **Show all** |
-| Plan missing on another device | Plans live in one browser. Use **Copy plan** and **Load pasted plan** |
+| Plan missing on another device | Plans live in one browser. **Save to file**, then **Open file** on the other device |
+| Lost changes after opening a file or clearing | **Settings › Plan › Backups in this browser**: restore the copy made just before |
 | Land-cover message says it could not be loaded | Clutter falls back to open ground. Reload the area, or set a fixed clutter type in **Settings** |
 | Report map is plain shading | The base map did not allow its tiles to be copied into the report; the analysis is unaffected |

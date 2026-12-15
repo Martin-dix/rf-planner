@@ -23,7 +23,8 @@ sel=1;pick={}}
 function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
 function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
-function plan(){syncPos();return{v:4,st,set,mode,pick,sel,phases,ph,pnid,AO,netPlan,nnid}}
+let planName='';
+function plan(){syncPos();return{v:4,name:planName,st,set,mode,pick,sel,phases,ph,pnid,AO,netPlan,nnid}}
 /* VHF net plan (Nets tab): each net has up to eight sub-nets, each with its own frequency. A radio linked to a net (r.nid, r.sn)
    takes its net name, band and frequency from the plan, so every tool keeps working on r.net and r.f as before. */
 const SNK=['main','alt','s1','s2','s3','s4','s5','s6'],SNL={main:'Main',alt:'Alt',s1:'SN 1',s2:'SN 2',s3:'SN 3',s4:'SN 4',s5:'SN 5',s6:'SN 6'};
@@ -41,7 +42,7 @@ phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
 for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}
 netPlan=Array.isArray(o.netPlan)?o.netPlan.filter(n=>n&&BANDS[n.band]).map(n=>({id:n.id|0,name:String(n.name||'Net').slice(0,30),band:n.band,f:Object.fromEntries(SNK.filter(k=>n.f&&isFinite(n.f[k])&&n.f[k]!==null&&n.f[k]!=='').map(k=>[k,+n.f[k]]))})):[];
-nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
+planName=String(o.name||'').slice(0,60);nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
 const byId=id=>st.find(s=>s.id==id);
 // Hidden stations (unticked in the Stations list) are left off the map and out of every tool.
 const fr=s=>!ROLES[s.role].e&&!(s.site||s).off;

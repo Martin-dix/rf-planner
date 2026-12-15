@@ -82,11 +82,20 @@
 <label>Channel width (kHz)<input type="number" step="0.5" data-s="chW"></label>
 </div>
 <h2>Plan</h2>
-<p class="note">Plans are kept in this browser only. Copy one to move it to another device.</p>
-<div class="row"><button class="btn" id="sumbtn2">Plan summary</button><button class="btn" id="expbtn2">Export KMZ</button><button class="btn" id="copyplan">Copy plan</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
+<p class="note">Your plan is kept in this browser as you work. Save it to a file to keep a copy, move it to another computer or phone, or send it to someone. To open a file, choose <b>Open file</b> or drop it onto the page.</p>
+<label>Plan name<input id="pname" maxlength="60" placeholder="Exercise or operation name" autocomplete="off"></label>
+<div class="row"><button class="btn pri" id="savefile">Save to file</button><button class="btn" id="openfile">Open file</button><input type="file" id="planfile" accept=".json,.txt,application/json,text/plain" hidden></div>
+<p class="note" id="filestate"></p>
+<p class="note" id="planmsg" aria-live="polite"></p>
+<div class="row"><button class="btn" id="sumbtn2">Plan summary</button><button class="btn" id="expbtn2">Export KMZ</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
+<h3>Backups in this browser</h3>
+<p class="note">A copy is kept automatically before you open a file, load the example, paste a plan, restore a backup or clear everything, and every half hour while you work. The last 10 are kept, in this browser only.</p>
+<ul class="res" id="backups"></ul>
+<details class="paste"><summary>Copy and paste a plan as text</summary>
+<div class="row"><button class="btn" id="copyplan">Copy plan</button></div>
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
-<label style="margin-top:8px">Or open a saved plan file (.json or .txt)<input type="file" id="planfile" accept=".json,.txt,application/json,text/plain"></label>
-<div class="row"><button class="btn" id="loadplan">Load pasted plan</button><span id="planmsg" class="note"></span></div>
+<div class="row"><button class="btn" id="loadplan">Load pasted plan</button></div>
+</details>
 </div>
 
 <div class="pane" id="p-ter" hidden>
@@ -122,6 +131,7 @@
 <script src="js/export.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/nets.js"></script>
+<script src="js/files.js"></script>
 <script src="js/maptools.js"></script>
 <script src="js/browse.js"></script>
 <script src="js/mobile.js"></script>
