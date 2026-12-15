@@ -13,8 +13,10 @@ const ipbBearing=()=>ipb.thr==='none'?null:IPB_DIR[ipb.thr];
 // One ray from (x,y) at antenna height h: how many points (from dMin on) a 2 m receiver could see, and the steepest horizon angle.
 // Seen = in line of sight over the earth's curve, allowing a small dip into the first Fresnel zone (10% of it, at most 5 m).
 // vis/tot count points out to 25 km (in the area); wv is the area those seen out to 40 km stand for (each weighted by its distance).
-function ipbRay(x,y,h,b,dMin,lam,kR){const dx=Math.sin(b*Math.PI/180),dy=-Math.cos(b*Math.PI/180),z0=el(x,y)+h,st=Math.max(CS,250),rx=+set.rxh||2;let mA=-1e9,vis=0,tot=0,wv=0;
-for(let d=st;d<=IPB_RC;d+=st){const px=x+dx*d,py=y+dy*d;if(px<0||py<0||px>AREA||py>AREA)break;const g=el(px,py)-d*d/(2*kR),aG=(g-z0)/d,aT=(g+rx-z0)/d,see=aT>=mA-Math.min(.05*Math.sqrt(lam*d),5)/d;
+// Obstruction heights (m) of land cover when woods and buildings are included: open, woods, built-up, water, shrub.
+const IPB_CH=[0,15,12,0,3];
+function ipbRay(x,y,h,b,dMin,lam,kR){const CH=ipb.clut?IPB_CH:null;const dx=Math.sin(b*Math.PI/180),dy=-Math.cos(b*Math.PI/180),z0=el(x,y)+h,st=Math.max(CS,250),rx=+set.rxh||2;let mA=-1e9,vis=0,tot=0,wv=0;
+for(let d=st;d<=IPB_RC;d+=st){const px=x+dx*d,py=y+dy*d;if(px<0||py<0||px>AREA||py>AREA)break;const g=el(px,py)-d*d/(2*kR),aG=(g+(CH?CH[ct(px,py)]:0)-z0)/d,aT=(g+rx-z0)/d,see=aT>=mA-Math.min(.05*Math.sqrt(lam*d),5)/d;
 if(see)wv+=d;if(d>=dMin&&d<=IPB_R){tot++;if(see)vis++}if(aG>mA)mA=aG}return{vis,tot,mA,wv}}
 async function ipbRun(){if(!terrainReady||ipbBusy)return;ipbBusy=Date.now();const tok=ipbBusy;ipbTried=ipbSig();const[x0,y0,x1,y1]=ipbBox(),size=Math.max(x1-x0,y1-y0),step=Math.max(CS,size/90),nx=Math.max(1,Math.ceil((x1-x0)/step)),ny=Math.max(1,Math.ceil((y1-y0)/step));
 const f=(BANDS[ipb.band]||BANDS.vhf).f,lam=299.792458/f,kR=(+set.k||4/3)*6371e3,h=ipb.mast,tb=ipbBearing(),N=nx*ny,full=(()=>{const st=Math.max(CS,250);let w=0;for(let d=st;d<=IPB_RC;d+=st)w+=d;return IPB_RAYS*w})(),V=new Float32Array(N).fill(-1),C=new Float32Array(N).fill(-1),PX=new Float32Array(N),PY=new Float32Array(N),S=new Float32Array(N).fill(-1),HZ=new Float32Array(N);
@@ -38,10 +40,12 @@ const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getCon
 const n=k=>[...cls].filter(v=>v===k).length*step*step/1e6;
 ipbRes={x0,y0,step,nx,ny,V,C,cls,sites,areas,tb,km:{c:n(1),s:n(2),d:n(3),all:vals.length*step*step/1e6},sig:ipbSig()};ipbImg=c;ipbBusy=0;ipb.ran=true;ipb.ao=aoSig();save();
 showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw()}
-const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k]);
+const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut?clutSig():0]);
+// Changes when the land cover changes (loaded, failed, or a fixed clutter type picked in Settings).
+function clutSig(){let h=0;for(let k=0;k<clut.length;k+=97)h=(h*31+clut[k])|0;return h}
 const ipbLive=()=>ipbRes&&ipbRes.sig===ipbSig()?ipbRes:null;
 // ---------- drawing on the map ----------
-function ipbDraw(z){const s=ipbShape(),show=ipb.show!=='plan'||!$('p-ter').hidden||ipbTool;const R=ipb.show!=='plan'&&ipbLive();
+function ipbDraw(z){const s=ipbShape(),show=ipb.show!=='plan'||ipbTool||ipbTmp;const R=ipb.show!=='plan'&&ipbLive();
 if(R&&ipbImg){cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(ipbImg,mx(R.x0),my(R.y0),R.nx*R.step*VS,R.ny*R.step*VS);cx.restore()}
 const P=ipbTmp?ipbTmp.pts:s&&show?s.pts:null;if(P&&P.length>1){cx.save();cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(mx(p[0]),my(p[1])):cx.moveTo(mx(p[0]),my(p[1])));if(!ipbTmp||ipbTmp.t!=='free')cx.closePath();cx.lineWidth=2.5*z;cx.strokeStyle='#16201b';cx.setLineDash([9*z,5*z]);cx.stroke();cx.restore()}
 const b=ipbBearing();if(b!==null&&show){const[cx0,cy0]=ipbCentre(),bx=ipbBox(),L=Math.max(bx[2]-bx[0],bx[3]-bx[1])/2+3000,dx=Math.sin(b*Math.PI/180),dy=-Math.cos(b*Math.PI/180),x1=mx(cx0+dx*L),y1=my(cy0+dy*L),x0=mx(cx0+dx*(L-6000)),y0=my(cy0+dy*(L-6000)),a=Math.atan2(y1-y0,x1-x0);
@@ -52,14 +56,14 @@ R.sites.forEach((s,i)=>pin(s.x,s.y,String(i+1)));R.areas.forEach((a,i)=>pin(a.x,
 function ipbStart(t){ipbTool=t;if(document.body.classList.contains('mob')&&typeof mobSize==='function')mobSize('peek');
 showStatus(t==='thr'?'Tap where the threat is · Esc to cancel':t==='free'?'Draw round the analysis area, then let go · Esc to cancel':t==='circ'?'Drag from the centre to draw the circle · Esc to cancel':`Drag corner to corner to draw the ${t==='sq'?'square':'rectangle'} · Esc to cancel`);cv.style.cursor='crosshair'}
 function ipbStop(msg){ipbTool=null;ipbTmp=null;cv.style.cursor='';if(msg)showStatus(msg);ipbPanel();draw()}
-function ipbDown(x,y){if(ipbTool==='thr'){const[c0,c1]=ipbCentre(),b=(Math.atan2(x-c0,-(y-c1))*180/Math.PI+360)%360,k=['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];ipb.thr=k;ipb.fromMap=true;ipb.thrB=Math.round(b);save();return ipbStop(`Threat set to ${k} (${String(Math.round(b)).padStart(3,'0')}°). Run EM IPB to update.`)}
+function ipbDown(x,y){if(ipbTool==='thr'){const[c0,c1]=ipbCentre(),b=(Math.atan2(x-c0,-(y-c1))*180/Math.PI+360)%360,k=['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];ipb.thr=k;ipb.fromMap=true;ipb.thrB=Math.round(b);ipbOn();save();return ipbStop(`Threat set to ${k} (${String(Math.round(b)).padStart(3,'0')}°). Run EM IPB to update.`)}
 ipbTmp={t:ipbTool,a:[x,y],pts:[[x,y]]}}
 function ipbMove(x,y){const t=ipbTmp,[ax,ay]=t.a;if(t.t==='free'){const l=t.pts[t.pts.length-1];if(Math.hypot(x-l[0],y-l[1])>4/VS)t.pts.push([x,y])}
 else if(t.t==='circ'){const r=Math.hypot(x-ax,y-ay);t.r=r;t.pts=[...Array(64).keys()].map(i=>[ax+r*Math.cos(i*Math.PI/32),ay+r*Math.sin(i*Math.PI/32)])}
 else{let w=x-ax,h=y-ay;if(t.t==='sq'){const m=Math.max(Math.abs(w),Math.abs(h));w=Math.sign(w||1)*m;h=Math.sign(h||1)*m}t.pts=[[ax,ay],[ax+w,ay],[ax+w,ay+h],[ax,ay+h]]}draw()}
 function ipbUp(){const t=ipbTmp;ipbTmp=null;const X=t.pts.map(p=>p[0]),Y=t.pts.map(p=>p[1]),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y);
 if(t.pts.length<3||Math.max(w,h)<1000){ipbTool=t.t;draw();return showStatus('Too small: draw an area at least 1 km across · Esc to cancel')}
-ipb.shape={t:t.t,pts:t.pts.map(p=>[Math.round(p[0]),Math.round(p[1])]),...(t.r?{r:Math.round(t.r)}:{})};ipb.ao=aoSig();save();ipbStop('Analysis area drawn. Run EM IPB to read the ground inside it.')}
+ipb.shape={t:t.t,pts:t.pts.map(p=>[Math.round(p[0]),Math.round(p[1])]),...(t.r?{r:Math.round(t.r)}:{})};ipb.ao=aoSig();ipbOn();save();ipbStop('Analysis area drawn. Run EM IPB to read the ground inside it.')}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&ipbTool){ipbStop('Cancelled.')}});
 // ---------- panel ----------
 const ipbKm=v=>v>=100?v.toFixed(0):v.toFixed(1);
@@ -67,18 +71,24 @@ function shapeText(){const s=ipbShape();if(!s)return'Whole area';const b=ipbBox(
 function ipbPanel(){const box=$('ipbbody');if(!box)return;const s=ipbShape();
 const sh=$('ipbshape');sh.value=ipbTool&&ipbTool!=='thr'?ipbTool:s?s.t:'';for(const o of sh.options)o.textContent=o.value===(s&&s.t)&&!ipbTool?shapeText():{'':'Whole area',rect:'Rectangle',sq:'Square',circ:'Circle',free:'Freehand'}[o.value];
 const th=$('ipbthr');th.value=ipbTool==='thr'?'map':ipb.fromMap&&ipb.thr!=='none'?'map':ipb.thr;th.querySelector('[value=map]').textContent=ipb.fromMap&&ipb.thr!=='none'?`${ipb.thr} (from map, ${String(ipb.thrB).padStart(3,'0')}°)`:'Click on the map…';
-$('ipbband').value=ipb.band;$('ipbmast').value=ipb.mast;for(const r of document.querySelectorAll('[name=ipbshow]'))r.checked=r.value===ipb.show;
-const R=ipbLive();$('ipbmsg').textContent=ipbBusy?'Reading the ground…':!R?(ipb.ran?'Settings or area changed since the last run: run EM IPB again.':'Not run yet.'):`${shapeText()} · ${BANDS[ipb.band].n}, ${ipb.mast} m mast · threat ${ipb.thr==='none'?'none':ipb.thr}.`;
+$('ipbband').value=ipb.band;$('ipbmast').value=ipb.mast;$('ipbclut').checked=ipb.clut;$('ipbclear').disabled=!ipb.shape&&ipb.thr==='none'&&!ipbRes&&!ipb.ran;for(const r of document.querySelectorAll('[name=ipbshow]'))r.checked=r.value===ipb.show;
+const R=ipbLive();$('ipbmsg').textContent=ipbBusy?'Reading the ground…':!R?(ipb.ran?'Settings or area changed since the last run: run EM IPB again.':'Not run yet.'):`${shapeText()} · ${BANDS[ipb.band].n}, ${ipb.mast} m mast · threat ${ipb.thr==='none'?'none':ipb.thr} · ${!ipb.clut?'terrain only':+set.clut>=0?'clutter fixed in Settings':lcState==='ok'?'with woods and buildings':'land cover not loaded, terrain only'}.`;
 if(!R){$('ipbout').innerHTML='';return}const tN=R.tb!==null;
 $('ipbout').innerHTML=`<h3>Commanding ground</h3><p class="note">Sees the most ground out to 40 km: good rebro, relay and trunk sites, and likely enemy ESM and DF sites.</p><ul class="res">${R.sites.map((x,i)=>`<li><span><b>${i+1}</b> · ${esc(gr(x.x,x.y))} · ${x.z.toFixed(0)} m</span><span>sees ${Math.round(100*x.v)}% <button class="btn" data-ipbp="rebro" data-i="${i}">Place rebro</button></span></li>`).join('')||'<li><span class="note">No standout high ground in this area.</span></li>'}</ul>
 <h3>${tN?`Screened from the ${ipb.thr} threat`:'Low-signature ground'}</h3><p class="note">${tN?`Ground where the ${ipb.thr} side is hidden for at least 90% of the way out from 3 to 25 km: hard for an enemy in that direction to intercept or DF.`:'The quarter of the area that sees, and is seen from, the least of the ground around it: hard to intercept or DF from any direction, though comms are shorter.'}</p><ul class="res">${R.areas.map((a,i)=>`<li><span><b>${'ABCDE'[i]}</b> · ${esc(gr(a.x,a.y))} · ${ipbKm(a.km2)} km²</span><span>${tN?`horizon ${a.hz>=0?'+':''}${a.hz.toFixed(1)}°`:`sees ${Math.round(100*a.v)}%`} <button class="btn" data-ipbp="hq" data-i="${i}">Place HQ</button></span></li>`).join('')||`<li><span class="note">None larger than 0.5 km².</span></li>`}</ul>
 <p>Radio shadow (sees under 8% of the ground around it): ${ipbKm(R.km.d)} km² of ${ipbKm(R.km.all)} km². Comms will struggle there whoever is transmitting.</p>
-<p class="note">Line of sight from a ${ipb.mast} m mast to a ${+set.rxh||2} m receiver in ${IPB_RAYS} directions (out to 40 km for commanding ground, 25 km for the rest; "sees" is the share of that circle), with a small allowance for the Fresnel zone at ${BANDS[ipb.band].n}, over the earth's curve. Terrain only: buildings and trees aren't counted, and it doesn't replace a coverage check once stations are placed.</p>`}
+<p class="note">Line of sight from a ${ipb.mast} m mast to a ${+set.rxh||2} m receiver in ${IPB_RAYS} directions (out to 40 km for commanding ground, 25 km for the rest; "sees" is the share of that circle), with a small allowance for the Fresnel zone at ${BANDS[ipb.band].n}, over the earth's curve. ${ipbClutTxt()}. It doesn't replace a coverage check once stations are placed.</p>`}
 function ipbChanged(){ipbPanel();draw()}
+// Setting up an analysis puts it on show, so Plan only can hide it completely.
+function ipbOn(){if(ipb.show==='plan')ipb.show='both'}
+// Clear: back to a whole-area analysis with no threat and no results; band, mast and clutter choice are kept.
+function ipbClear(){if(ipbTool)ipbStop('');ipbBusy=0;ipb={...IPB0(),band:ipb.band,mast:ipb.mast,clut:ipb.clut};ipbRes=null;ipbImg=null;ipbTried=null;save();ipbChanged();showStatus('EM IPB cleared.')}
 $('ipbshape').addEventListener('change',e=>{const v=e.target.value;if(!v){ipb.shape=null;save();ipbStop(ipbTool?'':'Analysis area: whole area.');return}ipbStart(v);ipbPanel()});
-$('ipbthr').addEventListener('change',e=>{const v=e.target.value;if(v==='map'){ipbStart('thr');return}ipb.thr=v;ipb.fromMap=false;ipb.thrB=null;save();ipbChanged()});
+$('ipbthr').addEventListener('change',e=>{const v=e.target.value;if(v==='map'){ipbStart('thr');return}ipb.thr=v;ipb.fromMap=false;ipb.thrB=null;if(v!=='none')ipbOn();save();ipbChanged()});
 $('ipbband').addEventListener('change',e=>{ipb.band=e.target.value;save();ipbChanged()});
 $('ipbmast').addEventListener('change',e=>{ipb.mast=Math.min(30,Math.max(1,Math.round(+e.target.value)||10));save();ipbChanged()});
+$('ipbclut').addEventListener('change',e=>{ipb.clut=e.target.checked;save();ipbChanged()});
+$('ipbclear').addEventListener('click',ipbClear);
 $('ipbrun').addEventListener('click',async()=>{if(ipb.show==='plan'){ipb.show='both';save()}ipbPanel();await ipbRun()});
 for(const r of document.querySelectorAll('[name=ipbshow]'))r.addEventListener('change',()=>{ipb.show=r.value;save();if(ipb.show!=='plan'&&!ipbLive()&&ipb.ran)ipbRun();ipbChanged()});
 $('ipbout').addEventListener('click',e=>{const b=e.target.closest('[data-ipbp]');if(!b||!ipbRes)return;const role=b.dataset.ipbp,x=(role==='hq'?ipbRes.areas:ipbRes.sites)[+b.dataset.i];if(!x)return;
@@ -90,4 +100,7 @@ setInterval(()=>{if(terrainReady&&ipb.ran&&ipb.show!=='plan'&&!ipbBusy&&!ipbTool
 // KMZ: the analysis area and the numbered sites, when EM IPB has been run for this plan.
 function ipbKml(){const R=ipbLive();if(!R)return'';const pt=(x,y,n,d)=>{const[la,lo]=xy2ll(x,y);return `<Placemark><name>${kx(n)}</name><description>${kx(d)}</description><Point><coordinates>${lo.toFixed(6)},${la.toFixed(6)},0</coordinates></Point></Placemark>`},s=ipbShape(),tN=R.tb!==null;
 const poly=s?`<Placemark><name>EM IPB analysis area</name><Style><LineStyle><color>ff1b2016</color><width>2</width></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${[...s.pts,s.pts[0]].map(p=>{const[la,lo]=xy2ll(p[0],p[1]);return lo.toFixed(6)+','+la.toFixed(6)+',0'}).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`:'';
-return `<Folder><name>EM IPB</name><description>${kx(`${shapeText()}, ${BANDS[ipb.band].n}, ${ipb.mast} m mast, threat ${ipb.thr}. Terrain only.`)}</description>${poly}${R.sites.map((x,i)=>pt(x.x,x.y,`Commanding ${i+1}`,`${gr(x.x,x.y)}, ${x.z.toFixed(0)} m, sees ${Math.round(100*x.v)}% out to 40 km`)).join('')}${R.areas.map((a,i)=>pt(a.x,a.y,`${tN?'Screened':'Low signature'} ${'ABCDE'[i]}`,`${gr(a.x,a.y)}, ${ipbKm(a.km2)} km²`)).join('')}</Folder>`}
+return `<Folder><name>EM IPB</name><description>${kx(`${shapeText()}, ${BANDS[ipb.band].n}, ${ipb.mast} m mast, threat ${ipb.thr}. ${ipbClutTxt()}.`)}</description>${poly}${R.sites.map((x,i)=>pt(x.x,x.y,`Commanding ${i+1}`,`${gr(x.x,x.y)}, ${x.z.toFixed(0)} m, sees ${Math.round(100*x.v)}% out to 40 km`)).join('')}${R.areas.map((a,i)=>pt(a.x,a.y,`${tN?'Screened':'Low signature'} ${'ABCDE'[i]}`,`${gr(a.x,a.y)}, ${ipbKm(a.km2)} km²`)).join('')}</Folder>`}
+
+// How woods and buildings were counted, for notes, the summary and the KMZ.
+function ipbClutTxt(){return !ipb.clut?'Terrain only: woods and buildings not counted':(+set.clut<0&&lcState!=='ok')?'Terrain only: land cover was not loaded':'Woods (15 m), built-up areas (12 m) and shrubland (3 m) count as solid obstructions'}

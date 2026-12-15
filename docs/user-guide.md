@@ -111,11 +111,13 @@ Choosing a shape starts drawing straight away, with a note at the top of the map
 
 **2. Set the threat.** The **Threat** box takes the direction of the enemy as one of eight points (N, NE, E and so on), or **None**. Choose **Click on the map…** and tap where the enemy is: the bearing is taken from the centre of the analysis area and rounded to the nearest of the eight points, shown as, for example, "E (from map, 087°)".
 
-**3. Set the radio.** Pick the **Band** and **Mast** height the analysis assumes. Then tap **Run EM IPB**. It takes a second or two.
+**3. Set the radio.** Pick the **Band** and **Mast** height the analysis assumes. **Include woods and buildings** (on by default) treats woods as 15 m, built-up areas as 12 m and shrubland as 3 m of extra height that blocks the view, using the land cover loaded for the area (or the fixed clutter type in Settings). Then tap **Run EM IPB**. It takes a second or two. The line under the buttons says whether woods and buildings were used; if land cover could not be loaded, it says terrain only.
 
-**Show on map** switches between:
+**Clear** removes the drawn area, the threat and the results, so you can start a new analysis. The band, mast and woods setting are kept.
 
-- **Plan only**: your stations, as normal.
+**Show on map** switches between the views below. Drawing an area or setting a threat switches Plan only to Both, so you can see what you've set.
+
+- **Plan only**: your stations, as normal, with nothing from EM IPB on the map.
 - **EM IPB only**: hides all stations so you can read the ground. Stations come back when you switch to another option.
 - **Both**: the EM IPB results under your stations.
 
@@ -127,7 +129,7 @@ Choosing a shape starts drawing straight away, with a note at the top of the map
 
 If you change the shape, threat, band, mast, receiver height or k-factor, the results are marked out of date and rerun automatically while they are on show. The settings are saved with the plan.
 
-**Limits.** EM IPB uses terrain only: it does not include woods, buildings or radio noise, and it does not predict link strength. Visibility is line of sight with earth curvature and a small allowance for diffraction at the given band. Treat the results as a guide to where to look, then check sites with the normal tools.
+**Limits.** Visibility is line of sight with earth curvature and a small allowance for diffraction at the given band. Woods and buildings are treated as solid: in reality VHF passes through trees with some loss, so a site screened only by woods is harder to intercept, not invisible, while at trunk bands woods block almost completely. Land cover is about 100 m resolution or coarser, so small copses, hedgerows and single buildings are missed. EM IPB does not include radio noise and does not predict link strength. Treat the results as a guide to where to look, then check sites with the normal tools.
 
 ## Building the network
 
