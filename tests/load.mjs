@@ -28,7 +28,7 @@ export function loadPlanner(files = ['core', 'engine', 'geo', 'terrain', 'state'
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), Blob: stub(), URL: stub(),
     fetch: () => Promise.reject(new Error('no network in tests')),
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
-    setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, addEventListener: () => {},
+    setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {}, requestAnimationFrame: () => 0, addEventListener: () => {},
     devicePixelRatio: 1, innerWidth: 400, innerHeight: 800,
   };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
@@ -42,6 +42,7 @@ export function loadPlanner(files = ['core', 'engine', 'geo', 'terrain', 'state'
     for (const n of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*=/g)) names.add(n[1]);
   src += '\n;globalThis.__api={' + [...names].map(n => `get ${n}(){return ${n}},set ${n}(v){${n}=v}`).join(',') + '};';
   vm.runInContext(src, ctx, { filename: 'planner.js' });
+  Object.defineProperty(ctx.__api, 'sandbox', { value: ctx }); // the page's globals (localStorage and so on)
   return ctx.__api;
 }
 
