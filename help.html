@@ -160,8 +160,14 @@
 <li><strong>Commanding ground</strong> (amber on the map, numbered pins 1–5): the high points that see the most of the ground around them out to 40 km. These are good rebro and trunk sites, and are also where the enemy will put his own intercept and DF. Each has a <strong>Place rebro</strong> button that puts a new rebro there.</li>
 <li><strong>Screened areas</strong> (green, lettered squares A–E): with a threat set, ground hidden from the enemy's direction by the terrain, with the horizon angle towards the threat (a higher angle gives more cover). With no threat, this becomes <strong>low-signature ground</strong>: places that see, and are seen from, the least of the area all round. Each has a <strong>Place HQ</strong> button.</li>
 <li><strong>Built-up areas</strong> (purple, labelled with the town name): towns of more than 1 km² from the land cover, largest first, with their size. Towns are a busy electromagnetic environment: civilian signals, man-made noise (at VHF, town noise is about 15 dB above quiet countryside) and reflections off buildings. Your emissions are harder to pick out and DF there, so a town is a place to hide an HQ (each has a <strong>Place HQ</strong> button), but your own nets lose range and civilian masts and power lines bring interference. Names come from OpenStreetMap, which is sent only the town positions; offline, they show as Built-up 1, 2 and so on. This needs real land cover, so Clutter in Settings must be on Automatic.</li>
-<li><strong>Radio shadow</strong> (grey): ground that sees almost nothing within 25 km, with its total area. Avoid it for anything that must talk.</li>
+<li><strong>Civilian infrastructure</strong> (tick <strong>Add masts, power lines, airfields and radars</strong>, on by default): loaded from OpenStreetMap for the analysis box after each run. Only the box is sent. It shows:</li>
+<li><strong>Phone and comms masts</strong> (small purple triangles): strong local signals that cause co-site interference and blocking for radios nearby, a busy spectrum to hide in, and sites the enemy may use or target.</li>
+<li><strong>Broadcast sites</strong> (dark triangle in a ring, the five tallest named): high-power TV and radio transmitters. Avoid siting near them, because of receiver blocking and intermodulation.</li>
+<li><strong>Radar sites</strong> (R) and <strong>airfields</strong> (A, named, military ones first): high-power emitters, navigation aids and air-ground radio, and places of military interest.</li>
+<li><strong>Power lines</strong> of 100 kV and up (red dashes), with their total length: corona and arcing noise, worst at HF and low VHF and in wet weather. Keep receivers a few hundred metres clear.</li>
 </ul>
+<p>OpenStreetMap is mapped by volunteers, so some sites will be missing, phone masts especially. If it can't be reached, the panel says so and offers <strong>Try again</strong>.
+- <strong>Radio shadow</strong> (grey): ground that sees almost nothing within 25 km, with its total area. Avoid it for anything that must talk.</p>
 <p>If you change the shape, threat, band, mast, receiver height or k-factor, the results are marked out of date and rerun automatically while they are on show. The settings are saved with the plan.</p>
 <p><strong>Limits.</strong> Visibility is line of sight with earth curvature and a small allowance for diffraction at the given band. Woods and buildings are treated as solid: in reality VHF passes through trees with some loss, so a site screened only by woods is harder to intercept, not invisible, while at trunk bands woods block almost completely. Land cover is about 100 m resolution or coarser, so small copses, hedgerows and single buildings are missed. EM IPB does not include radio noise and does not predict link strength. Treat the results as a guide to where to look, then check sites with the normal tools.</p>
 <h2 id="h-building-the-network">Building the network</h2>
@@ -626,7 +632,7 @@
 <li><strong>Routes</strong>.</li>
 <li><strong>Enemy positions</strong>. Untick to leave them out.</li>
 </ul>
-<p>If EM IPB has been run, an <strong>EM IPB</strong> folder is added with the analysis area outline and a pin for each commanding site, screened area and built-up area.</p>
+<p>If EM IPB has been run, an <strong>EM IPB</strong> folder is added with the analysis area outline and a pin for each commanding site, screened area and built-up area, and the masts, broadcast and radar sites, airfields and power lines from OpenStreetMap.</p>
 <p>You can export this phase only, or all phases with one folder each. The other phases start switched off.</p>
 <p><strong>Coverage layers</strong> are for the current phase:</p>
 <ul>
@@ -726,7 +732,7 @@
 </tr>
 <tr>
 <td>EM IPB</td>
-<td>The analysis area, threat, commanding ground, screened or low-signature areas and built-up areas, with grid references, if EM IPB has been run</td>
+<td>The analysis area, threat, commanding ground, screened or low-signature areas, built-up areas and civilian infrastructure, with grid references, if EM IPB has been run</td>
 </tr>
 <tr>
 <td>Issues</td>
