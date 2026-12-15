@@ -1,0 +1,68 @@
+// EM IPB: finds commanding ground, ground screened from the threat, and keeps to the analysis area.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadPlanner, root } from './load.mjs';
+
+const F = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="js\/([\w-]+)\.js"><\/script>/g)].map(m => m[1]);
+
+// 100 km area of flat ground at 0 m with a rounded 250 m hill at (30 km, 30 km) and a 150 m north-south ridge at x = 70 km.
+function setup(ipb = {}) {
+  const p = loadPlanner(F);
+  p.apply({ v: 4, set: { areaKm: 100 }, phases: [{ id: 1, name: 'P1' }], ph: 1, AO: { lat: 51.22, lon: -1.85 }, st: [], ipb });
+  p.setConsts(100); p.elev.fill(0); p.clut.fill(0);
+  const T = p.T, cell = 100;
+  for (let r = 0; r < T; r++) for (let c = 0; c < T; c++) {
+    const x = c * cell + 50, y = r * cell + 50, d = Math.hypot(x - 30000, y - 30000);
+    let z = d < 3000 ? 250 * (1 - (d / 3000) ** 2) : 0; // a rounded hill
+    const dr = Math.abs(x - 70000); if (dr < 1500) z = Math.max(z, 150 * (1 - dr / 1500));
+    p.elev[r * T + c] = z;
+  }
+  p.terrainReady = true;
+  p.sandbox.setTimeout = f => { queueMicrotask(f); return 0; };
+  return p;
+}
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
+
+test('the hill is the top commanding site', async () => {
+  const p = setup();
+  await p.ipbRun();
+  const R = p.ipbRes;
+  assert.ok(R && R.sites.length >= 1, 'sites found');
+  near(R.sites[0].x, 30000, 2500, 'site 1 x'); near(R.sites[0].y, 30000, 2500, 'site 1 y');
+  assert.ok(R.sites[0].v > 0.3, `site 1 sees a lot (${R.sites[0].v})`);
+  assert.equal(p.ipb.ran, true);
+});
+
+test('with an east threat, the ground just west of the ridge is screened and the ground east of it is not', async () => {
+  const p = setup({ thr: 'E', shape: { t: 'rect', pts: [[55000, 40000], [85000, 40000], [85000, 60000], [55000, 60000]] } });
+  p.ipb.ao = p.aoSig();
+  await p.ipbRun();
+  const R = p.ipbRes, at = (x, y) => R.areas.some(a => Math.abs(a.x - x) < 8000 && Math.abs(a.y - y) < 12000);
+  assert.ok(R.areas.length >= 1, 'a screened area is found');
+  assert.ok(R.areas.every(a => a.x < 70000), `screened areas are west of the ridge: ${R.areas.map(a => Math.round(a.x)).join(', ')}`);
+  assert.ok(at(64000, 50000), 'the strip behind the ridge is listed');
+  assert.ok(R.areas[0].hz > 0, 'the horizon to the east is raised');
+});
+
+test('the analysis area limits the results, and a tap on the map sets the threat to the nearest of 8 points', async () => {
+  const p = setup({ shape: { t: 'circ', r: 8000, pts: [...Array(64).keys()].map(i => [80000 + 8000 * Math.cos(i * Math.PI / 32), 80000 + 8000 * Math.sin(i * Math.PI / 32)]) } });
+  p.ipb.ao = p.aoSig();
+  assert.ok(p.ipbIn(80000, 80000) && !p.ipbIn(60000, 80000));
+  await p.ipbRun();
+  for (const s of p.ipbRes.sites) assert.ok(Math.hypot(s.x - 80000, s.y - 80000) <= 8000, 'sites inside the circle');
+  p.ipbTool = 'thr';
+  p.ipbDown(80000 + 10000, 80000 - 9000); // up and to the right of the centre: about 048°
+  assert.equal(p.ipb.thr, 'NE'); assert.equal(p.ipb.fromMap, true); near(p.ipb.thrB, 48, 1, 'bearing');
+  assert.equal(p.ipbTool, null);
+});
+
+test('EM IPB settings are saved with the plan; moving the area drops the shape', () => {
+  const p = setup({ thr: 'W', band: 'tb4', mast: 15, show: 'both', shape: { t: 'rect', pts: [[1000, 1000], [9000, 1000], [9000, 9000], [1000, 9000]] } });
+  p.ipb.ao = p.aoSig();
+  const o = JSON.parse(JSON.stringify(p.plan()));
+  assert.equal(o.ipb.thr, 'W'); assert.equal(o.ipb.band, 'tb4'); assert.equal(o.ipb.mast, 15); assert.equal(o.ipb.show, 'both');
+  p.AO = { lat: 52, lon: -1, name: 'x' };
+  assert.equal(p.ipbShape(), null);
+});

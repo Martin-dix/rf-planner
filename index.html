@@ -108,6 +108,24 @@
 <p id="areamsg" class="note"></p><p id="lcmsg" class="note"></p><ul id="arealist" class="res"></ul>
 <div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
 <p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
+<h2 id="ipbh">EM IPB</h2>
+<div id="ipbbody">
+<p class="note">Reads the ground itself, with no stations needed: commanding ground (natural rebro and relay sites, and likely enemy ESM and DF sites), ground screened from the threat (or low-signature ground when there's no threat), and radio shadows.</p>
+<div class="grid2">
+<label>Analysis area<select id="ipbshape"><option value="">Whole area</option><option value="rect">Rectangle</option><option value="sq">Square</option><option value="circ">Circle</option><option value="free">Freehand</option></select></label>
+<label>Threat<select id="ipbthr"><option value="none">None</option><option>N</option><option>NE</option><option>E</option><option>SE</option><option>S</option><option>SW</option><option>W</option><option>NW</option><option value="map">Click on the map…</option></select></label>
+<label>Band<select id="ipbband"><option value="vhf">VHF CNR</option><option value="hcdr">HCDR</option><option value="tb1">Trunk Band I</option><option value="tb3">Trunk Band III</option><option value="tb4">Trunk Band IV</option></select></label>
+<label>Mast (m)<input type="number" id="ipbmast" min="1" max="30" step="1" value="10"></label>
+</div>
+<div class="row"><button class="btn pri" id="ipbrun">Run EM IPB</button></div>
+<div class="ipbshow" role="radiogroup" aria-label="Show on map">Show on map
+<label class="chk"><input type="radio" name="ipbshow" value="plan" checked> Plan only</label>
+<label class="chk"><input type="radio" name="ipbshow" value="ipb"> EM IPB only</label>
+<label class="chk"><input type="radio" name="ipbshow" value="both"> Both</label></div>
+<p class="note" id="ipbmsg" aria-live="polite"></p>
+<div id="ipbout"></div>
+<p class="note"><span class="ipbkey" style="background:rgba(239,159,39,.62)"></span>Commanding ground <span class="ipbkey" style="background:rgba(29,158,117,.45)"></span>Screened or low-signature <span class="ipbkey" style="background:rgba(70,70,70,.45)"></span>Radio shadow</p>
+</div>
 </div>
 
 <div class="pane help" id="p-help" hidden><p class="note">Loading the user guide…</p></div>
@@ -133,6 +151,7 @@
 <script src="js/nets.js"></script>
 <script src="js/files.js"></script>
 <script src="js/maptools.js"></script>
+<script src="js/ipb.js"></script>
 <script src="js/browse.js"></script>
 <script src="js/mobile.js"></script>
 <script src="js/area.js"></script>

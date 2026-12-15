@@ -136,6 +136,32 @@
 </ul>
 <p><strong>Moving an existing plan.</strong> If you already have stations, they stay at their real positions when you move the area, so some may end up outside it. Tick <strong>Bring the plan with the area</strong> to keep the layout and shift every station, phase position and route with it.</p>
 <p><strong>Reload terrain</strong> fetches the elevation again if a download failed.</p>
+<h3 id="h-em-ipb">EM IPB</h3>
+<p><strong>EM IPB</strong> (in the <strong>Area</strong> tab, below the area settings) reads the ground for its electromagnetic significance before any stations are placed. It looks only at the terrain, not at your plan, and answers three questions: where is the commanding ground, where can a headquarters hide from the enemy's direction-finding, and where is radio dead ground.</p>
+<p><strong>1. Choose the analysis area.</strong> The <strong>Analysis area</strong> box offers:</p>
+<ul>
+<li><strong>Whole area</strong>: the whole square.</li>
+<li><strong>Rectangle</strong> or <strong>Square</strong>: drag from one corner to the other.</li>
+<li><strong>Circle</strong>: drag out from the centre.</li>
+<li><strong>Freehand</strong>: drag round the outline; it closes itself when you let go.</li>
+</ul>
+<p>Choosing a shape starts drawing straight away, with a note at the top of the map. Press Escape to stop. Anything less than 1 km across is ignored. The box then shows the size, for example "Circle · 20.0 km radius". If you move the area of operations, the drawn shape is dropped and the analysis goes back to the whole area.</p>
+<p><strong>2. Set the threat.</strong> The <strong>Threat</strong> box takes the direction of the enemy as one of eight points (N, NE, E and so on), or <strong>None</strong>. Choose <strong>Click on the map…</strong> and tap where the enemy is: the bearing is taken from the centre of the analysis area and rounded to the nearest of the eight points, shown as, for example, "E (from map, 087°)".</p>
+<p><strong>3. Set the radio.</strong> Pick the <strong>Band</strong> and <strong>Mast</strong> height the analysis assumes. Then tap <strong>Run EM IPB</strong>. It takes a second or two.</p>
+<p><strong>Show on map</strong> switches between:</p>
+<ul>
+<li><strong>Plan only</strong>: your stations, as normal.</li>
+<li><strong>EM IPB only</strong>: hides all stations so you can read the ground. Stations come back when you switch to another option.</li>
+<li><strong>Both</strong>: the EM IPB results under your stations.</li>
+</ul>
+<p><strong>Results.</strong></p>
+<ul>
+<li><strong>Commanding ground</strong> (amber on the map, numbered pins 1–5): the high points that see the most of the ground around them out to 40 km. These are good rebro and trunk sites, and are also where the enemy will put his own intercept and DF. Each has a <strong>Place rebro</strong> button that puts a new rebro there.</li>
+<li><strong>Screened areas</strong> (green, lettered squares A–E): with a threat set, ground hidden from the enemy's direction by the terrain, with the horizon angle towards the threat (a higher angle gives more cover). With no threat, this becomes <strong>low-signature ground</strong>: places that see, and are seen from, the least of the area all round. Each has a <strong>Place HQ</strong> button.</li>
+<li><strong>Radio shadow</strong> (grey): ground that sees almost nothing within 25 km, with its total area. Avoid it for anything that must talk.</li>
+</ul>
+<p>If you change the shape, threat, band, mast, receiver height or k-factor, the results are marked out of date and rerun automatically while they are on show. The settings are saved with the plan.</p>
+<p><strong>Limits.</strong> EM IPB uses terrain only: it does not include woods, buildings or radio noise, and it does not predict link strength. Visibility is line of sight with earth curvature and a small allowance for diffraction at the given band. Treat the results as a guide to where to look, then check sites with the normal tools.</p>
 <h2 id="h-building-the-network">Building the network</h2>
 <p>A <strong>station</strong> is a place on the map. Each station holds one or more <strong>radios</strong>. Most tools work on radios, and nets are formed by radios sharing a net name.</p>
 <p><strong>Station types</strong></p>
@@ -598,6 +624,7 @@
 <li><strong>Routes</strong>.</li>
 <li><strong>Enemy positions</strong>. Untick to leave them out.</li>
 </ul>
+<p>If EM IPB has been run, an <strong>EM IPB</strong> folder is added with the analysis area outline and a pin for each commanding site and screened area.</p>
 <p>You can export this phase only, or all phases with one folder each. The other phases start switched off.</p>
 <p><strong>Coverage layers</strong> are for the current phase:</p>
 <ul>
@@ -694,6 +721,10 @@
 <tr>
 <td>Alternate HQ sites</td>
 <td>The HQ siting results for each HQ</td>
+</tr>
+<tr>
+<td>EM IPB</td>
+<td>The analysis area, threat, commanding ground and screened or low-signature areas, with grid references, if EM IPB has been run</td>
 </tr>
 <tr>
 <td>Issues</td>

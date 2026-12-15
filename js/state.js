@@ -24,7 +24,9 @@ function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
 function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
 let planName='';
-function plan(){syncPos();return{v:4,name:planName,st,set,mode,pick,sel,phases,ph,pnid,AO,netPlan,nnid}}
+// EM IPB settings (Area tab). Results aren't saved: they are worked out again from the terrain when needed.
+const IPB0=()=>({shape:null,thr:'none',fromMap:false,thrB:null,band:'vhf',mast:10,show:'plan',ran:false,ao:''});let ipb=IPB0();
+function plan(){syncPos();return{v:4,name:planName,ipb,st,set,mode,pick,sel,phases,ph,pnid,AO,netPlan,nnid}}
 /* VHF net plan (Nets tab): each net has up to eight sub-nets, each with its own frequency. A radio linked to a net (r.nid, r.sn)
    takes its net name, band and frequency from the plan, so every tool keeps working on r.net and r.f as before. */
 const SNK=['main','alt','s1','s2','s3','s4','s5','s6'],SNL={main:'Main',alt:'Alt',s1:'SN 1',s2:'SN 2',s3:'SN 3',s4:'SN 4',s5:'SN 5',s6:'SN 6'};
@@ -42,7 +44,7 @@ phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
 for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}
 netPlan=Array.isArray(o.netPlan)?o.netPlan.filter(n=>n&&BANDS[n.band]).map(n=>({id:n.id|0,name:String(n.name||'Net').slice(0,30),band:n.band,f:Object.fromEntries(SNK.filter(k=>n.f&&isFinite(n.f[k])&&n.f[k]!==null&&n.f[k]!=='').map(k=>[k,+n.f[k]]))})):[];
-planName=String(o.name||'').slice(0,60);nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
+planName=String(o.name||'').slice(0,60);{const q=o.ipb&&typeof o.ipb==='object'?o.ipb:{},d=IPB0(),sh=q.shape&&Array.isArray(q.shape.pts)&&q.shape.pts.length>2?{t:String(q.shape.t||'free'),pts:q.shape.pts.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]]),...(isFinite(q.shape.r)?{r:+q.shape.r}:{})}:null;ipb={...d,shape:sh,thr:['none','N','NE','E','SE','S','SW','W','NW'].includes(q.thr)?q.thr:'none',fromMap:!!q.fromMap,thrB:isFinite(q.thrB)&&q.thrB!==null?+q.thrB:null,band:BANDS[q.band]?q.band:'vhf',mast:Math.min(30,Math.max(1,+q.mast||10)),show:['plan','ipb','both'].includes(q.show)?q.show:'plan',ran:!!q.ran,ao:String(q.ao||'')}}nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
 const byId=id=>st.find(s=>s.id==id);
 // Hidden stations (unticked in the Stations list) are left off the map and out of every tool.
 const fr=s=>!ROLES[s.role].e&&!(s.site||s).off;
