@@ -116,19 +116,21 @@ function evm(e){const[px,py]=cpos(e);return[Math.min(AREA-1,Math.max(1,VX+px/VS)
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(err){}ptrs.set(e.pointerId,cpos(e));
 if(ptrs.size===2){drag=null;pan=null;const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),zf:ZF};return}
 if(!terrainReady)return;const[x,y]=evm(e);
+if(ipbTool){ipbDown(x,y);return}
 if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);addRole=null;$('addbtn').textContent='Add, then tap map';save();stOpen(s.id);analyse();return}
 if(siteEdit&&mode==='site'){const H=byId(pick.h);if(H){const[a,o]=xy2ll(x,y);pick.sa=pick.sa||{};pick.sa[H.id]={lat:a,lon:o,r:Math.min(50,Math.max(.5,+($('sarad')||{}).value||set.saR||5))};zoomTo(x,y,pick.sa[H.id].r*1000);siteEdit=false;save();analyse()}return}
 if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
 if(mt.tool&&mt.tool!=='goto'){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,tool:true};return}
-const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){if(s.off)continue;const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
+const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){if(s.off||ipb.show==='ipb')continue;const oy=s.role==='trunk'?14*(W/cv.clientWidth)/VS:0,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
 // Stations only move on purpose: a tap opens the move card; dragging moves a station only after "Drag on map" is chosen.
 if(hit&&mv&&mv.armed&&mv.s===hit){drag={s:hit,moved:false,o:[hit.x,hit.y]};return}
 const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,stn:hit}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,cpos(e));
 if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.zf*d/pinch.d/ZF,(a[0]+b[0])/2,(a[1]+b[1])/2);return}
+if(ipbTmp){const[x,y]=evm(e);ipbMove(x,y);return}
 if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;aimAll();draw();return}
 if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth)){pan.moved=true;clearTimeout(pan.hold)}if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
-const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ipbTmp){ipbUp();return}
 if(drag){const d=drag;drag=null;if(d.moved)mvDone(d.s,d.o);else showStatus('Ready')}
 if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{probe=q;showProbe();draw()}}pan=null}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
