@@ -118,6 +118,7 @@
 <label>Mast (m)<input type="number" id="ipbmast" min="1" max="30" step="1" value="10"></label>
 </div>
 <label class="chk"><input type="checkbox" id="ipbclut" checked> Include woods and buildings (land cover)</label>
+<label class="chk"><input type="checkbox" id="ipbosm" checked> Add masts, power lines, airfields and radars (OpenStreetMap)</label>
 <div class="row"><button class="btn pri" id="ipbrun">Run EM IPB</button><button class="btn" id="ipbclear">Clear</button></div>
 <div class="ipbshow" role="radiogroup" aria-label="Show on map">Show on map
 <label class="chk"><input type="radio" name="ipbshow" value="plan" checked> Plan only</label>
@@ -125,7 +126,7 @@
 <label class="chk"><input type="radio" name="ipbshow" value="both"> Both</label></div>
 <p class="note" id="ipbmsg" aria-live="polite"></p>
 <div id="ipbout"></div>
-<p class="note"><span class="ipbkey" style="background:rgba(239,159,39,.62)"></span>Commanding ground <span class="ipbkey" style="background:rgba(29,158,117,.45)"></span>Screened or low-signature <span class="ipbkey" style="background:rgba(70,70,70,.45)"></span>Radio shadow <span class="ipbkey" style="background:rgba(127,119,221,.6)"></span>Built-up</p>
+<p class="note"><span class="ipbkey" style="background:rgba(239,159,39,.62)"></span>Commanding ground <span class="ipbkey" style="background:rgba(29,158,117,.45)"></span>Screened or low-signature <span class="ipbkey" style="background:rgba(70,70,70,.45)"></span>Radio shadow <span class="ipbkey" style="background:rgba(127,119,221,.6)"></span>Built-up<br>▲ phone or comms mast · ▲ in a ring: broadcast site · Ⓡ radar · Ⓐ airfield · red dashes: power line</p>
 </div>
 </div>
 

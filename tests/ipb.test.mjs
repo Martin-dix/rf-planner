@@ -108,3 +108,19 @@ test('built-up land cover shows as a busy EM area, only with real land cover', a
   await p.ipbRun();
   assert.equal(p.ipbRes.towns.length, 0, 'no land cover, no towns');
 });
+
+test('OpenStreetMap infrastructure is sorted into masts, broadcast, radar, airfields and power lines inside the area', () => {
+  const p = setup();
+  const ll = (x, y) => { const [lat, lon] = p.xy2ll(x, y); return { lat, lon }; };
+  const o = p.ipbOsmParse([
+    { type: 'node', id: 1, ...ll(10000, 10000), tags: { man_made: 'mast', 'tower:type': 'communication', 'communication:mobile_phone': 'yes' } },
+    { type: 'node', id: 2, ...ll(20000, 20000), tags: { man_made: 'mast', 'tower:type': 'broadcast', name: 'Hill TX', height: '250' } },
+    { type: 'way', id: 3, center: ll(30000, 30000), tags: { man_made: 'radome', name: 'Radar head' } },
+    { type: 'way', id: 4, center: ll(40000, 40000), tags: { aeroway: 'aerodrome', name: 'RAF Somewhere', 'aerodrome:type': 'military' } },
+    { type: 'node', id: 5, ...ll(-5000, 10000), tags: { man_made: 'mast', 'tower:type': 'communication' } }, // outside the area
+    { type: 'way', id: 6, tags: { power: 'line', voltage: '400000' }, geometry: [ll(50000, 10000), ll(50000, 20000)] },
+  ]);
+  assert.equal(o.tx.length, 1); assert.equal(o.bc.length, 1); assert.equal(o.rd.length, 1); assert.equal(o.af.length, 1);
+  assert.equal(o.bc[0].name, 'Hill TX'); assert.equal(o.af[0].mil, true);
+  near(o.plKm, 10, 0.2, 'power line length'); assert.equal(o.pl[0].kv, 400);
+});
