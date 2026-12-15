@@ -117,7 +117,8 @@
 <label>Band<select id="ipbband"><option value="vhf">VHF CNR</option><option value="hcdr">HCDR</option><option value="tb1">Trunk Band I</option><option value="tb3">Trunk Band III</option><option value="tb4">Trunk Band IV</option></select></label>
 <label>Mast (m)<input type="number" id="ipbmast" min="1" max="30" step="1" value="10"></label>
 </div>
-<div class="row"><button class="btn pri" id="ipbrun">Run EM IPB</button></div>
+<label class="chk"><input type="checkbox" id="ipbclut" checked> Include woods and buildings (land cover)</label>
+<div class="row"><button class="btn pri" id="ipbrun">Run EM IPB</button><button class="btn" id="ipbclear">Clear</button></div>
 <div class="ipbshow" role="radiogroup" aria-label="Show on map">Show on map
 <label class="chk"><input type="radio" name="ipbshow" value="plan" checked> Plan only</label>
 <label class="chk"><input type="radio" name="ipbshow" value="ipb"> EM IPB only</label>

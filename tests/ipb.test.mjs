@@ -66,3 +66,29 @@ test('EM IPB settings are saved with the plan; moving the area drops the shape',
   p.AO = { lat: 52, lon: -1, name: 'x' };
   assert.equal(p.ipbShape(), null);
 });
+
+test('woods screen the ground behind them from the threat, and only when woods are included', async () => {
+  const run = async clut => {
+    const p = setup({ thr: 'E', clut, shape: { t: 'rect', pts: [[45000, 40000], [58000, 40000], [58000, 60000], [45000, 60000]] } });
+    p.ipb.ao = p.aoSig();
+    p.elev.fill(0);
+    const T = p.T; // a 2 km belt of woods running north-south at x = 60-62 km, on flat ground
+    for (let r = 0; r < T; r++) for (let c = 600; c < 620; c++) p.clut[r * T + c] = 1;
+    await p.ipbRun();
+    return p.ipbRes;
+  };
+  const withW = await run(true), without = await run(false);
+  assert.ok(withW.areas.length >= 1, 'screened areas found behind the woods');
+  assert.equal(without.areas.length, 0, 'flat open ground hides nothing from the threat');
+});
+
+test('Clear resets the analysis but keeps band, mast and the woods setting', async () => {
+  const p = setup({ thr: 'E', band: 'hcdr', mast: 15, clut: false, shape: { t: 'circ', r: 5000, pts: [[80000, 75000], [85000, 80000], [80000, 85000], [75000, 80000]] } });
+  p.ipb.ao = p.aoSig();
+  await p.ipbRun();
+  assert.ok(p.ipbRes);
+  p.ipbClear();
+  assert.equal(p.ipbRes, null);
+  assert.equal(p.ipb.shape, null); assert.equal(p.ipb.thr, 'none'); assert.equal(p.ipb.show, 'plan'); assert.equal(p.ipb.ran, false);
+  assert.equal(p.ipb.band, 'hcdr'); assert.equal(p.ipb.mast, 15); assert.equal(p.ipb.clut, false);
+});
