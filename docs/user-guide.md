@@ -542,6 +542,33 @@ The HQ siting weights, rebro mast height and keep-away distance are set inside t
 
 To hide the real area of interest, centre the area away from it so it sits off-centre, or enter grid references rather than place names. Treat a copied plan as you would any document holding unit locations and frequencies.
 
+## Using it with no connection
+
+The planner saves itself on your device the first time you open it, so it opens and works without a connection afterwards. It also keeps the terrain, land cover and map tiles for the areas you have viewed, so those areas still load with no connection. **Settings › Offline use** shows how much is stored.
+
+**Install it as an app** (recommended on a laptop):
+
+- **Chrome or Edge:** tap **Install the app** in **Settings › Offline use**, or choose Install in the address bar or browser menu.
+- **iPhone or iPad (Safari):** tap Share, then **Add to Home Screen**.
+
+The app gets its own icon and window. It opens from the icon even after you close the browser or restart the device, and it doesn't need the browser to be open first. Your plans and stored areas stay on the device.
+
+**Before you go offline:** while you still have a connection, open the area you will work in and let the terrain finish loading. Zoom in on the map anywhere you want map detail, because only map tiles you have viewed are kept. Then save your plan to a file as a backup.
+
+**Without a connection:**
+
+- The top bar shows **OFFLINE**.
+- Everything that runs on the device works as normal: coverage, links, nets, trunk, EM IPB and saving.
+- Areas you haven't viewed before can't load. Place-name search, map tiles you haven't viewed, and OpenStreetMap masts and power lines for EM IPB also need a connection.
+
+**Keeping it:**
+
+- **Keep offline data** asks the browser not to clear the stored data when the device runs short of space. Installing usually does this for you.
+- Clearing your browsing data for the site, resetting the browser, or a work laptop that wipes the browser at logoff removes the app and its data. Keep your plans saved as files.
+- **Clear saved maps and terrain** frees the space. Your plan is not affected.
+
+**Updates** arrive by themselves: whenever the device is online, opening the planner fetches the latest version.
+
 ## How the predictions are made, and their limits
 
 The planner gives planning estimates, not guarantees. Confirm critical links on the ground before relying on them.
