@@ -135,6 +135,11 @@
 <p class="note">To download a different area without changing your plan, tap <b>Choose on map</b> and then <b>Download only</b>.</p>
 <p class="note" id="areadlmsg" aria-live="polite"></p>
 <ul class="res" id="offlist"></ul>
+<h2>Your own map data</h2>
+<p class="note">Import GeoTIFF files, for example from your geographic team: <b>elevation</b>, <b>clutter</b> (land cover classes) or <b>map</b> sheets. Where they cover the area they are used instead of the downloaded data, and maps appear as <b>Your map</b> in the base-map list. The files stay in this browser on this device and are never uploaded. Coordinate systems: WGS84 lat/long, UTM or British National Grid.</p>
+<div class="row"><button class="btn pri" id="impbtn">Import GeoTIFF files</button><input type="file" id="impfile" accept=".tif,.tiff,image/tiff" multiple hidden></div>
+<p class="note" id="impmsg" aria-live="polite"></p>
+<ul class="res" id="implist"></ul>
 <p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
 
 </div>
@@ -206,6 +211,8 @@
 <script src="js/layout.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/areas.js"></script>
+<script src="js/gtiff.js"></script>
+<script src="js/imports.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>

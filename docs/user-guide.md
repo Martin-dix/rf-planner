@@ -108,6 +108,22 @@ In the **Area** tab, centre the square in any of these ways:
 
 **Reload terrain** fetches the elevation again if a download failed.
 
+### Your own map data
+
+If you have elevation, clutter or maps as GeoTIFF files (for example from a military geographic team), the planner can use them in place of the free downloaded data. Go to **Area › Your own map data** and tap **Import GeoTIFF files** (or drop the files on the page). You can choose several at once, such as adjoining map sheets.
+
+- **What it reads:** GeoTIFF, including BigTIFF; uncompressed, LZW, Deflate, PackBits or JPEG compression; tiled or in strips, with or without overviews.
+- **Coordinate systems:** WGS84 latitude/longitude, UTM (WGS84 or ETRS89, north or south) and British National Grid. If a file uses anything else, the planner says which coordinate system it found, so you can ask for one of these.
+- **What each file is:** the planner works this out and shows it under **Use as**, which you can change:
+  - **Elevation:** heights in metres. Where it covers the area, it replaces the downloaded terrain. If it covers the whole area, nothing is downloaded at all, so it works with no connection.
+  - **Clutter:** land-cover classes. Tap **Match classes** and choose what each value in the file means (open ground, woods, built-up, water or shrubland). ESA WorldCover and CORINE codes are matched automatically, but check them. Clutter replaces the downloaded land cover where it covers.
+  - **Map:** a picture such as a 1:50 000 sheet. It appears as **Your map (imported)** in the base-map list, and the planner switches to it when you import one that covers the area. Where your sheets don't cover, the terrain shading shows instead.
+  - **Not used:** keeps the file but ignores it.
+- **The list** shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".
+- **Where several files overlap,** the finer one wins.
+
+The files are kept in this browser's private storage on this device. They are never uploaded, and they aren't put in plan files or area packs, so import them on each laptop that needs them. **Remove** deletes the copy. Check any handling rules for the data with whoever supplied it.
+
 ### EM IPB
 
 **EM IPB** (its own section, below Analyse; on a phone it is in More unless you put it on the tab bar) reads the ground for its electromagnetic significance before any stations are placed. It looks only at the terrain, not at your plan, and answers three questions: where is the commanding ground, where can a headquarters hide from the enemy's direction-finding, and where is radio dead ground.
@@ -574,6 +590,7 @@ The other laptop still needs the planner itself: either installed from the websi
 
 - The top bar shows **OFFLINE**.
 - Everything that runs on the device works as normal: coverage, links, nets, trunk, EM IPB and saving.
+- Your own imported map data works with no connection.
 - Areas you haven't viewed or downloaded can't load. EM IPB uses the masts and power lines saved with a downloaded area. Place-name search and map tiles you haven't viewed need a connection.
 
 **Keeping it:**
