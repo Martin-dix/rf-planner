@@ -228,7 +228,7 @@ Tap **Add a radio** to give a station more radios, for example an HQ on a comman
 
 Choose **Not linked** on either end to break the link. Changing a radio's band, removing it or deleting its station breaks its link too. Only linked radios count as a trunk link in the tools; plans made before this change are linked up automatically from their nets and frequencies.
 
-**Trunk frequencies (the Trunk section).** Each trunk link needs two frequencies: one for each direction. Open **Trunk**. **Check the trunk links** at the bottom opens Analyse › Trunk links.
+**Trunk frequencies (the Trunk section).** Each trunk link needs two frequencies: one for each direction. Open **Trunk**. It has two views, chosen at the top: **Frequencies** (below) and **Link check**, which checks that each link works (see Trunk links under the analysis tools).
 
 1. For each band you use, type or paste the frequencies you've been allocated, separated by commas or spaces. Values outside the band are left out, with a message.
 2. Check the two rules for each band. They start at the usual figures and can be changed:
@@ -292,7 +292,7 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 | Route | Does a moving station keep comms along its route, and where are the dead stretches? | A moving station; who it must stay in touch with |
 | Power advisor | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
 | Network | Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure? | The top HQ |
-| Trunk links | Does every trunk link work, what are the bearings at each end, and what are the lowest masts that make it work? | Highest mast allowed (18 m by default) |
+| Trunk links | (In Trunk › Link check, not Analyse.) Does every trunk link work, what are the bearings at each end, and what are the lowest masts that make it work? | Highest mast allowed (18 m by default) |
 | Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
 | Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
 
@@ -323,14 +323,14 @@ To look at one net on its own, choose it in the **Net** list. A VHF net from the
 
 Both views warn about a rebro with two radios on the same sub-net or frequency (it can't retransmit on the frequency it is receiving), and the whole-net view about a sub-net that no member can get out of. The Frequencies tool warns about same-frequency rebros too.
 
-**Trunk links.** Lists every trunk link (two trunk radios linked with **Links to**), by Link ID, numbered on the map and coloured green, amber or red. For each link it gives:
+**Trunk links.** Open **Trunk** and tap **Link check** at the top. It lists every trunk link (two trunk radios linked with **Links to**), by Link ID, numbered on the map and coloured green, amber or red. For each link it gives:
 
 - whether it works now: the probability and margin, and how much of the first Fresnel zone is clear at the worst point (60% is the rule for a reliable link);
 - the mast heights now, flagging any above the limit;
 - the bearing from each end to the other, in degrees true and on the OS or UTM grid, and a warning if a dish is pointing outside its beam;
 - the **lowest masts that work**: the smallest pair of heights, up to the limit you set (18 m by default), that gives a good link with 60% Fresnel clearance. If 60% cannot be reached it gives the lowest masts that are still good, and if nothing up to the limit works it says so: use a relay node or move one end to higher ground.
 
-Tap **Set these masts** to apply the heights to that link, or **Set lowest masts on every link** for all of them. This also lowers masts that are higher than they need to be, which shrinks the enemy's intercept footprint. **Path profile** opens the full profile for that link.
+Tap **Set these masts** to apply the heights to that link, or **Set lowest masts on every link** for all of them. This also lowers masts that are higher than they need to be, which shrinks the enemy's intercept footprint. **Path profile** opens the full profile for that link in Analyse.
 
 **Relay finder.** On any trunk link that does not work, tap **Find a relay site**. The planner searches the ground around the link (up to 30% of its length off the direct line, avoiding water and the last kilometre at each end) for places where a relay node would make both legs good with masts up to the limit, preferring sites with 60% Fresnel clearance on both legs. It shows up to five sites, spaced apart and numbered R1 to R5 on the map with the best drawn in. For each site it gives the grid reference, ground height and cover, the lowest masts and performance of each leg, and the bearings from the relay to both ends.
 

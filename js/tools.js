@@ -181,7 +181,7 @@ const setM=r=>{const a=byId(r.A.site.id)?.radios.find(x=>x.id===r.A.rid),b=byId(
 for(const b of $('out').querySelectorAll('[data-tlapply]'))b.onclick=()=>{setM(R[+b.dataset.tlapply]);save();renderList();analyse()};
 $('tlall')&&($('tlall').onclick=()=>{for(const r of R)if(r.fit)setM(r);save();renderList();analyse()});
 for(const b of $('out').querySelectorAll('[data-tlrelay]'))b.onclick=()=>{const r=R[+b.dataset.tlrelay];pick.tlr=`${r.A.rid}-${r.B.rid}`;save();analyse()};
-for(const b of $('out').querySelectorAll('[data-tlprof]'))b.onclick=()=>{const r=R[+b.dataset.tlprof];pick.pa=r.A.rid;pick.pb=r.B.rid;mode='prof';save();analyse()};}},
+for(const b of $('out').querySelectorAll('[data-tlprof]'))b.onclick=()=>{const r=R[+b.dataset.tlprof];pick.pa=r.A.rid;pick.pb=r.B.rid;mode=anMode='prof';save();if($('ctl').parentNode.id==='trhost')openTab('an');else analyse()};}},
 freq:{n:'Frequencies',ctl(){return `<div class="grid2">${nIn('coSep','Co-site separation needed (%)',.5)}${nIn('chW','Channel width (kHz)',.5)}</div>`},
 async run(g){ovOn=false;ovVal=null;legend();const iss=[...rebroDup()],ok=[],cw=set.chW/1000;
 for(const s of st.filter(fr)){const R0=s.radios;if(R0.length<2)continue;let bad=0;
