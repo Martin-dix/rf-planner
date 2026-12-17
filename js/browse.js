@@ -3,7 +3,7 @@
 const bv={on:false,z:6,cx:0,cy:0,km:50,drag:null,ptrs:new Map(),pinch:null,raf:0},btiles=new Map();
 const wpx=(lat,lon,z)=>[lon2t(lon,z)*256,lat2t(Math.max(-85,Math.min(85,lat)),z)*256];
 const wll=(x,y,z)=>[t2lat(y/256,z),t2lon(x/256,z)];
-function bLayer(){const L=LAYERS[set.layer];return L&&L.url?L:LAYERS.topo}
+function bLayer(){const L=LAYERS[set.layer==='imp'?'topo':set.layer];return L&&L.url?L:LAYERS.topo}
 function bTile(url){let t=btiles.get(url);if(!t){t={img:new Image(),ok:false};t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;bDraw()};t.img.src=url;btiles.set(url,t);if(btiles.size>600)btiles.delete(btiles.keys().next().value)}return t}
 // Corners (lat, lon) of a square area of side km centred on lat, lon, using the planner's own projection.
 function areaCorners(lat,lon,km){const sv={AO,AREA};AO={...AO,lat,lon};AREA=km*1000;try{return[[0,0],[AREA,0],[AREA,AREA],[0,AREA]].map(([x,y])=>xy2ll(x,y))}finally{AO=sv.AO;AREA=sv.AREA}}
