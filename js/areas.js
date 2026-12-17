@@ -8,7 +8,7 @@ function areasList(){try{const a=JSON.parse(localStorage.getItem(AREAS_KEY));ret
 function areasStore(a){try{localStorage.setItem(AREAS_KEY,JSON.stringify(a))}catch(e){}}
 const areaOsmUrl=id=>`${location.origin}/_area/${id}/osm.json`;
 const areaTerr=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-const areaLC=(z,x,y)=>`https://services.terrascope.be/wmts/v2?layer=WORLDCOVER_2021_MAP&style=&tilematrixset=EPSG%3A3857&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=EPSG%3A3857%3A${z}&TileCol=${x}&TileRow=${y}`;
+const areaLC=(z,x,y)=>LC_URL(z,x,y);
 // The same tiles loadTerrain and lcFromWMTS ask for, for an area of any centre and size.
 function areaTiles(lat,lon,km){const c=areaCorners(lat,lon,km),la=c.map(p=>p[0]),lo=c.map(p=>p[1]),S=km*1000,urls=[];
 const add=(z,f)=>{const x0=Math.floor(lon2t(Math.min(...lo),z)),x1=Math.floor(lon2t(Math.max(...lo),z)),y0=Math.floor(lat2t(Math.max(...la),z)),y1=Math.floor(lat2t(Math.min(...la),z));for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)urls.push(f(z,x,y))};

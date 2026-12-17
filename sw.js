@@ -18,7 +18,7 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{const keep=new Set([
 function kind(u){const h=u.hostname;
 if(u.origin===self.location.origin)return'app';
 if(h==='s3.amazonaws.com'&&u.pathname.startsWith('/elevation-tiles-prod/'))return DATA.terrain;
-if(h==='services.terrascope.be')return DATA.terrain;
+if(h==='services.terrascope.be'||h==='mapproxy.terrascope.be'||h==='wmts.terrascope.be')return DATA.terrain;
 if(/(^|\.)tile\.opentopomap\.org$|^tile\.openstreetmap\.org$|(^|\.)eox\.at$|^s2maps\.eu$|arcgisonline\.com$/.test(h))return DATA.map;
 if(h==='fonts.googleapis.com'||h==='fonts.gstatic.com'||h==='cdn.jsdelivr.net')return DATA.lib;
 return null}
