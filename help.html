@@ -46,7 +46,11 @@
 </tr>
 <tr>
 <td>Nets</td>
-<td>Your frequency plan: VHF nets with Main, Alt and sub-net frequencies, and trunk frequencies with automatic assignment</td>
+<td>Your VHF frequency plan: nets with Main, Alt and sub-net frequencies</td>
+</tr>
+<tr>
+<td>Trunk</td>
+<td>Trunk frequency lists for Bands I, III and IV, automatic assignment to every trunk link, and the links table</td>
 </tr>
 <tr>
 <td>Analyse</td>
@@ -61,8 +65,12 @@
 <td>Choose the area and its size, and load its terrain and land cover</td>
 </tr>
 <tr>
+<td>Data</td>
+<td>Install the app, offline areas and area packs, and your own map data (GeoTIFF)</td>
+</tr>
+<tr>
 <td>Settings</td>
-<td>Planning assumptions, grid style, colours, the phone tab bar, and saving or clearing the plan</td>
+<td>Planning assumptions, grid style, colours, and saving or clearing the plan (on a phone, also the tab bar)</td>
 </tr>
 <tr>
 <td>Help</td>
@@ -150,7 +158,7 @@
 <p><strong>Moving an existing plan.</strong> If you already have stations, they stay at their real positions when you move the area, so some may end up outside it. Tick <strong>Bring the plan with the area</strong> to keep the layout and shift every station, phase position and route with it.</p>
 <p><strong>Reload terrain</strong> fetches the elevation again if a download failed.</p>
 <h3 id="h-your-own-map-data">Your own map data</h3>
-<p>If you have elevation, clutter or maps as GeoTIFF files (for example from a military geographic team), the planner can use them in place of the free downloaded data. Go to <strong>Area › Your own map data</strong> and tap <strong>Import GeoTIFF files</strong> (or drop the files on the page). You can choose several at once, such as adjoining map sheets.</p>
+<p>If you have elevation, clutter or maps as GeoTIFF files (for example from a military geographic team), the planner can use them in place of the free downloaded data. Go to <strong>Data › Your own map data</strong> and tap <strong>Import GeoTIFF files</strong> (or drop the files on the page). You can choose several at once, such as adjoining map sheets.</p>
 <ul>
 <li><strong>What it reads:</strong> GeoTIFF, including BigTIFF; uncompressed, LZW, Deflate, PackBits or JPEG compression; tiled or in strips, with or without overviews.</li>
 <li><strong>Coordinate systems:</strong> WGS84 latitude/longitude, UTM (WGS84 or ETRS89, north or south) and British National Grid. If a file uses anything else, the planner says which coordinate system it found, so you can ask for one of these.</li>
@@ -323,7 +331,7 @@
 <li>the far end's <strong>Rx</strong> is this end's <strong>Tx</strong>, and the other way round.</li>
 </ul>
 <p>Choose <strong>Not linked</strong> on either end to break the link. Changing a radio's band, removing it or deleting its station breaks its link too. Only linked radios count as a trunk link in the tools; plans made before this change are linked up automatically from their nets and frequencies.</p>
-<p><strong>Trunk frequencies (Nets › Trunk).</strong> Each trunk link needs two frequencies: one for each direction. Open <strong>Nets</strong> and choose <strong>Trunk</strong>.</p>
+<p><strong>Trunk frequencies (the Trunk section).</strong> Each trunk link needs two frequencies: one for each direction. Open <strong>Trunk</strong>. <strong>Check the trunk links</strong> at the bottom opens Analyse › Trunk links.</p>
 <ol>
 <li>For each band you use, type or paste the frequencies you've been allocated, separated by commas or spaces. Values outside the band are left out, with a message.</li>
 <li>Check the two rules for each band. They start at the usual figures and can be changed:</li>
@@ -980,24 +988,24 @@
 </table></div>
 <p>To hide the real area of interest, centre the area away from it so it sits off-centre, or enter grid references rather than place names. Treat a copied plan as you would any document holding unit locations and frequencies.</p>
 <h2 id="h-using-it-with-no-connection">Using it with no connection</h2>
-<p>The planner saves itself on your device the first time you open it, so it opens and works without a connection afterwards. It also keeps the terrain, land cover and map tiles for the areas you have viewed, so those areas still load with no connection. <strong>Settings › Offline use</strong> shows how much is stored.</p>
+<p>The planner saves itself on your device the first time you open it, so it opens and works without a connection afterwards. It also keeps the terrain, land cover and map tiles for the areas you have viewed, so those areas still load with no connection. <strong>Data › The app</strong> shows how much is stored.</p>
 <p><strong>Install it as an app</strong> (recommended on a laptop):</p>
 <ul>
-<li><strong>Chrome or Edge:</strong> tap <strong>Install the app</strong> in <strong>Settings › Offline use</strong>, or choose Install in the address bar or browser menu.</li>
+<li><strong>Chrome or Edge:</strong> tap <strong>Install the app</strong> in <strong>Data › The app</strong>, or choose Install in the address bar or browser menu.</li>
 <li><strong>iPhone or iPad (Safari):</strong> tap Share, then <strong>Add to Home Screen</strong>.</li>
 </ul>
 <p>The app gets its own icon and window. It opens from the icon even after you close the browser or restart the device, and it doesn't need the browser to be open first. Your plans and stored areas stay on the device.</p>
-<p><strong>Offline areas</strong> (in the <strong>Area</strong> section) make sure a whole area is on the device, not just what you happened to view:</p>
+<p><strong>Offline areas</strong> (in the <strong>Data</strong> section) make sure a whole area is on the device, not just what you happened to view:</p>
 <ul>
 <li><strong>Download this area</strong> saves the terrain and land cover for the current area, and (if ticked) the masts, power lines, airfields and radars that EM IPB shows. The button shows the rough size first: about 9 MB for a 50 km or 100 km area.</li>
-<li>To save a different area without changing your plan, tap <strong>Choose on map</strong>, move the square, then <strong>Download only</strong>. It is named after the nearest town.</li>
+<li>To save a different area without changing your plan, tap <strong>Download another area…</strong>, move the square, then <strong>Download only</strong>. It is named after the nearest town.</li>
 <li>Each saved area is listed with its size and date. <strong>Use</strong> makes it the planner's area; <strong>Load</strong> reloads it if it is already the area but its terrain hasn't loaded; <strong>Retry</strong> fetches any tiles that failed; <strong>Delete</strong> removes it (tiles another area also uses are kept).</li>
-<li>Downloaded areas are kept until you delete them. <strong>Clear saved maps and terrain</strong> in Settings doesn't touch them.</li>
+<li>Downloaded areas are kept until you delete them. <strong>Clear saved maps and terrain</strong> (in Data › The app) doesn't touch them.</li>
 </ul>
 <p><strong>Moving an area to another laptop</strong> (including one that never goes online):</p>
 <ol>
 <li>On the connected device, download the area, then tap <strong>Export pack</strong>. It saves one file, for example <em>Salisbury Plain area.rfarea</em>, with the terrain, land cover, infrastructure and any map tiles you have viewed there. Copy it to a USB stick.</li>
-<li>On the other laptop, open the planner, go to <strong>Area › Import area pack</strong> (or drop the file on the page), then tap <strong>Use</strong>.</li>
+<li>On the other laptop, open the planner, go to <strong>Data › Import area pack</strong> (or drop the file on the page), then tap <strong>Use</strong>.</li>
 <li>Open or copy your plan file across the same way. The pack holds only map data, never your plan.</li>
 </ol>
 <p>The other laptop still needs the planner itself: either installed from the website while it was once online, or the portable version.</p>

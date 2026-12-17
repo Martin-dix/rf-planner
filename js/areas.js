@@ -79,16 +79,17 @@ areasList().map(a=>`<li><span><b>${esc(a.name)}</b>${areaInUse(a)?' <span class=
 $('areaname').addEventListener('input',e=>{e.target.dataset.typed=1});
 $('areadl').addEventListener('click',()=>{const here=areasList().find(areaInUse);areaDownload({id:here&&here.id,lat:AO.lat,lon:AO.lon,km:AREA/1000,name:$('areaname').value.trim()||AO.name||'',osm:$('areaosm').checked})});
 $('areaimp').addEventListener('click',()=>$('areafile').click());
+$('dlbrowse').addEventListener('click',()=>$('browsebtn').click());
 $('areafile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)await areaImport(f)});
 $('offlist').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b)return;const k=b.dataset.ar,id=b.dataset.id,a=areasList().find(q=>q.id===id);
 if(k==='stop'&&areaJob)areaJob.stop=true;else if(k==='use')areaUse(id);else if(k==='exp')areaExport(id);
 else if(k==='retry'&&a)areaDownload({id,lat:a.lat,lon:a.lon,km:a.km,name:a.name,osm:a.osm||$('areaosm').checked});
 else if(k==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},4000);return}areaDelete(id)}});
 // Choose on map › Download only: save the area under the square without changing the plan's area.
-$('bdl').addEventListener('click',async()=>{const[lat,lon]=wll(bv.cx,bv.cy,bv.z),km=bv.km;closeBrowse();openTab('ter');$('areadlmsg').textContent='Starting the download…';
+$('bdl').addEventListener('click',async()=>{const[lat,lon]=wll(bv.cx,bv.cy,bv.z),km=bv.km;closeBrowse();openTab('data');$('areadlmsg').textContent='Starting the download…';
 areaDownload({lat,lon,km,name:await areaPlaceName(lat,lon),osm:$('areaosm').checked})});
 // A name for an area chosen on the map: the nearest town from OpenStreetMap (only the centre is sent), else its position.
 async function areaPlaceName(lat,lon){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`),a=((await r.json()).address)||{};return String(a.city||a.town||a.village||a.county||a.state||'').slice(0,40)}catch(e){return''}}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='ter')areasRender()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='data')areasRender()});
 {const t0=terrainChanged;terrainChanged=function(...a){const r=t0.apply(this,a);areasRender();return r}}
 areasRender();
