@@ -45,14 +45,15 @@ towns.sort((a,b)=>b.km2-a.km2);towns.length=Math.min(towns.length,5);for(const t
 const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getContext('2d'),im=g.createImageData(nx,ny);for(let k=0;k<N;k++){const col=IPB_COL[U[k]?4:cls[k]];if(!col)continue;im.data.set([col[0],col[1],col[2],Math.round(col[3]*255)],k*4)}g.putImageData(im,0,0);
 const n=k=>[...cls].filter(v=>v===k).length*step*step/1e6;
 ipbRes={x0,y0,step,nx,ny,V,C,cls,U,sites,areas,towns,tb,km:{c:n(1),s:n(2),d:n(3),u:U.reduce((s,v)=>s+v,0)*step*step/1e6,all:vals.length*step*step/1e6},sig:ipbSig()};ipbImg=c;ipbBusy=0;ipb.ran=true;ipb.ao=aoSig();save();
-showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw();ipbNameTowns(ipbRes);ipbOsmLoad(ipbRes)}
+showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw();const R0=ipbRes;ipbOsmLoad(R0).finally(()=>ipbNameTowns(R0))}
 const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut||ipbLC()?clutSig():0]);
 // Real land cover is loaded (built-up ground can only be found from that).
 function ipbLC(){return +set.clut<0&&lcState==='ok'}
 const ipbNk=t=>{const[la,lo]=xy2ll(t.x,t.y);return la.toFixed(2)+','+lo.toFixed(2)};
-// Names the built-up areas from OpenStreetMap (one request a second, as Nominatim asks). Only town positions are sent.
+// Names any built-up areas still unnamed (OpenStreetMap places off, or none near) with Nominatim, one request a second as it asks.
+// Only town positions are sent. Asks at town level and never uses council or district names.
 async function ipbNameTowns(R){for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
-try{const[la,lo]=xy2ll(t.x,t.y),r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}`);const a=(await r.json()).address||{};t.name=String(a.city||a.town||a.village||a.suburb||a.municipality||'').slice(0,40);ipbNames.set(k,t.name)}catch(e){return}
+try{const[la,lo]=xy2ll(t.x,t.y),r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}`);const a=(await r.json()).address||{};t.name=String(a.town||a.city||a.village||a.suburb||a.hamlet||'').slice(0,40);ipbNames.set(k,t.name)}catch(e){return}
 if(ipbRes!==R)return;ipbPanel();draw();await new Promise(r=>setTimeout(r,1100))}}
 const townName=(t,i)=>t.name||`Built-up ${i+1}`;
 // Changes when the land cover changes (loaded, failed, or a fixed clutter type picked in Settings).
@@ -125,22 +126,28 @@ function ipbClutTxt(){return !ipb.clut?'Terrain only: woods and buildings not co
 // ---------- civilian infrastructure from OpenStreetMap ----------
 // Transmitter masts (phone and other comms), broadcast sites, radar sites, airfields and high-voltage power lines (100 kV and up).
 // Fetched once per analysis box through the Overpass API; only the box is sent. OpenStreetMap is incomplete, especially for phone masts.
+// Place types used to name built-up areas, largest first: a town beats a village, a village beats a suburb of a town.
+const IPB_PLR={city:3,town:3,village:2,suburb:1};
+// Names each built-up area after the most important town or village near its middle, from the OpenStreetMap places just loaded.
+// Search radius grows with the area's size (about 4.4 km for a 23 km² town), and is at least 2 km.
+function ipbPlaceName(t,pc){const r=Math.max(2000,600*Math.sqrt(t.km2)+1500);let b=null;for(const p of pc||[]){const d=Math.hypot(p.x-t.x,p.y-t.y);if(d>r)continue;if(!b||p.r>b.r||p.r===b.r&&d<b.d)b={...p,d}}return b?b.name:''}
+function ipbOsmNames(R){const o=R&&R.osm;if(!o||o.st!=='ok'||!o.pc)return;for(const t of R.towns||[]){const n=ipbPlaceName(t,o.pc);if(n){t.name=n;t.nm='osm';ipbNames.set(ipbNk(t),n)}}}
 const ipbOsmCache=new Map(),IPB_OSMC={tx:'#534ab7',bc:'#26215c',rd:'#993c1d',af:'#185fa5',pl:'#a32d2d'};
 const ipbOsmKey=()=>{const[x0,y0,x1,y1]=ipbBox();return[aoSig(),x0,y0,x1,y1].map(v=>typeof v==='number'?Math.round(v):v).join('|')};
-async function ipbOsmLoad(R){if(!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbPanel();draw();return}
+async function ipbOsmLoad(R){if(!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbOsmNames(R);ipbPanel();draw();return}
 R.osm={st:'loading'};ipbPanel();const[x0,y0,x1,y1]=ipbBox(),c=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>xy2ll(x,y)),bb=[Math.min(...c.map(q=>q[0])),Math.min(...c.map(q=>q[1])),Math.max(...c.map(q=>q[0])),Math.max(...c.map(q=>q[1]))].map(v=>v.toFixed(4)).join(',');
 let j,saved=null;const la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo)];
 // With no connection, or if OpenStreetMap doesn't answer, use a downloaded offline area that covers the analysis box.
 const fromArea=async()=>{saved=typeof areaOsmFor==='function'?await areaOsmFor(box):null;return saved?{elements:saved.elements}:null};
 try{if(navigator.onLine===false&&(j=await fromArea()))throw 0;const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(ipbOsmQuery(bb)),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
 catch(e){if(e!==0&&!(j=await fromArea())){R.osm={st:'fail',err:String(e.message||e)};if(ipbRes===R){ipbPanel();draw()}return}}
-const o=ipbOsmParse(j.elements||[]);if(saved)o.from=saved.name;ipbOsmCache.set(key,o);R.osm=o;if(ipbRes===R){ipbPanel();draw()}}
-// The Overpass query for masts, radars, airfields and power lines in a box ("south,west,north,east").
-function ipbOsmQuery(bb){return `[out:json][timeout:60];(nwr["man_made"~"^(mast|tower|communications_tower)$"]["tower:type"~"communication|broadcast|radar"](${bb});node["communication:mobile_phone"="yes"](${bb});nwr["man_made"~"^(radar|radome)$"](${bb});nwr["aeroway"="aerodrome"](${bb}););out center tags;way["power"="line"]["voltage"~"^[1-9][0-9]{5}"](${bb});out tags geom;`}
-function ipbOsmParse(E){const o={st:'ok',tx:[],bc:[],rd:[],af:[],pl:[],plKm:0},seen=new Set(),[bx0,by0,bx1,by1]=ipbBox(),inA=(x,y)=>x>=bx0&&x<=bx1&&y>=by0&&y<=by1&&ipbIn(x,y);
+const o=ipbOsmParse(j.elements||[]);if(saved)o.from=saved.name;ipbOsmCache.set(key,o);R.osm=o;ipbOsmNames(R);if(ipbRes===R){ipbPanel();draw()}}
+// The Overpass query for masts, radars, airfields, power lines and town and village names in a box ("south,west,north,east").
+function ipbOsmQuery(bb){return `[out:json][timeout:60];(nwr["man_made"~"^(mast|tower|communications_tower)$"]["tower:type"~"communication|broadcast|radar"](${bb});node["communication:mobile_phone"="yes"](${bb});nwr["man_made"~"^(radar|radome)$"](${bb});nwr["aeroway"="aerodrome"](${bb});node["place"~"^(city|town|village|suburb)$"]["name"](${bb}););out center tags;way["power"="line"]["voltage"~"^[1-9][0-9]{5}"](${bb});out tags geom;`}
+function ipbOsmParse(E){const o={st:'ok',tx:[],bc:[],rd:[],af:[],pl:[],plKm:0,pc:[]},seen=new Set(),[bx0,by0,bx1,by1]=ipbBox(),inA=(x,y)=>x>=bx0&&x<=bx1&&y>=by0&&y<=by1&&ipbIn(x,y);
 for(const e of E){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
 if(e.type==='way'&&t.power==='line'&&Array.isArray(e.geometry)){const pts=e.geometry.map(g=>ll2xy(g.lat,g.lon));let km=0;for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]];if(inA((a[0]+b[0])/2,(a[1]+b[1])/2))km+=Math.hypot(b[0]-a[0],b[1]-a[1])/1000}if(km>0){o.pl.push({pts,kv:Math.round((parseInt(t.voltage)||0)/1000)});o.plKm+=km}continue}
-if(!isFinite(la)||!isFinite(lo))continue;const[x,y]=ll2xy(la,lo);if(!inA(x,y))continue;const id=e.type+e.id;if(seen.has(id))continue;seen.add(id);const name=String(t.name||t.operator||'').slice(0,50);
+if(!isFinite(la)||!isFinite(lo))continue;const[x,y]=ll2xy(la,lo);if(t.place&&!t.aeroway&&!t.man_made){if(t.name&&IPB_PLR[t.place])o.pc.push({x,y,name:String(t.name).slice(0,40),r:IPB_PLR[t.place]});continue}if(!inA(x,y))continue;const id=e.type+e.id;if(seen.has(id))continue;seen.add(id);const name=String(t.name||t.operator||'').slice(0,50);
 if(t.aeroway==='aerodrome'){o.af.push({x,y,name:name||'Airfield',mil:/military/.test(t['aerodrome:type']||'')||t.military==='airfield'||/^(RAF|AAC)\b/.test(t.name||''),icao:t.icao||''});continue}
 const ty=t['tower:type']||'';if(/radar/.test(ty)||/^(radar|radome)$/.test(t.man_made)){o.rd.push({x,y,name});continue}
 if(/broadcast/.test(ty)||t['communication:television']==='yes'||t['communication:radio']==='yes'){o.bc.push({x,y,name,h:parseFloat(t.height)||0});continue}

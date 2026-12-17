@@ -59,7 +59,7 @@ try{showStatus('Loading land cover from the WorldCover files…');const g=await 
 for(let k=0;k<T*T;k++){if(LA[k]<a||LA[k]>=a+3||LO[k]<o||LO[k]>=o+3){px[k]=NaN;continue}const[x,y]=gtPix(g,LA[k],LO[k]);px[k]=x;py[k]=y}
 const v=await gtSample(g,L,px,py);for(let k=0;k<T*T;k++)if(v[k]>0)arr[k]=v[k];got++}catch(e){why.push(netWhy(e))}}
 if(!got)throw new Error('the WorldCover files could not be read ('+[...new Set(why)].join('; ')+')');return arr}
-async function lcFromOSM(){if(AREA>100000)throw new Error('OpenStreetMap land cover is only used for areas up to 100 km');const[s,w,n,e]=aoBox(),bb=`(${s},${w},${n},${e})`,lu='["landuse"~"^(forest|residential|industrial|commercial|retail)$"]',na='["natural"~"^(wood|water|scrub)$"]';
+async function lcFromOSM(){if(AREA>100000)throw new Error('OpenStreetMap land cover is only used for areas up to 100 × 100 km');const[s,w,n,e]=aoBox(),bb=`(${s},${w},${n},${e})`,lu='["landuse"~"^(forest|residential|industrial|commercial|retail)$"]',na='["natural"~"^(wood|water|scrub)$"]';
 const q=`[out:json][timeout:120];(way${lu}${bb};way${na}${bb};relation${lu}${bb};relation${na}${bb};);out geom qt;`;showStatus('Loading land cover from OpenStreetMap…');
 const ask=()=>fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});let r=await ask();
 if(r.status===429||r.status===504){showStatus('OpenStreetMap is busy; trying again in a few seconds…');await new Promise(z=>setTimeout(z,6000));r=await ask()}

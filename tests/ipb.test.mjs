@@ -124,3 +124,23 @@ test('OpenStreetMap infrastructure is sorted into masts, broadcast, radar, airfi
   assert.equal(o.bc[0].name, 'Hill TX'); assert.equal(o.af[0].mil, true);
   near(o.plKm, 10, 0.2, 'power line length'); assert.equal(o.pl[0].kv, 400);
 });
+
+test('built-up areas are named after the main town near them, not a council district, and a far place is not used', () => {
+  const p = setup();
+  const ll = (x, y) => { const [lat, lon] = p.xy2ll(x, y); return { lat, lon }; };
+  const o = p.ipbOsmParse([
+    { type: 'node', id: 1, ...ll(52500, 21000), tags: { place: 'suburb', name: 'Brighton Hill' } },   // nearer, but only a suburb
+    { type: 'node', id: 2, ...ll(53500, 22500), tags: { place: 'town', name: 'Basingstoke' } },
+    { type: 'node', id: 3, ...ll(51000, 20000), tags: { place: 'village', name: 'Kempshott' } },
+    { type: 'node', id: 4, ...ll(80000, 80000), tags: { place: 'town', name: 'Far Town' } },
+    { type: 'node', id: 5, ...ll(80500, 80000), tags: { place: 'hamlet', name: 'Tiny' } },             // hamlets are not used
+  ]);
+  assert.equal(o.pc.map(q => q.name).sort().join('|'), 'Basingstoke|Brighton Hill|Far Town|Kempshott');
+  assert.equal(o.tx.length + o.bc.length + o.rd.length + o.af.length, 0, 'places are not infrastructure');
+  assert.equal(p.ipbPlaceName({ x: 52000, y: 21500, km2: 12 }, o.pc), 'Basingstoke');
+  assert.equal(p.ipbPlaceName({ x: 30000, y: 60000, km2: 2 }, o.pc), '', 'nothing near: left for the fallback');
+  const R = { osm: o, towns: [{ x: 52000, y: 21500, km2: 12, name: 'Basingstoke and Deane' }, { x: 30000, y: 60000, km2: 2, name: '' }] };
+  p.ipbOsmNames(R);
+  assert.equal(R.towns[0].name, 'Basingstoke'); assert.equal(R.towns[1].name, '');
+  assert.match(p.ipbOsmQuery('1,2,3,4'), /node\["place"~"\^\(city\|town\|village\|suburb\)\$"\]\["name"\]\(1,2,3,4\)/);
+});
