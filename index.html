@@ -124,9 +124,17 @@
 <label>Area size<select id="areasize"><option value="50">50 × 50 km (50 m terrain grid)</option><option value="100">100 × 100 km (100 m grid)</option><option value="200">200 × 200 km (200 m grid)</option><option value="300">300 × 300 km (300 m grid)</option></select></label>
 <label>Place name, grid reference (e.g. SU 123 456 or 30U XC 12345 67890) or "lat, lon"<input id="areain" placeholder="Salisbury Plain"></label>
 <div class="row"><button class="btn pri" id="areago">Centre area here</button><button class="btn" id="browsebtn">Choose on map</button><button class="btn" id="areahere">Centre on last map tap</button><button class="btn" id="areagps">Use my location</button></div>
-<label class="row" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="keeplayout" style="width:22px;min-height:22px"> Bring the plan with the area (keeps the layout; otherwise stations stay at their real positions)</label>
+<label class="row" style="display:flex;flex-wrap:nowrap;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="keeplayout" style="width:22px;min-height:22px"> Bring the plan with the area (keeps the layout; otherwise stations stay at their real positions)</label>
 <p id="areamsg" class="note"></p><p id="lcmsg" class="note"></p><ul id="arealist" class="res"></ul>
 <div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
+<h2>Offline areas</h2>
+<p class="note">Saves the whole area's <b>elevation (terrain heights)</b> and <b>land cover</b> (woods, built-up, water) on this device, so coverage, links and EM IPB work with no connection. You can also move an area to another device as a pack file, for example on a USB stick.</p>
+<label>Name for the download<input id="areaname" maxlength="40" placeholder="Salisbury Plain"></label>
+<label class="chk"><input type="checkbox" id="areaosm" checked> Include masts, power lines, airfields and radars (OpenStreetMap)</label>
+<div class="row"><button class="btn pri" id="areadl">Download this area</button><button class="btn" id="areaimp">Import area pack</button><input type="file" id="areafile" accept=".rfarea" hidden></div>
+<p class="note">To download a different area without changing your plan, tap <b>Choose on map</b> and then <b>Download only</b>.</p>
+<p class="note" id="areadlmsg" aria-live="polite"></p>
+<ul class="res" id="offlist"></ul>
 <p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
 
 </div>
@@ -158,7 +166,7 @@
 </section>
 
 <section id="mapcol">
-<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div id="bwrap" hidden><canvas id="bmap" aria-label="World map: drag to move, the red square is the area that will be loaded"></canvas><div class="bbar"><div class="row" style="margin:0;flex-wrap:nowrap"><select id="bsize" aria-label="Area size"><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="300">300 km</option></select><button class="btn pri" id="bset">Set area here</button><button class="btn" id="bcancel">Cancel</button></div><label class="chk"><input type="checkbox" id="bkeep"> Bring the plan with the area</label><p class="note" id="bctr"></p><p class="note bhelp">Drag the map to put the red square where you want the area. Scroll or pinch to zoom. The blue dashed square is the current area.</p></div><div class="zb bzb"><button class="btn" id="bzin" aria-label="Zoom in">+</button><button class="btn" id="bzout" aria-label="Zoom out">−</button></div></div><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button><button class="btn mob-only" id="mloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div></div><div class="row" id="layerrow" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label><button class="btn" id="browsebtn2" style="align-self:flex-end">Move area on map</button></div>
+<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div id="bwrap" hidden><canvas id="bmap" aria-label="World map: drag to move, the red square is the area that will be loaded"></canvas><div class="bbar"><div class="row" style="margin:0;flex-wrap:nowrap"><select id="bsize" aria-label="Area size"><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="300">300 km</option></select><button class="btn pri" id="bset">Set area here</button><button class="btn" id="bdl">Download only</button><button class="btn" id="bcancel">Cancel</button></div><label class="chk"><input type="checkbox" id="bkeep"> Bring the plan with the area</label><p class="note" id="bctr"></p><p class="note bhelp">Drag the map to put the red square where you want the area. Scroll or pinch to zoom. The blue dashed square is the current area.</p></div><div class="zb bzb"><button class="btn" id="bzin" aria-label="Zoom in">+</button><button class="btn" id="bzout" aria-label="Zoom out">−</button></div></div><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button><button class="btn mob-only" id="mloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div></div><div class="row" id="layerrow" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label><button class="btn" id="browsebtn2" style="align-self:flex-end">Move area on map</button></div>
 <div id="mtbar" class="modes" role="toolbar" aria-label="Map tools"></div><div id="mtp" class="mtp" hidden></div>
 </section>
 
@@ -197,6 +205,7 @@
 <script src="js/mobile.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/offline.js"></script>
+<script src="js/areas.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>
