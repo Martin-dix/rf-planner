@@ -24,10 +24,10 @@ $('installbtn').hidden=!OFF.prompt||inst;
 $('installhow').textContent=inst?'':OFF.prompt?'Installing adds RF Planner to your desktop or home screen, in its own window.':offIOS?'To install on iPhone or iPad: tap Share, then Add to Home Screen.':'To install: choose Install in the browser’s address bar or menu (Chrome and Edge).';
 let pers=null;try{if(navigator.storage&&navigator.storage.persisted)pers=await navigator.storage.persisted()}catch(e){}
 $('persistbtn').hidden=!(navigator.storage&&navigator.storage.persist)||pers===true;
-let t='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();t=`Stored on this device: ${offMB(e.usage||0)} of about ${offMB(e.quota||0)} available.`}}catch(e){}
+let t='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();t=`Stored on this device: ${offMB(e.usage||0)}. The browser lets this site use up to about ${offMB(e.quota||0)} here (its own limit, worked out from the disk, not the disk's free space).`}}catch(e){}
 const n=ctl?await swAsk({t:'count'}):null,saved=n?(n['rf-terrain']||0)+(n['rf-map']||0):0;
 if(n)t+=` Saved: ${n['rf-terrain']||0} terrain and land-cover tiles and ${n['rf-map']||0} map tiles. Areas you have already viewed open again with no connection.`;
 if(pers===true)t+=' The browser will keep this data until you clear it.';else if(pers===false&&ctl)t+=' The browser may clear it if the device runs short of space: Keep offline data asks it not to.';
 $('storestate').textContent=t;$('clearstore').hidden=!saved}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='set')offRender()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='data')offRender()});
 addEventListener('online',offRender);addEventListener('offline',offRender);

@@ -101,7 +101,7 @@ $('implist').addEventListener('change',e=>{const k=e.target.closest('[data-ik]')
 if(k)impSet(k.dataset.ik,{kind:k.value});else if(v){const f=impList().find(q=>q.id===v.dataset.iv);if(f)impSet(f.id,{cls:{...f.cls,[v.dataset.v]:+v.value},known:f.known})}});
 $('implist').addEventListener('click',e=>{const c=e.target.closest('[data-ic]'),r=e.target.closest('[data-ir]');if(c){impOpenCls=impOpenCls===c.dataset.ic?null:c.dataset.ic;impRender()}
 else if(r){if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Tap again to remove';setTimeout(()=>{if(r.isConnected){delete r.dataset.sure;r.textContent='Remove'}},4000);return}impRemove(r.dataset.ir)}});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='ter')impRender()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='data')impRender()});
 // A plan saved with "Your map" opened on a laptop without the map falls back to the topographic map.
 {const ap0=apply;apply=function(...a){const r=ap0.apply(this,a);if(set.layer==='imp'&&!impList().some(f=>f.kind==='map'))set.layer='topo';return r}}
 impLayers();impRender();
