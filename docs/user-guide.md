@@ -72,7 +72,7 @@ The chosen section opens in the panel beside the icons. On a wide screen (about 
 
 On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom.
 
-- **Tab bar** along the bottom: four sections, then **More**. They start as **Map** (the map tools), **Stations**, **Nets** and **Analyse**. To choose your own, go to **Settings › Display › Phone tab bar** and pick the section for each of the four tabs (picking one that is already used swaps the two). **More** holds everything else: the other sections, Plan summary, Export, the phase controls and the base map.
+- **Tab bar** along the bottom: four sections, then **More**. They start as **Map** (the map tools), **Stations**, **Nets** and **Analyse**. To choose your own, go to **More › Settings › Display › Phone tab bar** on the phone and pick the section for each of the four tabs (picking one that is already used swaps the two). This setting only appears on a phone, and each phone keeps its own choice. **More** holds everything else: the other sections, Plan summary, Export, the phase controls and the base map.
 - **The sheet** has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.
 - **Phase** is the chip at the top right of the screen.
 - **+ button** above the sheet: adds a station. Pick its type, tap **Add, then tap map**, and the sheet drops out of the way so you can tap where it goes.
@@ -525,7 +525,7 @@ The empirical models (Hata and Egli) never predict less loss than free space. Ru
 | Clutter at each end | From ESA WorldCover | Land-cover loss at each end, from the real land-cover map; or fix it everywhere to open, woods or town |
 | Grid references | Automatic | OS grid in Great Britain, MGRS elsewhere, or lat/long |
 | Colours | Dark | Dark, Light or match this device. Kept on this device, not in the plan |
-| Phone tab bar | Map, Stations, Nets, Analyse | The four sections along the bottom on a phone. Kept on this device |
+| Phone tab bar | Map, Stations, Nets, Analyse | The four sections along the bottom on a phone. Only shown on a phone; kept on that phone |
 
 The HQ siting weights, rebro mast height and keep-away distance are set inside their tools.
 
