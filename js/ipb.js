@@ -129,9 +129,14 @@ const ipbOsmCache=new Map(),IPB_OSMC={tx:'#534ab7',bc:'#26215c',rd:'#993c1d',af:
 const ipbOsmKey=()=>{const[x0,y0,x1,y1]=ipbBox();return[aoSig(),x0,y0,x1,y1].map(v=>typeof v==='number'?Math.round(v):v).join('|')};
 async function ipbOsmLoad(R){if(!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbPanel();draw();return}
 R.osm={st:'loading'};ipbPanel();const[x0,y0,x1,y1]=ipbBox(),c=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>xy2ll(x,y)),bb=[Math.min(...c.map(q=>q[0])),Math.min(...c.map(q=>q[1])),Math.max(...c.map(q=>q[0])),Math.max(...c.map(q=>q[1]))].map(v=>v.toFixed(4)).join(',');
-const q=`[out:json][timeout:40];(nwr["man_made"~"^(mast|tower|communications_tower)$"]["tower:type"~"communication|broadcast|radar"](${bb});node["communication:mobile_phone"="yes"](${bb});nwr["man_made"~"^(radar|radome)$"](${bb});nwr["aeroway"="aerodrome"](${bb}););out center tags;way["power"="line"]["voltage"~"^[1-9][0-9]{5}"](${bb});out tags geom;`;
-let j;try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}catch(e){R.osm={st:'fail',err:String(e.message||e)};if(ipbRes===R){ipbPanel();draw()}return}
-const o=ipbOsmParse(j.elements||[]);ipbOsmCache.set(key,o);R.osm=o;if(ipbRes===R){ipbPanel();draw()}}
+let j,saved=null;const la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo)];
+// With no connection, or if OpenStreetMap doesn't answer, use a downloaded offline area that covers the analysis box.
+const fromArea=async()=>{saved=typeof areaOsmFor==='function'?await areaOsmFor(box):null;return saved?{elements:saved.elements}:null};
+try{if(navigator.onLine===false&&(j=await fromArea()))throw 0;const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(ipbOsmQuery(bb)),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
+catch(e){if(e!==0&&!(j=await fromArea())){R.osm={st:'fail',err:String(e.message||e)};if(ipbRes===R){ipbPanel();draw()}return}}
+const o=ipbOsmParse(j.elements||[]);if(saved)o.from=saved.name;ipbOsmCache.set(key,o);R.osm=o;if(ipbRes===R){ipbPanel();draw()}}
+// The Overpass query for masts, radars, airfields and power lines in a box ("south,west,north,east").
+function ipbOsmQuery(bb){return `[out:json][timeout:60];(nwr["man_made"~"^(mast|tower|communications_tower)$"]["tower:type"~"communication|broadcast|radar"](${bb});node["communication:mobile_phone"="yes"](${bb});nwr["man_made"~"^(radar|radome)$"](${bb});nwr["aeroway"="aerodrome"](${bb}););out center tags;way["power"="line"]["voltage"~"^[1-9][0-9]{5}"](${bb});out tags geom;`}
 function ipbOsmParse(E){const o={st:'ok',tx:[],bc:[],rd:[],af:[],pl:[],plKm:0},seen=new Set(),[bx0,by0,bx1,by1]=ipbBox(),inA=(x,y)=>x>=bx0&&x<=bx1&&y>=by0&&y<=by1&&ipbIn(x,y);
 for(const e of E){const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
 if(e.type==='way'&&t.power==='line'&&Array.isArray(e.geometry)){const pts=e.geometry.map(g=>ll2xy(g.lat,g.lon));let km=0;for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]];if(inA((a[0]+b[0])/2,(a[1]+b[1])/2))km+=Math.hypot(b[0]-a[0],b[1]-a[1])/1000}if(km>0){o.pl.push({pts,kv:Math.round((parseInt(t.voltage)||0)/1000)});o.plKm+=km}continue}
@@ -152,7 +157,7 @@ function ipbOsmHtml(R){if(!ipb.osm)return'';const o=R.osm,h='<h3>Civilian infras
 if(!o||o.st==='loading')return h+'<p class="note">Loading from OpenStreetMap…</p>';
 if(o.st==='fail')return h+`<p class="note">Couldn't reach OpenStreetMap (${esc(o.err)}). <button class="btn" id="ipbosmre">Try again</button></p>`;
 const li=(a,f)=>a.map(f).join('');
-return h+`<p class="note">Mapped by volunteers, so some sites will be missing, phone masts especially. Only the analysis box is sent to OpenStreetMap.</p><ul class="res">
+return h+`<p class="note">${o.from?`From the offline area ${esc(o.from)}, saved on this device. `:''}Mapped by volunteers, so some sites will be missing, phone masts especially. Only the analysis box is sent to OpenStreetMap.</p><ul class="res">
 <li><span><b>${o.tx.length}</b> phone and comms mast${o.tx.length===1?'':'s'}</span><span class="note">Strong local signals: co-site interference and blocking for your radios nearby, and a busy spectrum to hide in. Masts are also sites the enemy may use or target.</span></li>
 <li><span><b>${o.bc.length}</b> broadcast site${o.bc.length===1?'':'s'}</span><span class="note">TV and radio transmitters of high power on tall masts: avoid siting near them (receiver blocking and intermod); they dominate the spectrum for tens of km.</span></li>
 ${li(o.bc.slice(0,5),b=>`<li><span>${esc(b.name||'Broadcast site')}</span><span>${esc(gr(b.x,b.y))}${b.h?` · ${b.h.toFixed(0)} m`:''}</span></li>`)}

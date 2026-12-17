@@ -3,16 +3,16 @@
    - Terrain, land cover, map tiles and fonts you have already viewed: kept and reused, newest first, with a cap on how many.
    - Place search and OpenStreetMap infrastructure queries always go to the network and are never stored.
    Nothing about your plan passes through here: plans are kept in the page's own storage. */
-const APP='rf-app-v1',DATA={terrain:'rf-terrain',map:'rf-map',lib:'rf-lib'};
+const APP='rf-app-v1',DATA={terrain:'rf-terrain',map:'rf-map',lib:'rf-lib'},AREAS='rf-areas'; // rf-areas: offline areas you downloaded or imported, kept until you delete them
 const CAP={'rf-terrain':8000,'rf-map':6000,'rf-lib':200};
 // Everything the page needs to start. tests/offline.test.mjs checks this list against index.html.
 const SHELL=['./','index.html','help.html','manifest.webmanifest','css/app.css',
-'js/core.js','js/engine.js','js/workers.js','js/geo.js','js/terrain.js','js/draw.js','js/state.js','js/trunk.js','js/helpers.js','js/tools.js','js/report.js','js/summary.js','js/export.js','js/ui.js','js/nets.js','js/files.js','js/maptools.js','js/ipb.js','js/browse.js','js/mobile.js','js/layout.js','js/offline.js','js/area.js','js/boot.js',
+'js/core.js','js/engine.js','js/workers.js','js/geo.js','js/terrain.js','js/draw.js','js/state.js','js/trunk.js','js/helpers.js','js/tools.js','js/report.js','js/summary.js','js/export.js','js/ui.js','js/nets.js','js/files.js','js/maptools.js','js/ipb.js','js/browse.js','js/mobile.js','js/layout.js','js/offline.js','js/areas.js','js/area.js','js/boot.js',
 'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png',
 'examples/divisional-plan.json'];
 
 self.addEventListener('install',e=>{e.waitUntil(caches.open(APP).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{const keep=new Set([APP,...Object.values(DATA)]);for(const k of await caches.keys())if(k.startsWith('rf-')&&!keep.has(k))await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{const keep=new Set([APP,AREAS,...Object.values(DATA)]);for(const k of await caches.keys())if(k.startsWith('rf-')&&!keep.has(k))await caches.delete(k);await self.clients.claim()})())});
 
 // Which store a request belongs to, or null to leave it to the network.
 function kind(u){const h=u.hostname;
@@ -34,12 +34,12 @@ catch(err){const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'?
 
 // Data: the saved copy if there is one, else the network, saved for next time.
 const puts={};
-async function dataFirst(r,k){const c=await caches.open(k),hit=await c.match(r);if(hit)return hit;
+async function dataFirst(r,k){const c=await caches.open(k),hit=await caches.match(r,{cacheName:AREAS})||await c.match(r);if(hit)return hit;
 const res=await fetch(r);if(res&&(res.ok||res.type==='opaque')){c.put(r,res.clone()).then(()=>trim(k)).catch(()=>{})}return res}
 // Keep each store under its cap by dropping the oldest entries (checked every 200 new entries).
 async function trim(k){puts[k]=(puts[k]||0)+1;if(puts[k]%200)return;const c=await caches.open(k),keys=await c.keys(),over=keys.length-CAP[k];for(let i=0;i<over;i++)await c.delete(keys[i])}
 
 // The page can ask how much is stored, or clear the stored terrain and maps.
 self.addEventListener('message',e=>{const d=e.data||{},port=e.ports&&e.ports[0];if(!port)return;
-(async()=>{if(d.t==='count'){const o={};for(const k of Object.values(DATA))o[k]=(await (await caches.open(k)).keys()).length;port.postMessage(o)}
+(async()=>{if(d.t==='count'){const o={};for(const k of[...Object.values(DATA),AREAS])o[k]=(await (await caches.open(k)).keys()).length;port.postMessage(o)}
 else if(d.t==='clear'){for(const k of[DATA.terrain,DATA.map])await caches.delete(k);port.postMessage({ok:true})}})()});

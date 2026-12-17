@@ -553,13 +553,28 @@ The planner saves itself on your device the first time you open it, so it opens 
 
 The app gets its own icon and window. It opens from the icon even after you close the browser or restart the device, and it doesn't need the browser to be open first. Your plans and stored areas stay on the device.
 
-**Before you go offline:** while you still have a connection, open the area you will work in and let the terrain finish loading. Zoom in on the map anywhere you want map detail, because only map tiles you have viewed are kept. Then save your plan to a file as a backup.
+**Offline areas** (in the **Area** section) make sure a whole area is on the device, not just what you happened to view:
+
+- **Download this area** saves the terrain and land cover for the current area, and (if ticked) the masts, power lines, airfields and radars that EM IPB shows. The button shows the rough size first: about 9 MB for a 50 km or 100 km area.
+- To save a different area without changing your plan, tap **Choose on map**, move the square, then **Download only**. It is named after the nearest town.
+- Each saved area is listed with its size and date. **Use** makes it the planner's area; **Load** reloads it if it is already the area but its terrain hasn't loaded; **Retry** fetches any tiles that failed; **Delete** removes it (tiles another area also uses are kept).
+- Downloaded areas are kept until you delete them. **Clear saved maps and terrain** in Settings doesn't touch them.
+
+**Moving an area to another laptop** (including one that never goes online):
+
+1. On the connected device, download the area, then tap **Export pack**. It saves one file, for example *Salisbury Plain area.rfarea*, with the terrain, land cover, infrastructure and any map tiles you have viewed there. Copy it to a USB stick.
+2. On the other laptop, open the planner, go to **Area › Import area pack** (or drop the file on the page), then tap **Use**.
+3. Open or copy your plan file across the same way. The pack holds only map data, never your plan.
+
+The other laptop still needs the planner itself: either installed from the website while it was once online, or the portable version.
+
+**Before you go offline:** download the areas you will work in, and zoom in on the map anywhere you want map detail, because only map tiles you have viewed are kept. Then save your plan to a file as a backup.
 
 **Without a connection:**
 
 - The top bar shows **OFFLINE**.
 - Everything that runs on the device works as normal: coverage, links, nets, trunk, EM IPB and saving.
-- Areas you haven't viewed before can't load. Place-name search, map tiles you haven't viewed, and OpenStreetMap masts and power lines for EM IPB also need a connection.
+- Areas you haven't viewed or downloaded can't load. EM IPB uses the masts and power lines saved with a downloaded area. Place-name search and map tiles you haven't viewed need a connection.
 
 **Keeping it:**
 
