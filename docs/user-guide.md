@@ -27,11 +27,32 @@ Tap **Settings → Save to file** when you are done if you want a copy of the pl
 
 ## The screen
 
-On a computer the map is on the left and the control panel is beside it. On a large screen the map stretches to fill the window, opens showing the whole area, and the panel scrolls on its own. On a phone the layout is different: see [On a phone](#h-on-a-phone) below.
+The planner fills the window. It is dark by default; **Settings › Display › Colours** switches to Light (easier in bright daylight or on a projector) or to match your device. On a phone the layout is different: see [On a phone](#h-on-a-phone) below.
+
+**Top bar**
+
+- **Plan name**, then the **phase** you are planning: pick a phase, rename it, add one or delete one.
+- **ONLINE** or **OFFLINE**: whether this device has a connection. Without one the planner keeps working with the terrain and maps already loaded.
+- **Saved** and a time: when the plan was last saved in this browser (it saves itself after every change).
+- **Plan summary**, **Export**, and **?** for this guide. **?** or F1 opens Help in the side panel; press it again to go back to where you were.
+
+**Sections down the left**
+
+| Section | What it is for |
+| --- | --- |
+| Stations | Add, edit and delete stations and their radios |
+| Nets | Your frequency plan: VHF nets with Main, Alt and sub-net frequencies, and trunk frequencies with automatic assignment |
+| Analyse | The twelve planning tools and their results |
+| EM IPB | Electromagnetic reading of the ground: commanding, screened and built-up areas, masts and power lines |
+| Area | Choose the area and its size, and load its terrain and land cover |
+| Settings | Planning assumptions, grid style, colours, the phone tab bar, and saving or clearing the plan |
+| Help | This guide |
+
+The chosen section opens in the panel beside the icons. On a wide screen (about 1360 pixels or more), a station you open with **Edit** shows in its own column on the right of the map, so the station list or any other section stays in view; **Close** or Esc puts it away.
 
 **Map**
 
-- **Phase bar** above the map: pick the phase you are planning, rename it, add one or delete one.
+- **Map tools** along the top of the map: Measure, Range rings, Line of sight, Go to and Convert.
 - **Map controls** on the right: **+** and **−** zoom, **⤢** shows the whole area.
 - **Pan** by dragging the map, including over a station: stations never move by accident.
 - **Move a station** by tapping (or clicking) its symbol. A small card opens with three ways to move it:
@@ -40,33 +61,24 @@ On a computer the map is on the left and the control panel is beside it. On a la
   - **Undo move** puts it back where it was.
 
   Press Esc or × to close the card. The position you set is for the current phase only.
-- **Tap empty ground** for a readout under the map: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.
-- **Base map** selector under the map: topographic, street, satellite, terrain shading, or **Land cover**, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground).
+- **Tap empty ground** for a readout in the bar along the bottom: grid reference, lat/long, height, the type of ground (open, woods, built-up, shrubland or water), and the value of the current analysis at that point.
+- **Base map** selector at the bottom left of the map: topographic, street, satellite, terrain shading, or **Land cover**, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground). **Move area on map** beside it picks a new area.
 - **Grid lines** follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.
 - **Symbols:** blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.
 
-**Panel tabs**
-
-| Tab | What it is for |
-| --- | --- |
-| Analyse | The twelve planning tools and their results |
-| Stations | Add, edit and delete stations and their radios |
-| Nets | Your frequency plan: VHF nets with Main, Alt and sub-net frequencies, and trunk frequencies with automatic assignment |
-| Settings | Planning assumptions, grid style, and saving or clearing the plan |
-| Area | Choose the area and its size, and load its terrain and land cover |
-| Help | This guide |
+**Bottom bar:** what the planner is doing, the map key, the readout for the point you tapped, and the area loaded.
 
 ## On a phone
 
-On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom. A computer keeps the layout described above.
+On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom.
 
-- **Tab bar** along the bottom: **Analyse**, **Stations**, **Tools** (the map tools) and **More** (Area, Settings, Nets, Plan summary, Export, Help, the phase controls and the base map).
+- **Tab bar** along the bottom: four sections, then **More**. They start as **Map** (the map tools), **Stations**, **Nets** and **Analyse**. To choose your own, go to **Settings › Display › Phone tab bar** and pick the section for each of the four tabs (picking one that is already used swaps the two). **More** holds everything else: the other sections, Plan summary, Export, the phase controls and the base map.
 - **The sheet** has three heights. Its smallest shows a one-line headline, such as the coverage result or the measured distance, so you can see the map and the answer together. Tap the headline to open the sheet halfway, drag the handle up for the full sheet, or drag it down to get back to the map. Tapping the tab you are already on also closes the sheet to its headline.
 - **Phase** is the chip at the top right of the screen.
 - **+ button** above the sheet: adds a station. Pick its type, tap **Add, then tap map**, and the sheet drops out of the way so you can tap where it goes.
 - **Moving a station:** tap its symbol to open the move card, as on a computer.
 - **Pinch** to zoom; **⤢** shows the whole area and **⌖** shows where you are (the phone asks before sharing your location; nothing is sent anywhere). The zoom buttons hide while the sheet is open.
-- **Map tools:** pick a tool in the Tools tab and the sheet drops to its headline, then tap the map.
+- **Map tools:** pick a tool in the Map tab and the sheet drops to its headline, then tap the map.
 - **Analyse** works the same as on a computer; run a tool, then close the sheet to see the result on the map with the headline still showing.
 
 ## Setting the area of operations
@@ -98,7 +110,7 @@ In the **Area** tab, centre the square in any of these ways:
 
 ### EM IPB
 
-**EM IPB** (in the **Area** tab, below the area settings) reads the ground for its electromagnetic significance before any stations are placed. It looks only at the terrain, not at your plan, and answers three questions: where is the commanding ground, where can a headquarters hide from the enemy's direction-finding, and where is radio dead ground.
+**EM IPB** (its own section, below Analyse; on a phone it is in More unless you put it on the tab bar) reads the ground for its electromagnetic significance before any stations are placed. It looks only at the terrain, not at your plan, and answers three questions: where is the commanding ground, where can a headquarters hide from the enemy's direction-finding, and where is radio dead ground.
 
 **1. Choose the analysis area.** The **Analysis area** box offers:
 
@@ -496,6 +508,8 @@ The empirical models (Hata and Egli) never predict less loss than free space. Ru
 | Channel width | 25 kHz | Tolerance for harmonic and intermodulation hits |
 | Clutter at each end | From ESA WorldCover | Land-cover loss at each end, from the real land-cover map; or fix it everywhere to open, woods or town |
 | Grid references | Automatic | OS grid in Great Britain, MGRS elsewhere, or lat/long |
+| Colours | Dark | Dark, Light or match this device. Kept on this device, not in the plan |
+| Phone tab bar | Map, Stations, Nets, Analyse | The four sections along the bottom on a phone. Kept on this device |
 
 The HQ siting weights, rebro mast height and keep-away distance are set inside their tools.
 
