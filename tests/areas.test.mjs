@@ -27,7 +27,8 @@ test('an area asks for the same terrain and land-cover tiles as loading it does'
     box.forEach((v, i) => assert.ok(Math.abs(v - b2[i]) < 1e-9, `box ${i} at ${km} km`));
     const zt = Math.max(8, Math.min(12, 12 - Math.round(Math.log2(km * 1000 / 50000))));
     assert.ok(urls.some(u => u.includes(`/terrarium/${zt}/`)), `terrain zoom ${zt} at ${km} km`);
-    assert.ok(urls.some(u => u.includes('WORLDCOVER')), 'land cover tiles');
+    assert.ok(urls.some(u => u.startsWith('https://mapproxy.terrascope.be/mapproxy/wmts/esa-worldcover-map-10m-2021-v2_map/webmercator/')), 'land cover tiles from the current Terrascope address');
+    const lc = urls.find(u => u.includes('worldcover')); assert.match(lc, /\/webmercator\/\d\d\/\d+\/\d+\.png$/, 'two-digit zoom, then column and row');
     assert.ok(urls.length > 4 && urls.length < 400, `${urls.length} tiles at ${km} km`);
   }
 });

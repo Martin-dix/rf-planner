@@ -25,12 +25,15 @@ const WCATT='Land cover © ESA WorldCover project / Contains modified Copernicus
 async function geotiffLib(){if(GT)return GT;try{GT=await import('https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm')}catch(e){GT=null;throw new Error('the GeoTIFF reader did not load')}return GT}
 const wcName=(la,lo)=>`${la<0?'S':'N'}${String(Math.abs(la)).padStart(2,'0')}${lo<0?'W':'E'}${String(Math.abs(lo)).padStart(3,'0')}`;
 let lcSrc='';
+// ESA WorldCover 2021 map tiles from Terrascope. Their old address (services.terrascope.be/wmts) was shut down; this is the
+// tile address their MapProxy service publishes for the layer (zoom levels are two digits: 09, 10, ...).
+const LC_URL=(z,x,y)=>`https://mapproxy.terrascope.be/mapproxy/wmts/esa-worldcover-map-10m-2021-v2_map/webmercator/${String(z).padStart(2,'0')}/${x}/${y}.png`;
 const WCPAL=[[10,0,100,0],[20,255,187,34],[30,255,255,76],[40,240,150,255],[50,250,0,0],[60,180,180,180],[70,240,240,240],[80,0,100,200],[90,0,150,160],[95,0,207,117],[100,250,230,160]];
 function aoBox(){const c=[[0,0],[AREA,0],[0,AREA],[AREA,AREA]].map(p=>xy2ll(...p));return[Math.min(...c.map(p=>p[0])),Math.min(...c.map(p=>p[1])),Math.max(...c.map(p=>p[0])),Math.max(...c.map(p=>p[1]))]}
 async function lcFromWMTS(){const[la0,lo0,la1,lo1]=aoBox(),z=Math.max(9,Math.min(14,Math.round(Math.log2(156543.03*Math.cos(AO.lat*DEG)/(CS/2))))),x0=Math.floor(lon2t(lo0,z)),x1=Math.floor(lon2t(lo1,z)),y0=Math.floor(lat2t(la1,z)),y1=Math.floor(lat2t(la0,z)),list=[];
 for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)list.push({x,y});const data=new Map(),cv2=document.createElement('canvas');cv2.width=cv2.height=256;const g2=cv2.getContext('2d',{willReadFrequently:true});let fail=0,done=0;
-const one=async t=>{try{const img=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=`https://services.terrascope.be/wmts/v2?layer=WORLDCOVER_2021_MAP&style=&tilematrixset=EPSG%3A3857&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image%2Fpng&TileMatrix=EPSG%3A3857%3A${z}&TileCol=${t.x}&TileRow=${t.y}`});
-g2.clearRect(0,0,256,256);g2.drawImage(img,0,0);const d=g2.getImageData(0,0,256,256).data,a=new Uint8Array(65536);for(let i=0;i<65536;i++){if(d[i*4+3]<128)continue;const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];let best=0,bd=7000;for(const p of WCPAL){const dd=(r-p[1])**2+(gg-p[2])**2+(b-p[3])**2;if(dd<bd){bd=dd;best=p[0]}}a[i]=best}data.set(t.x+'/'+t.y,a);done++;showStatus(`Loading land cover: ${done} / ${list.length} tiles`)}catch(e){fail++;if(fail>3&&!done)throw new Error('the WorldCover map service did not respond')}};
+const one=async t=>{try{const img=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=LC_URL(z,t.x,t.y)});
+g2.clearRect(0,0,256,256);g2.drawImage(img,0,0);const d=g2.getImageData(0,0,256,256).data,a=new Uint8Array(65536);for(let i=0;i<65536;i++){if(d[i*4+3]<128)continue;const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];let best=0,bd=7000;for(const p of WCPAL){const dd=(r-p[1])**2+(gg-p[2])**2+(b-p[3])**2;if(dd<bd){bd=dd;best=p[0]}}a[i]=best}data.set(t.x+'/'+t.y,a);done++;showStatus(`Loading land cover: ${done} / ${list.length} tiles`)}catch(e){fail++;if(fail>3&&!done)throw new Error('the WorldCover map service (Terrascope) did not respond')}};
 const q=[...list];await Promise.all(Array.from({length:6},async()=>{while(q.length)await one(q.shift())}));if(!done||fail>list.length*.2)throw new Error('WorldCover map tiles failed');
 const arr=new Uint8Array(T*T);for(let j=0;j<T;j++)for(let i=0;i<T;i++){const[lat,lon]=xy2ll((i+.5)*CS,(j+.5)*CS),fx=lon2t(lon,z),fy=lat2t(lat,z),tx=Math.floor(fx),ty=Math.floor(fy),a=data.get(tx+'/'+ty);if(a)arr[j*T+i]=a[Math.min(255,(fy-ty)*256|0)*256+Math.min(255,(fx-tx)*256|0)]}return arr}
 async function lcFromCOG(){const G=await geotiffLib(),[la0,lo0,la1,lo1]=aoBox(),arr=new Uint8Array(T*T),px=Math.max(20,CS/2);let got=0;
@@ -40,7 +43,9 @@ const ras=await tiff.readRasters({bbox:b,width:W2,height:H2,resampleMethod:'near
 if(!got)throw new Error('the WorldCover files could not be read');return arr}
 async function lcFromOSM(){if(AREA>100000)throw new Error('OpenStreetMap land cover is only used for areas up to 100 km');const[s,w,n,e]=aoBox(),bb=`(${s},${w},${n},${e})`,lu='["landuse"~"^(forest|residential|industrial|commercial|retail)$"]',na='["natural"~"^(wood|water|scrub)$"]';
 const q=`[out:json][timeout:120];(way${lu}${bb};way${na}${bb};relation${lu}${bb};relation${na}${bb};);out geom qt;`;showStatus('Loading land cover from OpenStreetMap…');
-const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('OpenStreetMap land-cover service returned '+r.status);const js=await r.json();
+const ask=()=>fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});let r=await ask();
+if(r.status===429||r.status===504){showStatus('OpenStreetMap is busy; trying again in a few seconds…');await new Promise(z=>setTimeout(z,6000));r=await ask()}
+if(!r.ok)throw new Error('OpenStreetMap land-cover service returned '+r.status+(r.status===429?' (too many requests: try again in a minute)':''));const js=await r.json();
 const c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d',{willReadFrequently:true});const P=pt=>{const[x,y]=ll2xy(pt.lat,pt.lon);return[x/CS,y/CS]};
 const kind=t=>{t=t||{};if(t.natural==='water')return 3;if(/^(residential|industrial|commercial|retail)$/.test(t.landuse||''))return 2;if(t.natural==='scrub')return 4;if(t.landuse==='forest'||t.natural==='wood')return 1;return 0};
 const COL={1:'#00ff00',4:'#ffff00',2:'#ff0000',3:'#0000ff'};

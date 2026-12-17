@@ -41,4 +41,5 @@ test('place search and OpenStreetMap queries are never stored', () => {
   assert.equal(k('https://rfplanner.uk/js/ui.js'), 'app');
   assert.equal(k('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/10/1/2.png'), 'rf-terrain');
   assert.equal(k('https://b.tile.opentopomap.org/10/1/2.png'), 'rf-map');
+  assert.equal(k('https://mapproxy.terrascope.be/mapproxy/wmts/esa-worldcover-map-10m-2021-v2_map/webmercator/11/1012/681.png'), 'rf-terrain');
 });
