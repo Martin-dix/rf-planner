@@ -7,34 +7,35 @@
 <meta name="claude:search" content="A radio coverage planner for military communications that runs entirely in the browser. Place friendly and enemy stations on a terrain map and see coverage heatmaps, net coverage, intercept footprints, HQ siting scores, rebroadcast site suggestions, jamming effects and point-to-point path profiles. Looks like a shaded topographic map with a grid and unit symbols beside a control panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('rfplanner.theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <div id="mtop"><b>RF planner</b><label id="mphase"><span class="sr">Phase</span></label></div>
 <nav id="mnav" aria-label="Main"><button data-mt2="an"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12c3-6 7-8 10-8s7 2 10 8"/><path d="M6 14c2-3 4-4 6-4s4 1 6 4"/><circle cx="12" cy="17" r="2"/></svg>Analyse</button><button data-mt2="stn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Stations</button><button data-mt2="tools"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21H3v-4z"/><path d="M13 7l2 2M10 10l2 2M7 13l2 2"/></svg>Tools</button><button data-mt2="more"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav>
 <button id="mfab" aria-label="Add a station"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<header><h1>RF coverage planner</h1><span class="row" style="margin:0 0 0 auto;align-self:center"><button class="btn" id="sumbtn">Plan summary</button><button class="btn" id="expbtn">Export</button><button class="btn" id="helpbtn">Help</button></span><p>All calculations run on this device. Map and terrain downloads show which area you are viewing, never your stations.</p></header>
+
+<header id="top">
+<div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20v-8"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="11" r="1.5"/></svg><h1>RF PLANNER</h1></div>
+<span id="planlbl" class="plbl"></span>
+<div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
+<span class="hsp"></span>
+<span id="netchip" class="chip" aria-live="polite"></span><span id="savechip" class="chip ok"></span>
+<button class="btn" id="sumbtn">Plan summary</button><button class="btn" id="expbtn">Export</button><button class="btn hq" id="helpbtn" aria-label="Help" title="Help (F1)">?</button>
+</header>
 
 <main>
-<section id="mapcol">
-<div id="phasebar"><label>Phase<select id="phsel"></select></label><label>Name<input id="phname" maxlength="40"></label><button class="btn" id="phadd">Add</button><button class="btn warn" id="phdel">Delete</button></div>
-<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div id="bwrap" hidden><canvas id="bmap" aria-label="World map: drag to move, the red square is the area that will be loaded"></canvas><div class="bbar"><div class="row" style="margin:0;flex-wrap:nowrap"><select id="bsize" aria-label="Area size"><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="300">300 km</option></select><button class="btn pri" id="bset">Set area here</button><button class="btn" id="bcancel">Cancel</button></div><label class="chk"><input type="checkbox" id="bkeep"> Bring the plan with the area</label><p class="note" id="bctr"></p><p class="note bhelp">Drag the map to put the red square where you want the area. Scroll or pinch to zoom. The blue dashed square is the current area.</p></div><div class="zb bzb"><button class="btn" id="bzin" aria-label="Zoom in">+</button><button class="btn" id="bzout" aria-label="Zoom out">−</button></div></div><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button><button class="btn mob-only" id="mloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div></div><div class="row" id="layerrow" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label><button class="btn" id="browsebtn2" style="align-self:flex-end">Move area on map</button></div>
-<div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
-<div id="mtbar" class="modes" role="toolbar" aria-label="Map tools"></div><div id="mtp" class="mtp" hidden></div>
-<div id="probe"></div>
-<p class="note" id="terrnote">Loading terrain…</p>
-</section>
-
 <section id="panel">
 <div id="mhead"><div class="mhandle" aria-hidden="true"></div><button class="btn" id="mback" hidden>‹ More</button><button id="mpeek" aria-label="Show or hide the panel"></button></div>
-<div id="tabs" role="tablist">
-<button role="tab" data-t="an" aria-selected="true">Analyse</button>
-<button role="tab" data-t="stn" aria-selected="false">Stations</button>
-<button role="tab" data-t="nets" aria-selected="false">Nets</button>
-<button role="tab" data-t="set" aria-selected="false">Settings</button>
-<button role="tab" data-t="ter" aria-selected="false">Area</button>
-<button role="tab" data-t="help" aria-selected="false">Help</button>
+<div id="tabs" role="tablist" aria-label="Sections" aria-orientation="vertical">
+<button role="tab" data-t="stn" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="7" width="16" height="10"/><path d="M4 7l16 10M20 7L4 17"/></svg><span>Stations</span></button>
+<button role="tab" data-t="nets" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/></svg><span>Nets</span></button>
+<button role="tab" data-t="an" aria-selected="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16l4-6 4 3 5-8"/></svg><span>Analyse</span></button>
+<button role="tab" data-t="ipb" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>EM IPB</span></button>
+<button role="tab" data-t="ter" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.5"/></svg><span>Area</span></button>
+<button role="tab" data-t="set" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Settings</span></button>
+<button role="tab" data-t="help" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/></svg><span>Help</span></button>
 </div>
 
 <div class="pane" id="p-an">
@@ -96,6 +97,11 @@
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
 <div class="row"><button class="btn" id="loadplan">Load pasted plan</button></div>
 </details>
+<h2>Display</h2>
+<div class="grid2"><label>Colours<select id="themesel"><option value="dark">Dark (default)</option><option value="light">Light</option><option value="auto">Match this device</option></select></label></div>
+<h3 class="msub" style="margin-top:14px">Phone tab bar</h3>
+<p class="note">On a phone, choose the four sections along the bottom. More is always last and holds everything else.</p>
+<div class="tabpick" id="tabpick"></div>
 </div>
 
 <div class="pane" id="p-ter" hidden>
@@ -108,6 +114,10 @@
 <p id="areamsg" class="note"></p><p id="lcmsg" class="note"></p><ul id="arealist" class="res"></ul>
 <div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
 <p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
+
+</div>
+
+<div class="pane" id="p-ipb" hidden>
 <h2 id="ipbh">EM IPB</h2>
 <div id="ipbbody">
 <p class="note">Reads the ground itself, with no stations needed: commanding ground (natural rebro and relay sites, and likely enemy ESM and DF sites), ground screened from the threat (or low-signature ground when there's no threat), and radio shadows.</p>
@@ -132,7 +142,22 @@
 
 <div class="pane help" id="p-help" hidden><p class="note">Loading the user guide…</p></div>
 </section>
+
+<section id="mapcol">
+<div id="mapwrap"><canvas id="map" aria-label="Terrain map with stations and analysis overlay"></canvas><div id="bwrap" hidden><canvas id="bmap" aria-label="World map: drag to move, the red square is the area that will be loaded"></canvas><div class="bbar"><div class="row" style="margin:0;flex-wrap:nowrap"><select id="bsize" aria-label="Area size"><option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="300">300 km</option></select><button class="btn pri" id="bset">Set area here</button><button class="btn" id="bcancel">Cancel</button></div><label class="chk"><input type="checkbox" id="bkeep"> Bring the plan with the area</label><p class="note" id="bctr"></p><p class="note bhelp">Drag the map to put the red square where you want the area. Scroll or pinch to zoom. The blue dashed square is the current area.</p></div><div class="zb bzb"><button class="btn" id="bzin" aria-label="Zoom in">+</button><button class="btn" id="bzout" aria-label="Zoom out">−</button></div></div><div class="zb"><button class="btn" id="zin" aria-label="Zoom in">+</button><button class="btn" id="zout" aria-label="Zoom out">−</button><button class="btn" id="zfit" aria-label="Show whole area">⤢</button><button class="btn mob-only" id="mloc" aria-label="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div></div><div class="row" id="layerrow" style="margin-top:8px"><label style="flex:1 1 200px">Base map<select id="layer"></select></label><button class="btn" id="browsebtn2" style="align-self:flex-end">Move area on map</button></div>
+<div id="mtbar" class="modes" role="toolbar" aria-label="Map tools"></div><div id="mtp" class="mtp" hidden></div>
+</section>
+
+
+<aside id="insp" aria-label="Selected station" hidden></aside>
 </main>
+<footer id="foot">
+<div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
+<div id="probe"></div>
+<span class="hsp"></span>
+<p class="note" id="terrnote">Loading terrain…</p>
+<span class="ftxt">All calculations run on this device. Map and terrain downloads show which area you are viewing, never your stations.</span>
+</footer>
 
 <div id="report" hidden role="dialog" aria-label="Path report"><div class="rbar"><b id="reptitle">Path report</b><span class="row" style="margin:0"><button class="btn" id="repopts" hidden>Change sections</button><button class="btn" id="repprint">Print / save as PDF</button><button class="btn pri" id="repclose">Close report</button></span></div><article class="paper" id="repbody"></article></div>
 
@@ -156,6 +181,7 @@
 <script src="js/ipb.js"></script>
 <script src="js/browse.js"></script>
 <script src="js/mobile.js"></script>
+<script src="js/layout.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>

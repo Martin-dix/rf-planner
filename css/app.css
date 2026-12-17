@@ -1,20 +1,15 @@
-:root{color-scheme:light dark;--bg:light-dark(#e9ece5,#0f1311);--panel:light-dark(#ffffff,#181e1b);--ink:light-dark(#16201b,#e3e9e4);--mute:light-dark(#57625b,#97a39b);--line:light-dark(#d3d9d0,#2b3430);--acc:light-dark(#1f5fbf,#79abff);--accink:light-dark(#fff,#0b1220);--red:light-dark(#b8102a,#ff7a7a);--ok:light-dark(#1d7a3a,#6fd08f);--chip:light-dark(#e2e6de,#222a26)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:light-dark(#e9ece5,#0d1217);--panel:light-dark(#ffffff,#141b22);--bar:light-dark(#f4f6f2,#11181f);--ink:light-dark(#16201b,#e3e9ee);--mute:light-dark(#57625b,#9aa8b4);--line:light-dark(#d3d9d0,#26313b);--acc:light-dark(#1f5fbf,#f0b444);--accink:light-dark(#fff,#1a1305);--red:light-dark(#b8102a,#ff8a80);--ok:light-dark(#1d7a3a,#5fd3a0);--chip:light-dark(#e2e6de,#1c252e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-theme=auto]{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{max-width:1240px;margin:0 auto;padding:16px 12px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
-header p{margin:0;color:var(--mute);font-size:15px}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:0 12px 28px}
-@media(min-width:920px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}#mapcol{position:sticky;top:10px}}
 #phasebar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}#phasebar label{flex:1 1 90px}#phasebar .btn{flex:none}
 
 .ticks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 12px}.tick{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:40px}.tick input{width:20px;min-height:20px;flex:none}
 fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 12px 12px}fieldset.radio legend{font-weight:700;padding:0 6px}
-#mapwrap{position:relative}.zb{position:absolute;right:8px;top:64px;display:grid;gap:6px}.zb .btn{width:44px;padding:0;font-size:22px;background:rgba(255,255,255,.92);color:#16201b;border-color:#9aa}
+#mapwrap{position:relative}.zb{position:absolute;right:8px;top:64px;display:grid;gap:6px}.zb .btn{width:44px;padding:0;font-size:22px;background:color-mix(in srgb,var(--bar) 92%,transparent);color:var(--ink);border-color:var(--line)}
 #map{width:100%;aspect-ratio:1;display:block;border-radius:8px;touch-action:none;background:#cdd5c6;cursor:crosshair}
 #bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--mute)}
 #legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px}
@@ -23,10 +18,6 @@ fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;pa
 #status{font-size:14px;color:var(--mute)}
 #status.busy{color:var(--acc)}
 .note{font-size:13px;color:var(--mute);margin:4px 0 0}
-#panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
-#tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;border:0;background:none;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
-#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 .pane{padding:14px}
 .pane[hidden]{display:none}
 #modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -62,7 +53,6 @@ h2:first-child{margin-top:0}
 .help h1.hh{font-size:26px;margin:0 0 8px}.help h2{font-size:20px;margin:24px 0 8px;padding-top:6px;border-top:1px solid var(--line)}
 .help li{margin:4px 0}.help li p{margin:0}.help code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:.92em}
 .help table{margin:8px 0;font-size:14px}.help .toc{background:var(--chip);border-radius:8px;padding:10px 14px;margin:6px 0 10px}.help .toc ol{margin:6px 0 0;padding-left:22px}.help .toc a{color:var(--acc)}
-#tabs{scrollbar-width:thin}
 #report{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);padding:12px}
 #report[hidden]{display:none}
 @media print{body>*:not(#report){display:none!important}#report{position:static;padding:0;background:#fff;color:#000}.rbar{display:none!important}.paper{border:0;max-width:none;padding:0;background:#fff;color:#000}.paper h2{break-after:avoid}.rmap,.prof,table{break-inside:avoid}}
@@ -153,20 +143,6 @@ body.mob[data-sheet=full] #mfab,body.mob[data-sheet=full] #probe{display:none}
 body.mob #phasebar>label:first-child{display:none}body.mob #phasebar{display:flex;gap:8px;align-items:flex-end;flex-wrap:nowrap}body.mob #phasebar>label{flex:1}
 body.mob .msub{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 body.mob:not([data-sheet=peek]) #mapwrap .zb:not(.bzb){display:none}
-/* Wide screens: fill the window. The map takes all the space beside the panel; the panel scrolls on its own. */
-@media (min-width:1100px) and (min-height:620px){
-body:not(.mob){display:flex;flex-direction:column;height:100dvh;min-height:620px}
-body:not(.mob) header{max-width:none;width:100%;padding:12px 20px 8px;flex:none}
-body:not(.mob) main{max-width:none;width:100%;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) clamp(420px,30vw,560px);align-items:stretch;padding:0 20px 14px}
-body:not(.mob) #mapcol{position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(280px,1fr) auto auto auto auto auto;grid-template-areas:"ph ph" "map map" "lay tools" "bar bar" "mtp mtp" "probe probe" "note note";column-gap:12px;min-height:0}
-body:not(.mob) #phasebar{grid-area:ph}body:not(.mob) #mapwrap{grid-area:map;min-height:0}body:not(.mob) #layerrow{grid-area:lay;align-items:center}body:not(.mob) #mtbar{grid-area:tools;align-self:center}body:not(.mob) #bar{grid-area:bar}body:not(.mob) #mtp{grid-area:mtp}body:not(.mob) #probe{grid-area:probe}body:not(.mob) #terrnote{grid-area:note;margin:2px 0 0}
-body:not(.mob) #layerrow label{font-size:0;flex:0 1 300px}body:not(.mob) #layerrow select{font-size:15px;margin-top:0}body:not(.mob) #layerrow .btn{align-self:center!important}body:not(.mob) #bar{margin-top:6px}
-body:not(.mob) #map{aspect-ratio:auto;height:100%}
-body:not(.mob) #panel{display:flex;flex-direction:column;min-height:0}
-body:not(.mob) #panel>:not(#tabs):not(#mhead){overflow-y:auto;min-height:0}
-body:not(.mob) #tabs{flex:none}
-body:not(.mob) #probe{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-}
 #mvcard{position:absolute;z-index:6;left:10px;top:10px;width:min(340px,calc(100% - 80px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:14px}
 #mvcard .mvh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}#mvcard .mvh span{color:var(--mute);font-size:13px;flex:1}
 #mvcard .mvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}
@@ -193,3 +169,60 @@ details.paste{margin-top:14px}details.paste>summary{cursor:pointer;color:var(--m
 .ipbshow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 0 4px;font-size:14px;color:var(--mute)}.ipbshow label{margin:0;color:var(--ink)}
 .ipbkey{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 4px 0 8px}.ipbkey:first-child{margin-left:0}
 #ipbout h3{margin:14px 0 2px}#ipbout .res li span:last-child{display:flex;gap:8px;align-items:center}
+
+/* ---------- desktop and tablet (everything wider than a phone): header, icon rail, panel, map, inspector, footer ---------- */
+.hsp{flex:1}
+.chip{font-size:11px;font-weight:600;letter-spacing:.02em;padding:3px 8px;border-radius:4px;border:1px solid;white-space:nowrap}
+.chip:empty{display:none}
+.chip.off{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+#tabs svg{display:block}
+body:not(.mob){display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;min-height:560px;font-size:14px}
+body:not(.mob) :is(input,select,textarea){font-size:14px;min-height:36px}
+body:not(.mob) .btn{min-height:36px;font-size:14px}
+body:not(.mob) header#top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 14px;background:var(--bar);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;color:var(--acc)}.brand h1{font-size:15px;line-height:1;font-weight:700;letter-spacing:.04em;color:var(--ink);margin:0}
+.plbl{color:var(--mute);font-size:13px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:not(.mob) #top #phasebar{display:flex;align-items:center;gap:6px;margin:0;flex-wrap:nowrap}
+body:not(.mob) #top #phasebar label{display:flex;align-items:center;gap:6px;flex:none;font-size:13px}
+body:not(.mob) #top #phasebar :is(select,input){min-height:32px;padding:2px 8px;font-size:13px;width:auto}
+body:not(.mob) #top #phasebar #phname{width:120px}
+body:not(.mob) #top .btn{min-height:32px;padding:0 12px;font-size:13px}
+body:not(.mob) #helpbtn{width:32px;padding:0;border-radius:50%;font-size:15px}
+body:not(.mob) main{display:grid;grid-template-columns:64px clamp(290px,25vw,390px) minmax(0,1fr) auto;grid-template-areas:"rail pane map insp";min-height:0}
+body:not(.mob) main:has(#p-help:not([hidden])){grid-template-columns:64px clamp(380px,38vw,680px) minmax(0,1fr) auto}
+body:not(.mob) #panel{display:contents}
+body:not(.mob) #tabs{grid-area:rail;display:flex;flex-direction:column;background:var(--bar);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+body:not(.mob) #tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0;min-height:56px;border:0;background:none;color:var(--mute);font-size:11px;font-weight:500;cursor:pointer}
+body:not(.mob) #tabs button:hover{color:var(--ink)}
+body:not(.mob) #tabs button[aria-selected=true]{color:var(--acc);background:var(--chip);box-shadow:inset 3px 0 0 var(--acc)}
+body:not(.mob) #tabs [data-t=set]{margin-top:auto}
+body:not(.mob) .pane{grid-area:pane;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 16px 24px;min-height:0}
+body:not(.mob) #mapcol{grid-area:map;position:relative;min-height:0;min-width:0;background:#18221c}
+body:not(.mob) #mapwrap{position:absolute;inset:0}
+body:not(.mob) #map{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+body:not(.mob) .zb{top:56px;right:10px}
+body:not(.mob) .zb .btn{background:color-mix(in srgb,var(--bar) 92%,transparent);color:var(--ink);border-color:var(--line);min-height:40px;width:40px;font-size:20px}
+body:not(.mob) #mtbar{position:absolute;z-index:4;left:10px;top:10px;right:64px;margin:0;pointer-events:none}
+body:not(.mob) #mtbar .mb{pointer-events:auto;min-height:34px;border-radius:4px;font-size:13px;background:color-mix(in srgb,var(--bar) 92%,transparent);border-color:var(--line)}
+body:not(.mob) #mtbar .mb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+body:not(.mob) #mtp{position:absolute;z-index:4;left:10px;top:56px;width:min(400px,calc(100% - 76px));max-height:calc(100% - 120px);overflow:auto;margin:0;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+body:not(.mob) #layerrow{position:absolute;z-index:4;left:10px;bottom:10px;margin:0;gap:6px;flex-wrap:nowrap;background:color-mix(in srgb,var(--bar) 92%,transparent);border:1px solid var(--line);border-radius:6px;padding:5px 6px}
+body:not(.mob) #layerrow label{font-size:0;flex:none;gap:0}body:not(.mob) #layerrow select{font-size:13px;min-height:30px;width:auto;max-width:230px;margin:0}body:not(.mob) #layerrow .btn{min-height:30px;font-size:13px;align-self:center!important}
+body:not(.mob) #mvcard{top:56px}
+body:not(.mob) #insp{grid-area:insp;width:340px;overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:14px 16px 24px}
+#insp[hidden]{display:none}
+body:not(.mob) footer#foot{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;padding:4px 14px;background:var(--bar);border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-height:30px}
+body:not(.mob) #foot #bar{margin:0;font-size:12px;gap:4px 14px;justify-content:flex-start}body:not(.mob) #foot #status{font-size:12px}
+body:not(.mob) #foot #probe{margin:0;min-height:0;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+body:not(.mob) #foot #terrnote{margin:0;font-size:12px}body:not(.mob) #foot #legend{font-size:12px}body:not(.mob) #foot #legend i{width:90px;height:8px}
+.ftxt{font-size:12px;color:var(--mute)}
+body:not(.mob) .pane h2{font-size:15px;letter-spacing:.01em}
+body:not(.mob) .big{font-size:26px}
+@media (max-width:1240px){body:not(.mob) .ftxt,body:not(.mob) .plbl{display:none}body:not(.mob) #top #phasebar label{font-size:0;gap:0}body:not(.mob) #top #phasebar #phname{width:96px}body:not(.mob) #top .btn{padding:0 9px}}
+@media (max-width:900px){body:not(.mob) #top #phasebar label:nth-child(2),body:not(.mob) #savechip{display:none}}
+/* phone: dark chrome to match */
+body.mob #mtop,body.mob #panel,body.mob #mnav{background:var(--bar)}
+body.mob #mnav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.mob footer#foot{display:contents}body.mob .ftxt,body.mob #foot>.hsp{display:none}
+.tabpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:6px}

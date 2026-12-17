@@ -38,7 +38,7 @@ $('phdel').addEventListener('click',()=>{if(phases.length<2)return;const id=ph;p
 
 /* help */
 function openTab(t){const b=document.querySelector(`#tabs [data-t="${t}"]`);if(b)b.click()}
-$('helpbtn').addEventListener('click',()=>{openTab('help');$('panel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('helpbtn').addEventListener('click',()=>helpToggle());
 $('p-help').addEventListener('click',e=>{const a=e.target.closest('a[data-goto],a[href^="#h-"]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.goto||a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* tabs */
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='help'&&!$('p-help').dataset.loaded){$('p-help').dataset.loaded=1;fetch('help.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{$('p-help').innerHTML=t}).catch(()=>{$('p-help').dataset.loaded='';$('p-help').innerHTML='<p class="note">The user guide could not be loaded. Check your connection and open Help again.</p>'})}for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);for(const p of document.querySelectorAll('.pane'))p.hidden=p.id!=='p-'+b.dataset.t;if(b.dataset.t==='set')fillSet()});
