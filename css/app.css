@@ -20,7 +20,7 @@ fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;pa
 .note{font-size:13px;color:var(--mute);margin:4px 0 0}
 .pane{padding:14px}
 .pane[hidden]{display:none}
-#modes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#modes,.segrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .mb{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer}
 .mb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}

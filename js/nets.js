@@ -10,7 +10,7 @@ add(a.n.id,t(a,b));if(b.n!==a.n)add(b.n.id,t(b,a))}
 for(const n of netPlan){if(netPlan.some(q=>q!==n&&q.name===n.name))add(n.id,'Another net has the same name.');if(n.f.main==null&&Object.keys(n.f).length)add(n.id,'No Main frequency set.')}
 return out}
 const netToggle=()=>'';
-function renderNets(){const tb=$('trunkbody');if(tb){renderTrunkF(tb);tb.insertAdjacentHTML('beforeend','<h2>Checking the links</h2><p class="note">Analyse › Trunk links shows every link on the map with its margin, path and mast heights.</p><div class="row"><button class="btn" id="trcheck">Check the trunk links</button></div>')}const box=$('netsbody');if(!box)return;const B=BANDS.vhf,cl=netClashes();
+function renderNets(){const tb=$('trunkbody');if(tb){renderTrunkF(tb);tb.insertAdjacentHTML('beforeend','<h2>Checking the links</h2><p class="note"><b>Link check</b> at the top shows every link on the map with its margin, path and mast heights.</p><div class="row"><button class="btn" id="trcheck">Check the trunk links</button></div>')}const box=$('netsbody');if(!box)return;const B=BANDS.vhf,cl=netClashes();
 const rad=n=>st.flatMap(s=>s.radios.filter(r=>r.nid===n.id).map(r=>({s,r})));
 box.innerHTML=netToggle()+`<p class="note">Build your VHF frequency plan here. In the Stations tab, pick a net and sub-net for each radio and its frequency is filled in from this plan; change a frequency here and every radio on it follows. HCDR, trunk and anything else not in the plan keep a typed net name.</p>
 <div class="row"><button class="btn pri" id="netadd">New net</button><button class="btn" id="netbuild">Build from my stations</button></div>
@@ -41,7 +41,16 @@ for(const f of fq){let k=SNK.find(k=>n.f[k]!=null&&Math.abs(n.f[k]-f)<1e-6);if(!
 return `Made ${made} net${made===1?'':'s'} and linked ${linked} radio${linked===1?'':'s'}.${left?` ${left} radio${left===1?' is':'s are'} on a ninth frequency and kept ${left===1?'its':'their'} typed net.`:''}`}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='nets'){netMsg='';netDel=0;renderNets()}if(b&&b.dataset.t==='trunk'){trMsg='';renderNets()}});
 // Trunk section: the frequency lists, Assign frequencies and the links table.
-$('trunkbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='trcheck'){openTab('an');const m=document.querySelector('#modes [data-m=tlink]');if(m)m.click();return}trClick(t)});
+$('trunkbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='trcheck'){trView='check';trShow();return}trClick(t)});
+// Trunk has two views: Frequencies (the lists, Assign frequencies and the links table) and Link check (the trunk link analysis).
+// Link check borrows the analysis controls and results (#ctl, #out) and hands them back when Analyse is opened.
+let trView='freq';
+function anHost(to){const h=to==='trunk'?$('trhost'):$('p-an');if($('ctl').parentNode===h)return false;h.appendChild($('ctl'));h.appendChild($('out'));return true}
+function trShow(){$('trseg').innerHTML=[['freq','Frequencies'],['check','Link check']].map(([k,n])=>`<button class="mb" data-trv="${k}" aria-pressed="${trView===k}">${n}</button>`).join('');
+const ck=trView==='check';$('trunkbody').hidden=ck;$('trhost').hidden=!ck;if(!ck)return;anHost('trunk');if(mode!=='tlink'){mode='tlink';save()}analyse()}
+$('trseg').addEventListener('click',e=>{const b=e.target.closest('[data-trv]');if(!b||b.dataset.trv===trView)return;trView=b.dataset.trv;trShow()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='trunk')trShow();
+else if(b.dataset.t==='an'){const moved=anHost('an');if(mode==='tlink'){mode=MODES[anMode]&&anMode!=='tlink'?anMode:'cov';save();analyse()}else if(moved)analyse()}});
 $('trunkbody').addEventListener('change',e=>trChange(e.target));
 
 /* Trunk: the frequencies allocated for each trunk band, the separation rules, and Assign frequencies (rules in trunk.js). */

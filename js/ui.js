@@ -9,9 +9,11 @@ renderModes();$('ctl').innerHTML=MODES[mode].ctl();showStatus();
 try{await MODES[mode].run(g)}catch(e){showStatus('Error: '+e.message);console.error(e)}
 if(g===gen){showStatus();draw();showProbe()}}
 function retryTerrain(){terrErr='';analyse();loadAll().then(()=>{renderList();analyse()}).catch(e=>{terrErr=e.message||String(e);analyse()})}
-function renderModes(){$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
+// Trunk links lives in the Trunk section (Link check), so it is not offered here. anMode is the Analyse mode to return to.
+let anMode='cov';
+function renderModes(){if(mode==='tlink'&&$('ctl').parentNode===$('p-an'))mode=MODES[anMode]&&anMode!=='tlink'?anMode:'cov';$('modes').innerHTML=Object.entries(MODES).filter(([k])=>k!=='tlink').map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#retryterr'))retryTerrain()});
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=anMode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'||t.dataset.pk==='nnet'?t.value:+t.value;save();analyse()}
 else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.dataset.req,ns=new Set(sel);t.checked?ns.add(id):ns.delete(id);pick.req=pick.req||{};pick.req[H.id]=[...ns];save();analyse()}}
