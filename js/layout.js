@@ -17,9 +17,9 @@ document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();if(t
 const INSP_Q=matchMedia('(min-width: 1360px)');
 function inspWide(){return INSP_Q.matches&&!(typeof mob!=='undefined'&&mob.on)}
 function inspSync(){const w=inspWide(),pg=$('stpage'),to=w?$('insp'):$('p-stn');if(!pg||!to)return;if(pg.parentNode!==to)to.appendChild(pg);
-const open=stView==='edit'&&!!byId(editId);$('insp').hidden=!(w&&open);if(w)$('stlist').hidden=false;const b=$('stback');if(b)b.textContent=w?'Close':'‹ All stations'}
+const open=stView==='bulk'||stView==='edit'&&!!byId(editId);$('insp').hidden=!(w&&open);if(w)$('stlist').hidden=false;const b=$('stback');if(b)b.textContent=w?'Close':'‹ All stations'}
 {const r0=renderList;renderList=function(...a){const r=r0.apply(this,a);inspSync();return r}}
 if(INSP_Q.addEventListener)INSP_Q.addEventListener('change',()=>{inspSync();requestAnimationFrame(()=>size())});
 addEventListener('resize',()=>inspSync());
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inspWide()&&stView==='edit'&&$('p-stn').hidden&&!(typeof mv!=='undefined'&&mv)&&!['INPUT','SELECT','TEXTAREA'].includes((document.activeElement||{}).tagName))stBack()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inspWide()&&stView!=='list'&&$('p-stn').hidden&&!(typeof mv!=='undefined'&&mv)&&!['INPUT','SELECT','TEXTAREA'].includes((document.activeElement||{}).tagName))stBack()});
 hdrRender();inspSync();
