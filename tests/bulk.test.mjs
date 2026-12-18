@@ -69,3 +69,19 @@ test('duplicating a radio: new id, below the original on the same station; trunk
   assert.equal(ct.aim, undefined, 'a station cannot point at itself');
   assert.equal(t.lk, 77, 'original link untouched');
 });
+
+test('duplicating a station: new ids, unique name, moved by the tap in every phase, trunk radios unlinked', () => {
+  const p = setup();
+  const s = p.byId(1);
+  s.pos = { 1: [20000, 20000] };
+  s.radios.push({ id: 50, net: 'T', band: 'tb4', f: 4700, p: 5, g: 30, s: -90, h: 15, az: 80, bw: 20, fb: 30, lk: 77, lo: 1 });
+  const n0 = p.st.length, c = p.dupStation(s, 21000, 19500);
+  assert.equal(p.st.length, n0 + 1);
+  assert.equal(c.name, 'Main copy'); assert.equal(p.dupStation(s, 22000, 19000).name, 'Main copy 2');
+  assert.notEqual(c.id, s.id); assert.equal(c.role, 'hq');
+  assert.equal(c.x, 21000); assert.equal(c.pos[1].join(), '21000,19500');
+  assert.equal(c.radios.length, s.radios.length);
+  assert.ok(c.radios.every(r => !s.radios.some(q => q.id === r.id)), 'every radio has a new id');
+  const t = c.radios.find(r => r.band === 'tb4');
+  assert.equal(t.lk, undefined); assert.equal(s.radios.find(r => r.id === 50).lk, 77, 'original untouched');
+});

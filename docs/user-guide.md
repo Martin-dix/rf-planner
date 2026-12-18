@@ -190,6 +190,8 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 2. To change a station, tap **Edit ›** on its row (or **Edit station** on the card that opens when you tap it on the map). Its page has **Name**, **Role**, **Reports to** (the HQ it answers to) and its radios. **‹ All stations** takes you back to the list where you left it.
 3. To move it, tap its symbol on the map and use the move card (drag, or type a grid or place). The position is saved for the current phase only.
 
+**Go to, Move and Duplicate station.** At the top of a station's page, **Go to** centres the map on the station and zooms in close (about 1 km across). **Move** centres it and opens the move card, the same one you get by tapping the station on the map: drag it, tap its new spot, or type a grid, lat/long or place. **Duplicate station**, then tap the map where the copy should go: the copy is named "… copy", keeps its type, Reports to and every radio (trunk radios unlinked, as with Duplicate on a radio), and its positions in other phases move by the same amount. Tap the button again, or **Add, then tap map**, to cancel.
+
 **The station list.** Tapping a row only selects the station: it is highlighted in the list and on the map, and it becomes the station tools like Coverage start from. Nothing opens until you tap **Edit ›**. Type in the box above the list to filter it by name, type or net.
 
 **Radios on a station's page** each show as one line (net, frequency, link ID for trunk, power, mast and beam). Tap a line to open its fields, or **Open all radios**. A station with one radio shows it open.
