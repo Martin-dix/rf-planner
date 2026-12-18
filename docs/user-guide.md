@@ -412,6 +412,18 @@ The report contains: a status badge with the probability of success, a summary l
 
 If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.
 
+## Printing a map
+
+**Export → Set up print map** puts an orange frame on the map the size of the paper at the chosen scale; everything outside it is dimmed. Drag inside the frame to move it; drag outside it to pan the map as usual.
+
+1. Choose **Paper** (A4 or A3, landscape or portrait) and **Scale** (1:25,000, 1:50,000 or 1:100,000). The frame resizes to match.
+2. Under **Show**, tick what goes on the map: coverage (what the current tool has drawn), links, range rings, EM IPB and station names.
+3. Under **Add**, tick the title, phase and date line, the key and the station list (both on page 2, which runs onto more pages if needed).
+4. Type any **marking** to print at the top and bottom of every page, such as a classification or handling caveat.
+5. Tap **Make PDF**. The PDF is made on this device and downloaded; nothing is uploaded, and it works offline with whatever map tiles or imported maps are stored.
+
+The map page has the grid with two-figure references in the margin (1 km squares at 1:25,000 and 1:50,000, 2 km at 1:100,000), a scale bar, a north arrow, the grid's name and the data credits. On a phone, **Options** opens and closes the settings so the frame stays in view. **×** or **Cancel** closes the frame. If a map server does not allow its tiles in files, the page uses shaded relief instead and says so.
+
 ## Exporting to Google Earth, ATAK and GIS
 
 **Export** at the top of the page (or **Settings → Export KMZ**) saves the plan as a **KMZ** file that opens in Google Earth, ATAK, QGIS, ArcGIS and most mapping tools that accept KML. Each item arrives as a layer you can switch on and off.
