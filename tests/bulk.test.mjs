@@ -52,3 +52,20 @@ test('band defaults fill every value from the band preset', () => {
   assert.equal(`${p.bk.v.p},${p.bk.v.h},${p.bk.v.g},${p.bk.v.s}`, '20,6,3,-100');
   assert.ok(p.bk.on.p && p.bk.on.h && p.bk.on.g && p.bk.on.s);
 });
+
+test('duplicating a radio: new id, below the original on the same station; trunk copies lose their link', () => {
+  const p = setup();
+  const main = p.byId(1), recce = p.byId(2);
+  const n0 = main.radios.length, c = p.dupRadio(main.radios[0], main, main);
+  assert.equal(main.radios.length, n0 + 1); assert.equal(main.radios[1].id, c.id, 'placed straight below');
+  assert.notEqual(c.id, main.radios[0].id); assert.equal(c.p, 20); assert.equal(c.net, 'Bde cmd');
+  c.p = 5; assert.equal(main.radios[0].p, 20, 'a real copy, not the same object');
+  const t = { id: 99, net: 'T', band: 'tb4', f: 4700, p: 5, g: 30, s: -90, h: 15, az: 80, bw: 20, fb: 30, lk: 77, lo: 1, fl: 1, aim: 2 };
+  main.radios.push(t);
+  const ct = p.dupRadio(t, main, recce);
+  assert.equal(recce.radios.at(-1).id, ct.id, 'added to the other station');
+  assert.equal(ct.lk, undefined); assert.equal(ct.lo, undefined); assert.equal(ct.fl, undefined);
+  assert.equal(ct.f, p.BANDS.tb4.f, 'band default until Assign frequencies');
+  assert.equal(ct.aim, undefined, 'a station cannot point at itself');
+  assert.equal(t.lk, 77, 'original link untouched');
+});

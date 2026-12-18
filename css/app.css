@@ -229,3 +229,4 @@ body.mob footer#foot{display:contents}body.mob .ftxt,body.mob #foot>.hsp{display
 /* Settings that only apply on a phone (the tab bar) are hidden on larger screens. */
 body:not(.mob) .mobonly{display:none}
 #edit [data-bkv]:disabled{opacity:.45}
+.dupbox{border-left:2px solid var(--line,#444);padding-left:10px;margin-top:8px}.dupto{flex:1;min-width:200px}
