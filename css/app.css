@@ -240,3 +240,4 @@ body.mob #pmcard{position:fixed;left:10px;right:10px;width:auto;top:calc(env(saf
 body:not(.mob) #pmcard{top:56px}
 #pmcard{max-height:calc(100% - 20px);overflow-y:auto}#pmcard .pmh{margin:10px 0 2px;font-size:13px;color:var(--mute)}#pmcard .pmchk{display:flex;flex-wrap:wrap;gap:2px 12px}#pmcard .pmchk .chk{display:inline-flex;align-items:center;gap:6px;margin:2px 0;color:var(--ink)}
 body.mob #pmcard{top:auto;right:74px;bottom:calc(var(--navh) + var(--sh,118px) + 10px);max-height:calc(100vh - var(--navh) - var(--sh,118px) - 130px)}
+.mastw{display:block;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.35}.mastw[hidden]{display:none}

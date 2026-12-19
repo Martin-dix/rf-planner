@@ -209,7 +209,7 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 | Band preset | VHF CNR (30–87.975 MHz), HCDR (225–450 MHz), or Trunk Band I (225–400 MHz), Band III (1350–2690 MHz) or Band IV (4400–5000 MHz). Choosing one fills in generic values |
 | Frequency (MHz) | The assigned frequency. For a radio on a planned net it is filled in from the Nets tab and marked 🔗 |
 | Power (W) | Transmit power |
-| Mast height (m) | Antenna height above ground |
+| Mast height (m) | Antenna height above ground. Over 20 m shows a warning (here and in Bulk edit), because masts that tall are rare and make links look far better than they will be |
 | Antenna gain (dBi) | Gain of the antenna in its best direction |
 | Sensitivity (dBm) | The weakest signal the receiver can use for the mode you will run. This drives every probability |
 | Beamwidth (°) | 360 = omnidirectional. Anything less makes the antenna directional |
