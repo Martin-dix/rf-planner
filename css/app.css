@@ -270,3 +270,7 @@ body.mob #lycard,body.mob #olcard{top:auto;right:74px;bottom:calc(var(--navh) + 
 .lyfold{list-style:none;margin:2px 0 0;padding:0;max-height:180px;overflow:auto}.lyfold .chk{margin:1px 0;color:var(--ink)}
 .oldesc{font-size:13px;line-height:1.4;max-height:160px;overflow:auto;margin:6px 0;white-space:normal}.oltab{font-size:12.5px;border-collapse:collapse;margin:4px 0}.oltab th{text-align:left;font-weight:600;color:var(--mute);padding:1px 8px 1px 0;vertical-align:top}.oltab td{padding:1px 0}
 .oltab th,.oltab td{background:none;border:0}
+.milcard{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;display:grid;gap:6px}.milhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.milhead .cap{font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.linkbtn{background:none;border:0;padding:0;color:var(--acc,#e8a317);text-decoration:underline;cursor:pointer;font:inherit;font-size:12.5px}
+.milprev{display:flex;justify-content:center;align-items:center;min-height:90px;padding:8px;border-radius:6px;background:#eef1ea}.milprev svg{max-width:100%;height:auto}
+.milticks{gap:4px 14px}.milticks .chk{margin:0}.milbadge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;flex:none}.milbadge svg{max-height:26px;max-width:40px;width:auto;height:auto}
