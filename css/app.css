@@ -280,3 +280,4 @@ body.mob #lycard,body.mob #olcard{top:auto;right:74px;bottom:calc(var(--navh) + 
 .gsres b{display:block;font-size:14px}.gsres span{display:block;font-size:13px;color:var(--mute);line-height:1.35}.gsres mark,.help mark.gsm{background:color-mix(in srgb,var(--acc,#e8a317) 45%,transparent);color:inherit;border-radius:2px;padding:0 1px}
 .help .gsflash{animation:gsflash 2s ease-out}@keyframes gsflash{0%,40%{background:color-mix(in srgb,var(--acc,#e8a317) 30%,transparent)}100%{background:transparent}}
 body.mob .help .gsbox{top:-6px;padding-top:6px}
+.itmset[hidden]{display:none}

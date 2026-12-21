@@ -543,8 +543,24 @@ Set the model in **Settings → Propagation model**. The description under the l
 | Line-of-sight link | SHF trunk and radio relay | 1 – 15 GHz | Free space plus diffraction; standard for point-to-point links | Optimistic for low antennas at VHF/UHF |
 | Okumura-Hata / COST-231 | Vehicles and handhelds in and around towns | 150 – 2000 MHz (extended 30 MHz – 3 GHz) | Built from large measurement campaigns; urban, suburban or open from land cover | Ignores the terrain profile; calibrated for a 30–200 m mast to a 1–10 m antenna over 1–20 km |
 | Egli | Quick cross-check | 40 MHz upwards | Very simple; measured over irregular terrain | Ignores the terrain profile; tuned to gently rolling ground |
+| Longley-Rice (ITM) | VHF/UHF nets and trunk links over real terrain; a reference cross-check | 20 MHz – 20 GHz (best 40 MHz – 10 GHz) | The NTIA Irregular Terrain Model: blends two-ray line of sight, smooth-earth and knife-edge diffraction and troposcatter from the profile; can give its own spread for each path | Slower; designed for paths of 1 km or more; no buildings or trees beyond the clutter at each end |
 
 The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.
+
+**Longley-Rice (ITM)**
+
+When you pick Longley-Rice, four more settings appear under the model description:
+
+| Setting | Default | What it changes |
+| --- | --- | --- |
+| ITM radio climate | Maritime temperate, over land | The climate ITM uses for its median and time variability. The default suits the UK and north-west Europe |
+| ITM ground | Average ground | Ground constants (permittivity and conductivity): average, poor (dry, sandy, rocky), good (wet farmland), fresh water or sea water |
+| ITM polarisation | Vertical | Vertical for whips and most tactical radios; horizontal for horizontally mounted yagis and dishes |
+| Spread used for success chance | Planner σ | Planner σ treats ITM's result like any other model's. **Use ITM's own variability** gives each path its own spread instead |
+
+ITM works out terrain roughness (Δh) and effective antenna heights from the profile and decides whether each path is in its line-of-sight, diffraction or troposcatter range. Over flat ground with vertical whips at low VHF it can predict a few dB less loss than the standard model, because real ground helps vertically polarised signals; with horizontal polarisation the two agree closely. Frequencies below 20 MHz or above 20 GHz fall back to the standard model.
+
+**Planner σ or ITM's own variability.** By default the chance of success uses the same σ as every other model (ITU-R P.1406 by frequency, or the value you set), so results stay comparable when you switch models. With **Use ITM's own variability**, each path gets its spread from ITM: the location variability grows with terrain roughness and frequency, and the time variability with distance. Over flat, open ground σ can fall below 1 dB, so the map changes sharply from green to nothing; over hills it can reach 10 dB or more, so a large margin is needed for "good". Coverage maps then say the range of σ used, and the path report shows σ for that path with its location and time parts. The σ box in Settings is not used while this is on.
 
 ## Settings reference
 
@@ -556,7 +572,8 @@ The empirical models (Hata and Egli) never predict less loss than free space. Ru
 | Radio noise environment | Rural | Background radio noise that raises each receiver's real threshold above its quoted sensitivity (see below). Off, Quiet rural, Rural, Residential or Town |
 | "Good" needs success probability of | 90% | The green threshold everywhere |
 | "Possible" needs at least | 50% | The amber threshold, and the edge of dead ground |
-| Signal variability σ | 0 (automatic) | 0 uses ITU-R P.1406 by frequency; any other value overrides it |
+| Signal variability σ | 0 (automatic) | 0 uses ITU-R P.1406 by frequency; any other value overrides it. Not used when Longley-Rice is set to use its own variability |
+| ITM radio climate, ground, polarisation, spread | Maritime temperate over land, average ground, vertical, planner σ | Only shown and used with the Longley-Rice model (see *Choosing a propagation model*) |
 | Receiver height for maps | 2 m | Height of the receiving antenna across coverage maps |
 | Enemy intercept sensitivity | −120 dBm | Used by the Intercept footprint |
 | Jamming threshold J/S | 0 dB | Above this, a receiver counts as jammed |
@@ -660,7 +677,8 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 - **Earth curvature** uses the effective-earth factor k.
 - **Directional antennas** lose 12 × (angle off the beam ÷ beamwidth)² dB, up to the front-to-back ratio.
 - **Radio noise:** a receiver can't hear signals below the background noise its antenna picks up from engines, power lines, buildings and the galaxy. The planner adds this to every receiver's sensitivity, friendly and enemy, using the ITU-R P.372 median noise for the chosen environment and a 6 dB receiver noise figure. In rural ground that is about +16 dB at 44 MHz, +9 dB at 88 MHz, about +1 dB at 225 MHz and nothing at SHF, so it mainly shortens low-VHF ranges. Use Residential or Town near built-up areas, vehicle parks or generators. The path report shows the allowance used.
-- **Probability** = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it.
+- **Probability** = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it, or ITM's own spread for each path when you choose that.
+- **Longley-Rice (ITM):** the NTIA Irregular Terrain Model, version 1.4, point-to-point mode, ported line by line from NTIA's reference code. It gives the median basic transmission loss (50% of time, locations and situations) with surface refractivity 301 N-units; land-cover clutter at each end and system loss are added as for the other models. The port reproduces NTIA's published test cases to 0.01 dB. ITM's own spread, when used, combines its location variability and its time variability above the median: σ = √(σL² + σT²).
 - **DF fix** combines each hearing DF site's bearing error (your accuracy × range) into a 95% error ellipse.
 
 **Data**
@@ -677,9 +695,9 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 - Rain, seasonal foliage, interference from other users, and atmospheric ducting.
 - Antenna patterns in the vertical plane.
 
-Planned next: the ITM (Longley-Rice) model.
-
 ## Third-party software
+
+The Longley-Rice model is a JavaScript port of the **Irregular Terrain Model (ITM)** reference implementation by the U.S. Department of Commerce, National Telecommunications and Information Administration (NTIA), Institute for Telecommunication Sciences (https://github.com/NTIA/itm). That software is a work of the U.S. Government and is not subject to copyright protection in the United States. NTIA/ITS provides it "as is" and makes no warranty of any kind. This version has been modified: it was translated from C++ to JavaScript, its functions renamed, its warnings and errors simplified, and a function added that returns ITM's own spread for a path; the model maths is unchanged. The notice is also at the top of js/itm.js.
 
 Military symbols are drawn with **milsymbol** by Måns Beckman (https://github.com/spatialillusions/milsymbol), used under the MIT licence: Copyright (c) 2017 Måns Beckman. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, subject to including the copyright and permission notice; the software is provided "as is", without warranty of any kind. The full licence text is in lib/milsymbol-LICENSE.txt and at the top of lib/milsymbol.js.
 

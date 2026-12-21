@@ -76,6 +76,12 @@
 <div class="pane" id="p-set" hidden>
 <div class="grid2">
 <label style="grid-column:1/-1">Propagation model<select id="modelsel"></select></label><div id="modeldesc" class="note" style="grid-column:1/-1"></div>
+<div id="itmset" class="grid2 itmset" style="grid-column:1/-1" hidden>
+<label>ITM radio climate<select data-s="itmClim"><option value="6">Maritime temperate, over land (UK, NW Europe)</option><option value="7">Maritime temperate, over sea</option><option value="5">Continental temperate</option><option value="1">Equatorial</option><option value="2">Continental subtropical</option><option value="3">Maritime subtropical</option><option value="4">Desert</option></select></label>
+<label>ITM ground<select data-s="itmGnd"><option value="0">Average ground</option><option value="1">Poor ground (dry, sandy, rocky)</option><option value="2">Good ground (wet, farmland)</option><option value="3">Fresh water</option><option value="4">Sea water</option></select></label>
+<label>ITM polarisation<select data-s="itmPol"><option value="1">Vertical (whips, most tactical radios)</option><option value="0">Horizontal</option></select></label>
+<label>Spread used for success chance<select data-s="itmVar"><option value="0">Planner σ (ITU-R P.1406 or the value below)</option><option value="1">Use ITM's own variability</option></select></label>
+<p class="note" id="itmnote" style="grid-column:1/-1"></p></div>
 <label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
 <label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
 <label>Radio noise environment<select data-s="noise"><option value="0">Off (receiver noise only)</option><option value="1">Quiet rural</option><option value="2">Rural</option><option value="3">Residential</option><option value="4">Town</option></select></label>
@@ -207,6 +213,7 @@
 
 <script src="js/core.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/itm.js"></script>
 <script src="js/workers.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/terrain.js"></script>

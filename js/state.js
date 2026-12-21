@@ -80,16 +80,18 @@ const NOISE=[null,[53.6,28.6],[67.2,27.7],[72.5,27.7],[76.8,27.7]],NOISE_N=['Off
 function noiseD(f){const m=NOISE[set.noise|0];if(!m||!(f>0))return 0;const k=(set.noise|0)+'|'+f;let d=_nd.get(k);if(d===undefined){const lf=Math.log10(f),fa=10**((m[0]-m[1]*lf)/10)+10**((52-23*lf)/10),fr=10**.6;d=Math.max(0,10*Math.log10((fa-1+fr)/fr));if(_nd.size>500)_nd.clear();_nd.set(k,d)}return d}
 const sE=e=>e.s+noiseD(e.f);
 function dirM(A,B,L){return dBm(A.p)+A.g-pat(A,B.x,B.y)+B.g-pat(B,A.x,A.y)-set.sys-L-B.s-noiseD(A.f)}
-function sigL(f){if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}
+function sigL(f,sg){if(sg>0)return sg;if(+set.sig>0)return +set.sig;const x=Math.log10(Math.min(3000,Math.max(100,f))/100);return 5.25+.42*x+1.01*x*x}
 function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
 function zq(p){let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m}return(lo+hi)/2}
-const prob=(m,f)=>Phi(m/sigL(f)),needG=f=>zq(Math.min(.999,Math.max(.501,set.pGood/100)))*sigL(f),needP=f=>zq(Math.min(.99,Math.max(.01,set.pMin/100)))*sigL(f);
-const cls=(m,f)=>isNaN(m)?0:m>=needG(f)?2:m>=needP(f)?1:0,pct=(m,f)=>{const v=100*prob(m,f);return(v>99.5?'>99':v<.5?'<1':v.toFixed(0))+'%'};
-const pcol=f=>m=>{const c=cls(m,f);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
+const prob=(m,f,sg)=>Phi(m/sigL(f,sg)),needG=(f,sg)=>zq(Math.min(.999,Math.max(.501,set.pGood/100)))*sigL(f,sg),needP=(f,sg)=>zq(Math.min(.99,Math.max(.01,set.pMin/100)))*sigL(f,sg);
+/* sg: ITM's own spread for one path (or a raster of them); 0 or missing means the planner's σ. LSG is the spread of the last linkM path. */
+const sgAt=(L,i)=>L&&L.sg?L.sg[i]:0;let LSG=0;
+const cls=(m,f,sg)=>isNaN(m)?0:m>=needG(f,sg)?2:m>=needP(f,sg)?1:0,pct=(m,f,sg)=>{const v=100*prob(m,f,sg);return(v>99.5?'>99':v<.5?'<1':v.toFixed(0))+'%'};
+const pcol=(f,S)=>(m,i)=>{const c=cls(m,f,S?S[i]:0);return c===2?[25,150,60,150]:c===1?[245,160,0,150]:null};
 const CC=['#c8102e','#d98e04','#1d8a43'],CW=['fails','possible','good'],CK=['bad','warn','good'];
 // Stations that hear transmitter e: each other station's radio on the same net (same band and frequency), strongest first.
-function coverHears(e){return ents(q=>q.site!==e.site&&(isTr(e.band)?lnk(e,q):q.band===e.band&&q.net===e.net&&Math.abs(q.f-e.f)<.0125)&&!ROLES[q.site.role].e).map(q=>{const m=dirM(e,q,ploss(e.x,e.y,e.h,q.x,q.y,q.h,e.f,set.k));return{q,m,p:prob(m,e.f),k:cls(m,e.f),d:Math.hypot(q.x-e.x,q.y-e.y)}}).sort((a,b)=>b.m-a.m)}
-function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);return Math.min(dirM(A,B,L),dirM(B,A,L))}
+function coverHears(e){return ents(q=>q.site!==e.site&&(isTr(e.band)?lnk(e,q):q.band===e.band&&q.net===e.net&&Math.abs(q.f-e.f)<.0125)&&!ROLES[q.site.role].e).map(q=>{const m=dirM(e,q,ploss(e.x,e.y,e.h,q.x,q.y,q.h,e.f,set.k)),sg=PSG;return{q,m,sg,p:prob(m,e.f,sg),k:cls(m,e.f,sg),d:Math.hypot(q.x-e.x,q.y-e.y)}}).sort((a,b)=>b.m-a.m)}
+function linkM(A,B){const L=ploss(A.x,A.y,A.h,B.x,B.y,B.h,A.f,set.k);LSG=PSG;return Math.min(dirM(A,B,L),dirM(B,A,L))}
 function pair(S1,S2){let best=null;for(const a of S1.radios)for(const b of S2.radios){if(a.band!==b.band)continue;const sc=(isTr(a.band)&&a.lk===b.id&&b.lk===a.id?4:0)+(a.net===b.net?2:0)+(Math.abs(a.f-b.f)<.0125?1:0);if(!best||sc>best.sc)best={a,b,sc}}return best}
 function fixEll(x,y,ds){if(ds.length<2)return null;let a=0,b=0,c=0;for(const d of ds){const dx=x-d.x,dy=y-d.y,r=Math.hypot(dx,dy)||1,sp=Math.max(30,r*set.dfSig*Math.PI/180),w=1/(sp*sp),nx=-dy/r,ny=dx/r;a+=w*nx*nx;b+=w*nx*ny;c+=w*ny*ny}
 const det=a*c-b*b;if(!(det>1e-30))return{A:1e6,B:1e6,ang:0};const xx=c/det,yy=a/det,xy=-b/det,tr=(xx+yy)/2,ds2=Math.sqrt((xx-yy)**2/4+xy*xy),k=2.4477;return{A:k*Math.sqrt(tr+ds2),B:k*Math.sqrt(Math.max(0,tr-ds2)),ang:.5*Math.atan2(2*xy,xx-yy)}}
