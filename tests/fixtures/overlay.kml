@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>Ex PLAIN TEST</name>
+<Style id="ph"><LineStyle><color>ff0000ff</color><width>3</width></LineStyle></Style>
+<Style id="bdy_n"><LineStyle><color>ff000000</color><width>2</width></LineStyle><PolyStyle><color>4000ff00</color></PolyStyle></Style>
+<StyleMap id="bdy"><Pair><key>normal</key><styleUrl>#bdy_n</styleUrl></Pair><Pair><key>highlight</key><styleUrl>#ph</styleUrl></Pair></StyleMap>
+<Style id="hq"><IconStyle><scale>1.2</scale><Icon><href>files/hq.png</href></Icon></IconStyle></Style>
+<Folder><name>Control measures</name>
+ <Folder><name>Phase lines</name>
+  <Placemark><name>PL APPLE</name><styleUrl>#ph</styleUrl><LineString><coordinates>-1.95,51.25,0 -1.85,51.26,0 -1.75,51.25,0</coordinates></LineString></Placemark>
+ </Folder>
+ <Placemark><name>Bde boundary &amp; AO</name><description><![CDATA[<b>Boundary</b><br>Valid from H-hr]]></description><styleUrl>#bdy</styleUrl>
+  <Polygon><outerBoundaryIs><LinearRing><coordinates>-1.92,51.18 -1.78,51.18 -1.78,51.26 -1.92,51.26 -1.92,51.18</coordinates></LinearRing></outerBoundaryIs>
+  <innerBoundaryIs><LinearRing><coordinates>-1.86,51.21 -1.84,51.21 -1.84,51.22 -1.86,51.22 -1.86,51.21</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark>
+</Folder>
+<Folder><name>Units</name>
+ <Placemark><name>1 RIFLES HQ</name><styleUrl>#hq</styleUrl><Point><coordinates>-1.88,51.23,0</coordinates></Point></Placemark>
+ <Placemark><name>EN Coy</name><ExtendedData><Data name="SIDC"><value>SHGPUCI----E---</value></Data><Data name="Strength"><value>~120</value></Data></ExtendedData><Point><coordinates>-1.80,51.27</coordinates></Point></Placemark>
+ <Placemark><name>Recce sct</name><ExtendedData><Data name="type"><value>a-f-G-U-C-R</value></Data></ExtendedData><Point><coordinates>-1.83,51.20</coordinates></Point></Placemark>
+</Folder>
+<NetworkLink><name>Live feed</name><Link><href>http://example.invalid/feed.kml</href></Link></NetworkLink>
+</Document></kml>

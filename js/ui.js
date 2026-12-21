@@ -161,7 +161,7 @@ if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;aimAll();draw()
 if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth)){pan.moved=true;clearTimeout(pan.hold)}if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ipbTmp){ipbUp();return}
 if(drag){const d=drag;drag=null;if(d.moved)mvDone(d.s,d.o);else showStatus('Ready')}
-if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{probe=q;showProbe();draw()}}pan=null}};
+if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{if(typeof olTap==='function'&&olTap(q[0],q[1]))probe=null;else probe=q;showProbe();draw()}}pan=null}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=zmin();VS=vb()*ZF;VX=VY=0;clampView();draw()};

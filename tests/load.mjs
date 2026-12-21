@@ -22,7 +22,7 @@ function stub() {
 export function loadPlanner(files = ['core', 'engine', 'geo', 'terrain', 'state']) {
   const store = {};
   const ctx = {
-    console, Math, JSON, Date, TextEncoder, TextDecoder, Float32Array, Float64Array, Uint8Array, Uint8ClampedArray,
+    console, Math, JSON, Date, TextEncoder, TextDecoder, DecompressionStream, Response, btoa, atob, Float32Array, Float64Array, Uint8Array, Uint8ClampedArray,
     Int16Array, Int32Array, Array, Object, Map, Set, Promise, Number, String, Symbol, Error,
     document: stub(), navigator: stub(), Image: stub(), Worker: stub(), ResizeObserver: stub(), MutationObserver: stub(),
     matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), Blob: stub(), URL: stub(),

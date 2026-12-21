@@ -241,3 +241,32 @@ body:not(.mob) #pmcard{top:56px}
 #pmcard{max-height:calc(100% - 20px);overflow-y:auto}#pmcard .pmh{margin:10px 0 2px;font-size:13px;color:var(--mute)}#pmcard .pmchk{display:flex;flex-wrap:wrap;gap:2px 12px}#pmcard .pmchk .chk{display:inline-flex;align-items:center;gap:6px;margin:2px 0;color:var(--ink)}
 body.mob #pmcard{top:auto;right:74px;bottom:calc(var(--navh) + var(--sh,118px) + 10px);max-height:calc(100vh - var(--navh) - var(--sh,118px) - 130px)}
 .mastw{display:block;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.35}.mastw[hidden]{display:none}
+
+#lycard .mvh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}#lycard .mvh span{color:var(--mute);font-size:13px;flex:1}
+#lycard .mvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}
+#lycard .note{margin:6px 0 0}#lycard .mvres{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}#lycard .mvres .btn{width:100%;text-align:left;font-size:13px}
+#lycard,#olcard{position:absolute;z-index:6;left:10px;top:10px;width:min(340px,calc(100% - 80px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:14px}
+#lycard .mvh,#olcard .mvh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+#lycard .mvh span,#olcard .mvh span{color:var(--mute);font-size:13px;flex:1}
+#lycard .mvx,#olcard .mvx{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:0 4px;color:var(--mute)}
+#lycard .row,#olcard .row{display:flex;gap:8px;flex-wrap:wrap}
+#lycard label,#olcard label{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+#lycard label .row,#olcard label .row{flex-wrap:nowrap;margin-top:4px}
+#lycard input,#olcard input{flex:1}
+#lycard .note,#olcard .note{margin:6px 0 0}
+#lycard .mvres,#olcard .mvres{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+#lycard .mvres .btn,#olcard .mvres .btn{width:100%;text-align:left;font-size:13px}
+body.mob #lycard,body.mob #olcard{position:fixed;left:10px;right:10px;width:auto;top:calc(env(safe-area-inset-top) + 108px);z-index:25}
+body:not(.mob) #lycard,body:not(.mob) #olcard{top:56px}
+#lycard,#olcard{max-height:calc(100% - 20px);overflow-y:auto}
+#lycard .pmh,#olcard .pmh{margin:10px 0 2px;font-size:13px;color:var(--mute)}
+#lycard .pmchk,#olcard .pmchk{display:flex;flex-wrap:wrap;gap:2px 12px}
+#lycard .pmchk .chk,#olcard .pmchk .chk{display:inline-flex;align-items:center;gap:6px;margin:2px 0;color:var(--ink)}
+body.mob #lycard,body.mob #olcard{top:auto;right:74px;bottom:calc(var(--navh) + var(--sh,118px) + 10px);max-height:calc(100vh - var(--navh) - var(--sh,118px) - 130px)}
+#lycard{width:380px}#olcard{width:330px}#olcard{left:auto;right:64px}body.mob #olcard{left:10px;right:74px}
+.lylist{list-style:none;margin:6px 0 0;padding:0}.lylist>li{border-top:1px solid var(--line);padding:8px 0}.lyrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.lyrow .chk{flex:1 1 140px;margin:0;color:var(--ink)}
+.lybtns{display:flex;gap:4px;margin-left:auto}.btn.sm{min-height:28px;padding:2px 8px;font-size:12.5px}.lyedit{margin-top:6px;display:grid;gap:8px}.lyedit input[type=range]{width:100%}
+.lycols{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lysw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;background:var(--bg2,#222);color:var(--ink);font-size:10px}.lysw.on{outline:2px solid var(--acc,#e8a317);outline-offset:2px}.lysw[data-c=""]{width:auto;border-radius:12px;padding:0 8px}
+.lyfold{list-style:none;margin:2px 0 0;padding:0;max-height:180px;overflow:auto}.lyfold .chk{margin:1px 0;color:var(--ink)}
+.oldesc{font-size:13px;line-height:1.4;max-height:160px;overflow:auto;margin:6px 0;white-space:normal}.oltab{font-size:12.5px;border-collapse:collapse;margin:4px 0}.oltab th{text-align:left;font-weight:600;color:var(--mute);padding:1px 8px 1px 0;vertical-align:top}.oltab td{padding:1px 0}
+.oltab th,.oltab td{background:none;border:0}

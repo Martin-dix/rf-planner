@@ -412,12 +412,32 @@ The report contains: a status badge with the probability of success, a summary l
 
 If the two radios are on different bands, the report analyses the link on the receiving radio's frequency, using that radio at both ends, and says so at the top.
 
+## Overlays from other systems (KML and KMZ)
+
+Overlays put KML or KMZ files from C2 systems or GIS over the map: points, lines and areas, in the folders they came in. They are kept on this device only and are never saved in plan files, so sharing a plan never shares them.
+
+1. Tap **Overlays** next to the base-map picker (on a phone, **More → Overlays**, or **Data → Open the Overlays panel**), then **Import KML or KMZ**. You can also drop the files onto the map.
+2. Each file becomes one overlay in the list, top of the list drawn on top. Its tick box shows or hides it. **Zoom** fits the map to it, and ▲ ▼ change which is drawn above.
+3. **Edit** opens its settings:
+   - **Name**.
+   - **Opacity**.
+   - **Colour**: the file's own colours, or one colour for everything.
+   - **Show in phases**: all phases, or only those ticked. Phases are matched by name, so the same overlay can follow several plans.
+   - **Folders**: tick boxes for each folder in the file.
+   - **Delete overlay** (tap it twice).
+
+The file's own line colours and widths, area fills and packed icons (in a KMZ) are used. Points without an icon get a plain frame: if the item carries a military symbol code (SIDC) or a CoT type, the frame follows the affiliation (blue rectangle friend, red diamond hostile, green square neutral, yellow circle unknown). Names show beside points.
+
+**Tap an item** on the map to see its name, folder, description and data fields, its grid reference (an area's centre, or a line's length). For a point, **Make station here** adds a station of the type chosen under New station, named after the point. For an area, **Use as EM IPB area** makes it the EM IPB analysis area.
+
+Overlays are drawn in the **print map** (with a key entry each) and can be included in the **KMZ export** (**Imported overlays**). Network links (live data from a server) are not loaded, and image overlays are not shown; the panel says how many were skipped. Icons that are links to web servers are not fetched, so those points use the plain frame.
+
 ## Printing a map
 
 **Export → Set up print map** puts an orange frame on the map the size of the paper at the chosen scale; everything outside it is dimmed. Drag inside the frame to move it; drag outside it to pan the map as usual.
 
 1. Choose **Paper** (A4 or A3, landscape or portrait) and **Scale** (1:25,000, 1:50,000 or 1:100,000). The frame resizes to match.
-2. Under **Show**, tick what goes on the map: coverage (what the current tool has drawn), links, range rings, EM IPB and station names.
+2. Under **Show**, tick what goes on the map: coverage (what the current tool has drawn), links, range rings, EM IPB, overlays and station names.
 3. Under **Add**, tick the title, phase and date line, the key and the station list (both on page 2, which runs onto more pages if needed).
 4. Type any **marking** to print at the top and bottom of every page, such as a classification or handling caveat.
 5. Tap **Make PDF**. The PDF is made on this device and downloaded; nothing is uploaded, and it works offline with whatever map tiles or imported maps are stored.
