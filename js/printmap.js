@@ -1,8 +1,8 @@
 /* RF coverage planner: Print map: a frame on the map at a set paper size and scale, then a PDF made on this device
    (map page with grid figures, scale bar, north arrow and credits; optional key and station list pages). Nothing is uploaded. */
 const PM_PAPER={A4:[297,210],A3:[420,297]},PM_SCALES=[25000,50000,100000];
-let pm=null; // open print frame: its centre in map metres
-function pmOpts(){const d={paper:'A4',land:true,scale:50000,cov:true,links:true,rings:true,ipb:true,lab:true,title:true,legend:true,list:true,mark:''};const o=set.pm&&typeof set.pm==='object'?set.pm:{};const r={...d,...o};if(!PM_PAPER[r.paper])r.paper='A4';if(!PM_SCALES.includes(+r.scale))r.scale=50000;r.scale=+r.scale;return r}
+let pm=null,pmOlOff=false; // open print frame: its centre in map metres
+function pmOpts(){const d={paper:'A4',land:true,scale:50000,cov:true,links:true,rings:true,ipb:true,ol:true,lab:true,title:true,legend:true,list:true,mark:''};const o=set.pm&&typeof set.pm==='object'?set.pm:{};const r={...d,...o};if(!PM_PAPER[r.paper])r.paper='A4';if(!PM_SCALES.includes(+r.scale))r.scale=50000;r.scale=+r.scale;return r}
 // Page layout in mm: the map frame leaves room for grid figures, the title and marking above, and the scale bar and credits below.
 function pmLayout(o){const[a,b]=PM_PAPER[o.paper],pw=o.land?a:b,ph=o.land?b:a,mx=16,top=20,bot=24;return{pw,ph,mx,my:bot,mw:pw-2*mx,mh:ph-top-bot}}
 function pmGround(o){const L=pmLayout(o);return[L.mw*o.scale/1000,L.mh*o.scale/1000]}
@@ -31,7 +31,7 @@ if(!pm){c.hidden=true;return}c.hidden=false;const o=pmOpts(),ck=(k,lab,dis)=>`<l
 c.innerHTML=`<div class="mvh"><b>Print map</b><span>${pmOptsOpen?'Drag the frame to the area you want':`${o.paper} ${o.land?'landscape':'portrait'} · 1:${o.scale.toLocaleString('en-GB')}`}</span><button class="mvx" id="pm-x" aria-label="Close">×</button></div>
 ${pmMob()?`<div class="row"><button class="btn" id="pm-more" aria-expanded="${pmOptsOpen}">${pmOptsOpen?'Hide options':'Options'}</button>${pmOptsOpen?'':'<button class="btn pri" id="pm-go2">Make PDF</button>'}</div>`:''}<div id="pm-opts"${pmOptsOpen?'':' hidden'}><div class="grid2"><label>Paper<select id="pm-paper">${['A4','A3'].flatMap(p=>[[p,1],[p,0]]).map(([p,l])=>`<option value="${p}|${l}"${o.paper===p&&!!o.land===!!l?' selected':''}>${p} ${l?'landscape':'portrait'}</option>`).join('')}</select></label>
 <label>Scale<select id="pm-scale">${PM_SCALES.map(s=>`<option value="${s}"${o.scale===s?' selected':''}>1:${s.toLocaleString('en-GB')}</option>`).join('')}</select></label></div>
-<p class="pmh">Show</p><div class="pmchk">${ck('cov',cov?'Coverage':'Coverage (none on the map)',!cov)}${ck('links','Links')}${ck('rings','Range rings')}${ck('ipb',ipbOn?'EM IPB':'EM IPB (not run)',!ipbOn)}${ck('lab','Station names')}</div>
+<p class="pmh">Show</p><div class="pmchk">${ck('cov',cov?'Coverage':'Coverage (none on the map)',!cov)}${ck('links','Links')}${ck('rings','Range rings')}${ck('ipb',ipbOn?'EM IPB':'EM IPB (not run)',!ipbOn)}${typeof olList==='function'&&olList().some(olShown)?ck('ol','Overlays'):''}${ck('lab','Station names')}</div>
 <p class="pmh">Add</p><div class="pmchk">${ck('title','Title, phase and date')}${ck('legend','Key (page 2)')}${ck('list','Station list (page 2)')}</div>
 <label>Marking, printed top and bottom<input id="pm-mark" maxlength="80" value="${esc(o.mark)}" placeholder="e.g. a classification or handling caveat"></label>
 <div class="row"><button class="btn pri" id="pm-go">Make PDF</button><button class="btn" id="pm-cancel">Cancel</button></div></div><p class="note" id="pm-msg" aria-live="polite"></p>`;
@@ -53,9 +53,9 @@ edge('top',[x0,y0],[x0+gw,y0],L.mw,0);edge('bot',[x0,y0+gh],[x0+gw,y0+gh],L.mw,0
 async function pmImage(o,x0,y0,gw,gh,L){const dpi=o.paper==='A3'?170:200,w=Math.round(L.mw/25.4*dpi),h=Math.round(L.mh/25.4*dpi),c=document.createElement('canvas');c.width=w;c.height=h;
 const sv={cx,W,H,VX,VY,VS,ZO,probe,lines,rings,ovOn,show:ipb.show,sr:stationRings},ly=set.layer;let url,plain=false;
 cx=c.getContext('2d');W=w;H=h;VX=x0;VY=y0;VS=w/gw;ZO=dpi/96*0.85;probe=null;PRINTING=true;pmNoLab=!o.lab;PM_STEP=o.scale<=50000?1000:2000;
-if(!o.links)lines=[];if(!o.rings){rings=[];stationRings=()=>{}}if(!o.cov)ovOn=false;if(!o.ipb&&ipb.show!=='plan')ipb.show='plan';
+if(!o.links)lines=[];if(!o.rings){rings=[];stationRings=()=>{}}if(!o.cov)ovOn=false;pmOlOff=!o.ol;if(!o.ipb&&ipb.show!=='plan')ipb.show='plan';
 try{await preloadTiles();draw();try{url=c.toDataURL('image/jpeg',.9)}catch(err){set.layer='shade';draw();url=c.toDataURL('image/jpeg',.9);plain=true}}
-finally{set.layer=ly;({cx,W,H,VX,VY,VS,ZO,probe,lines,rings,ovOn}=sv);ipb.show=sv.show;stationRings=sv.sr;PRINTING=false;pmNoLab=false;PM_STEP=0;draw()}
+finally{set.layer=ly;({cx,W,H,VX,VY,VS,ZO,probe,lines,rings,ovOn}=sv);ipb.show=sv.show;stationRings=sv.sr;PRINTING=false;pmNoLab=false;pmOlOff=false;PM_STEP=0;draw()}
 const bin=atob(url.split(',')[1]),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return{w,h,bytes,plain}}
 // Text for the PDF's built-in Helvetica (WinAnsi): a few typographic characters mapped, anything else outside Latin-1 shown as '?'.
 const PM_SUB={'≥':'>=','≤':'<=','±':'+/-'},PM_WA={'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'•':149,'…':133,'€':128,'›':155,'‹':139,'→':187,'×':215};
@@ -105,6 +105,7 @@ const newPage=()=>{pages.push(Q);Q=pdfPage(L.pw,L.ph);top2();y=L.ph-22};
 if(o.legend){const items=(ovOn&&o.cov&&typeof legendItems==='function'?legendItems():[]);
 if(ovOn&&o.cov&&typeof curDesc==='function'){Q.text(L.mx,y,curDesc(),9,{bold:true,max:L.mw});y-=6}
 const fixed=[];if(o.links&&!items.some(([,t])=>/good/i.test(t)))fixed.push(['#1d8a43','Good link'],['#d98e04','Possible link'],['#c8102e','Fails, or single point of failure']);
+if(o.ol&&typeof olList==='function')for(const m of olList().filter(olShown)){const D=olMem.get(m.id),s=D&&D.feats.find(f=>f.s&&(f.s.lc||f.s.pc))?.s||{},c=m.col||(s.lc?`rgb(${s.lc.r},${s.lc.g},${s.lc.b})`:s.pc?`rgb(${s.pc.r},${s.pc.g},${s.pc.b})`:'#1f4fd6');fixed.push([c,'Overlay: '+m.name])}
 const all=[...items,...fixed],colW=L.mw/3;all.forEach(([c,t],i)=>{const cx0=L.mx+(i%3)*colW,cy=y-Math.floor(i/3)*6;Q.rect(cx0,cy-1,4,3.2,{fill:pmRGB(c),lw:.2});Q.text(cx0+6,cy-.2,t,8,{max:colW-8})});y-=Math.ceil(all.length/3)*6+2;
 Q.text(L.mx,y,'Symbols: HQ = headquarters, U = sub-unit, RB = rebro, TN = trunk node (triangle); red diamonds are enemy DF and jammers. Blue fans show directional antennas.',7.5,{max:L.mw});y-=10}
 if(o.list){const S=st.filter(s=>!s.off),cols=[['Station',.2],['Type',.1],['Grid ref',.15],['Reports to',.15],['Radios',.4]],head=()=>{let x=L.mx;for(const[c,w]of cols){Q.text(x,y,c,8,{bold:true});x+=w*L.mw}Q.line(L.mx,y-1.3,L.mx+L.mw,y-1.3,.4);y-=5.5};
