@@ -275,3 +275,8 @@ body.mob #lycard,body.mob #olcard{top:auto;right:74px;bottom:calc(var(--navh) + 
 .milprev{display:flex;justify-content:center;align-items:center;min-height:90px;padding:8px;border-radius:6px;background:#eef1ea}.milprev svg{max-width:100%;height:auto}
 .milticks{gap:4px 14px}.milticks .chk{margin:0}.milbadge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:26px;flex:none}.milbadge svg{max-height:26px;max-width:40px;width:auto;height:auto}
 @media (max-width:600px){.bbar .row{flex-wrap:wrap!important}.bbar .row .btn{flex:1 1 auto;white-space:nowrap}.bbar select{flex:1 1 100%}}
+.help .gsbox{position:sticky;top:-14px;z-index:2;background:var(--panel);padding:14px 0 6px;margin:0 0 6px;border-bottom:1px solid var(--line)}.gsrow{display:flex;gap:6px}.gsrow input{flex:1;min-width:0;margin:0}.gsrow .btn{min-height:auto;padding:0 12px}
+.help .gsbox .note{margin:6px 0 0;font-size:13px}.gsres{list-style:none;margin:6px 0 0;padding:0;max-height:min(50vh,420px);overflow:auto}.gsres li{margin:0}.gsres a{display:block;padding:7px 8px;border-radius:6px;color:var(--ink);text-decoration:none}.gsres a:hover,.gsres a:focus{background:var(--chip)}
+.gsres b{display:block;font-size:14px}.gsres span{display:block;font-size:13px;color:var(--mute);line-height:1.35}.gsres mark,.help mark.gsm{background:color-mix(in srgb,var(--acc,#e8a317) 45%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.help .gsflash{animation:gsflash 2s ease-out}@keyframes gsflash{0%,40%{background:color-mix(in srgb,var(--acc,#e8a317) 30%,transparent)}100%{background:transparent}}
+body.mob .help .gsbox{top:-6px;padding-top:6px}
