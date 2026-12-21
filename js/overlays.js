@@ -31,6 +31,8 @@ if(ps){const c=olKcol(olTxt(ps,'color'));if(c)o.pc=c;if(olTxt(ps,'fill')==='0')o
 if(is){const c=olKcol(olTxt(is,'color'));if(c)o.ic=c;const sc=+olTxt(is,'scale');if(sc>0)o.isc=Math.min(4,sc);const h=olTxt(olKid(is,'Icon'),'href');if(h)o.href=h}
 if(lb){const sc=olTxt(lb,'scale');if(sc!==''&&+sc===0)o.nolab=1}return o}
 // A symbol code in the placemark's data (MIL-STD-2525 SIDC or a CoT type such as a-f-G-U) gives its affiliation: f friend, h hostile, n neutral, u unknown.
+// The symbol code an item carries in its data, if any (APP-6 D or 2525 digits, or 2525B/C letters).
+function olSid(f){if(f.sc!==undefined)return f.sc;f.sc='';for(const[k,v]of Object.entries(f.x||{}))if(/sidc|symbol|2525|milsym|app6/i.test(k)){const s=String(v).trim();if(/^\d{20}(\d{10})?$/.test(s)){f.sc=s.slice(0,20);break}if(/^[a-z*-]{15}$/i.test(s)){f.sc=s.toUpperCase().replace(/\*/g,'-');break}}return f.sc}
 function olAff(x,name){for(const[k,v]of Object.entries(x||{})){const s=String(v).trim();if(/^a-[a-z]-/i.test(s)){const c=s[2].toLowerCase();return'af'.includes(c)?'f':'hsjk'.includes(c)?'h':c==='n'?'n':'u'}
 if(/sidc|symbol|2525|milsym|app6/i.test(k)){if(/^\d{20,30}$/.test(s)){const d=s[3];return'23'.includes(d)?'f':'56'.includes(d)?'h':d==='4'?'n':'u'}if(/^[a-z*-]{10,15}$/i.test(s)){const c=s[1].toLowerCase();return'fad'.includes(c)?'f':'hsjk'.includes(c)?'h':'ln'.includes(c)?'n':'u'}}}return''}
 async function olUnzip(buf){const u=new Uint8Array(buf),dv=new DataView(u.buffer,u.byteOffset,u.byteLength),out=new Map();let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65600);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
@@ -97,7 +99,8 @@ const lc=ov?{...ov,a:(s.lc?s.lc.a:1)}:s.lc||{r:31,g:79,b:214,a:1},pc=ov?{...ov,a
 for(const g of P.G){if(g.t==='pg'){cx.beginPath();for(const r of g.r){for(let k=0;k<r.length;k+=2){const X=mx(r[k]),Y=my(r[k+1]);k?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.closePath()}if(!s.nofill){cx.fillStyle=olCss(pc,a);cx.fill('evenodd')}if(!s.noline||sel){cx.strokeStyle=olCss(lc,a);cx.lineWidth=lw;cx.stroke()}}
 else if(g.t==='ln'){const r=g.a;cx.beginPath();for(let k=0;k<r.length;k+=2){const X=mx(r[k]),Y=my(r[k+1]);k?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.strokeStyle=olCss(lc,a);cx.lineWidth=lw;cx.lineJoin='round';cx.lineCap='round';cx.stroke()}
 else{const X=mx(g.a[0]),Y=my(g.a[1]),sz=11*z*(s.isc||1)*(sel?1.3:1);cx.globalAlpha=a;const im=s.ik&&D.icons[s.ik]?olIcon(m.id+s.ik,D.icons[s.ik]):null;
-if(im){const h=sz*2.4,w=h*im.naturalWidth/im.naturalHeight;cx.drawImage(im,X-w/2,Y-h/2,w,h)}else olMark(X,Y,f.af,ov?m.col:olCss(s.ic||s.lc,1)||'#e8a317',sz);
+const sc=!im&&olSid(f),mi=sc&&typeof milCodeImg==='function'?milCodeImg(sc,z*(s.isc||1)):null;
+if(im){const h=sz*2.4,w=h*im.naturalWidth/im.naturalHeight;cx.drawImage(im,X-w/2,Y-h/2,w,h)}else if(mi)cx.drawImage(mi.cv,X-mi.ax,Y-mi.ay);else olMark(X,Y,f.af,ov?m.col:olCss(s.ic||s.lc,1)||'#e8a317',sz);
 if(sel){cx.strokeStyle='#e8a317';cx.lineWidth=3*z;cx.beginPath();cx.arc(X,Y,sz*1.6,0,Math.PI*2);cx.stroke()}cx.globalAlpha=1;if(f.n&&!s.nolab)labels.push([X,Y+sz*1.25,f.n,a])}}});cx.restore()}
 if(labels.length&&labels.length<=300){cx.save();cx.font=`600 ${11*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='top';cx.lineWidth=3*z;cx.strokeStyle='rgba(255,255,255,.9)';cx.fillStyle='#111';
 for(const[X,Y,t,a]of labels){cx.globalAlpha=a;cx.strokeText(t,X,Y);cx.fillText(t,X,Y)}cx.restore()}}

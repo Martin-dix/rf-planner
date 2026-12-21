@@ -190,6 +190,8 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 2. To change a station, tap **Edit ›** on its row (or **Edit station** on the card that opens when you tap it on the map). Its page has **Name**, **Role**, **Reports to** (the HQ it answers to) and its radios. **‹ All stations** takes you back to the list where you left it.
 3. To move it, tap its symbol on the map and use the move card (drag, or type a grid or place). The position is saved for the current phase only.
 
+**Military symbols (APP-6 D).** **Settings › Display › Station symbols** switches stations from simple boxes (HQ, U, RB, TN) to APP-6 D military symbols, on the map, in the station list, the print map and the KMZ export. Each type starts from a default: HQ a command and control headquarters, sub-unit infantry, rebro signal radio relay, trunk node signal satellite, enemy DF and jammer hostile electronic warfare. To change a station's symbol, open its page and use **Map symbol**: **Affiliation**, **Echelon**, **Unit type**, **Headquarters**, **Task force** and **Dummy**, plus **Designation** and **Higher formation** text shown beside the symbol. The **symbol code (SIDC)** box shows the 20-digit code, and you can paste a code from another system there. **Reset to … default** goes back to the type's default. Symbols are saved with the plan, so they are kept if you switch back to simple boxes. KML overlays with a symbol code show that symbol whichever setting you use.
+
 **Go to, Move and Duplicate station.** At the top of a station's page, **Go to** centres the map on the station and zooms in close (about 1 km across). **Move** centres it and opens the move card, the same one you get by tapping the station on the map: drag it, tap its new spot, or type a grid, lat/long or place. **Duplicate station**, then tap the map where the copy should go: the copy is named "… copy", keeps its type, Reports to and every radio (trunk radios unlinked, as with Duplicate on a radio), and its positions in other phases move by the same amount. Tap the button again, or **Add, then tap map**, to cancel.
 
 **The station list.** Tapping a row only selects the station: it is highlighted in the list and on the map, and it becomes the station tools like Coverage start from. Nothing opens until you tap **Edit ›**. Type in the box above the list to filter it by name, type or net.
@@ -676,6 +678,10 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 - Antenna patterns in the vertical plane.
 
 Planned next: the ITM (Longley-Rice) model.
+
+## Third-party software
+
+Military symbols are drawn with **milsymbol** by Måns Beckman (https://github.com/spatialillusions/milsymbol), used under the MIT licence: Copyright (c) 2017 Måns Beckman. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, subject to including the copyright and permission notice; the software is provided "as is", without warranty of any kind. The full licence text is in lib/milsymbol-LICENSE.txt and at the top of lib/milsymbol.js.
 
 ## Troubleshooting
 
