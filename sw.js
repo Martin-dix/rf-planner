@@ -7,7 +7,7 @@ const APP='rf-app-v1',DATA={terrain:'rf-terrain',map:'rf-map',lib:'rf-lib'},AREA
 const CAP={'rf-terrain':8000,'rf-map':6000,'rf-lib':200};
 // Everything the page needs to start. tests/offline.test.mjs checks this list against index.html.
 const SHELL=['./','index.html','help.html','manifest.webmanifest','css/app.css',
-'js/core.js','js/engine.js','js/workers.js','js/geo.js','js/terrain.js','js/draw.js','js/state.js','js/trunk.js','js/helpers.js','js/tools.js','js/report.js','js/summary.js','js/export.js','js/printmap.js','js/ui.js','js/nets.js','js/bulk.js','js/milsym.js','js/guidesearch.js','lib/milsymbol.js','js/files.js','js/maptools.js','js/ipb.js','js/browse.js','js/mobile.js','js/layout.js','js/offline.js','js/areas.js','js/gtiff.js','js/imports.js','js/overlays.js','js/area.js','js/boot.js',
+'js/core.js','js/engine.js','js/itm.js','js/workers.js','js/geo.js','js/terrain.js','js/draw.js','js/state.js','js/trunk.js','js/helpers.js','js/tools.js','js/report.js','js/summary.js','js/export.js','js/printmap.js','js/ui.js','js/nets.js','js/bulk.js','js/milsym.js','js/guidesearch.js','lib/milsymbol.js','js/files.js','js/maptools.js','js/ipb.js','js/browse.js','js/mobile.js','js/layout.js','js/offline.js','js/areas.js','js/gtiff.js','js/imports.js','js/overlays.js','js/area.js','js/boot.js',
 'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png',
 'examples/divisional-plan.json'];
 

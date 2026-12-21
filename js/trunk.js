@@ -4,7 +4,7 @@
 function fresMin(A,B,hA,hB){const dx=B.x-A.x,dy=B.y-A.y,D=Math.max(30,Math.hypot(dx,dy)),Dk=D/1000,ae=6371*set.k,lam=299.792458/A.f,n=Math.max(20,Math.ceil(D/STEP)),ha=el(A.x,A.y)+hA,hb=el(B.x,B.y)+hB;let r=Infinity,at=0;
 for(let i=1;i<n;i++){const t=i/n,d=t*Dk,gc=el(A.x+dx*t,A.y+dy*t)+500*d*(Dk-d)/ae,los=ha+(hb-ha)*t,d1=t*D,F=Math.sqrt(lam*d1*(D-d1)/D),q=(los-gc)/F;if(q<r){r=q;at=t}}return{r,at,D}}
 // How a link performs with masts hA and hB.
-function tlinkEval(A,B,hA,hB){const m=linkM({...A,h:hA},{...B,h:hB}),p=prob(m,A.f),fz=fresMin(A,B,hA,hB);return{hA,hB,m,p,fz:fz.r,at:fz.at,good:p*100>=set.pGood,clear:fz.r>=.6}}
+function tlinkEval(A,B,hA,hB){const m=linkM({...A,h:hA},{...B,h:hB}),sg=LSG,p=prob(m,A.f,sg),fz=fresMin(A,B,hA,hB);return{hA,hB,m,sg,p,fz:fz.r,at:fz.at,good:p*100>=set.pGood,clear:fz.r>=.6}}
 // Every linked pair of trunk radios between friendly stations, the end where the link was made first.
 function trunkLinks(){const E=ents(e=>isTr(e.band)&&fr(e.site)),L=[];for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const A=E[i],B=E[j];if(A.site===B.site||!lnk(A,B))continue;L.push(B.lo&&!A.lo?{A:B,B:A}:{A,B})}return L}
 const tlId=l=>`${l.A.site.name}-${l.B.site.name}`;

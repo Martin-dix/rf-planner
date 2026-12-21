@@ -14,6 +14,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `css/app.css` | All styles. |
 | `js/core.js` | Shared constants, bands, station types, propagation-model list, settings. |
 | `js/engine.js` | Propagation maths: terrain lookup, clutter, diffraction and the path-loss models. Also run inside the Web Workers. |
+| `js/itm.js` | Longley-Rice (ITM) point-to-point model, ported from NTIA's reference code (US Government work, see the notice in the file). Also run inside the Web Workers. |
 | `js/workers.js` | Web Worker pool that computes coverage in parallel. |
 | `js/geo.js` | Area projection, OS National Grid, UTM/MGRS, grid references, base maps. |
 | `js/terrain.js` | Terrain (AWS Terrain Tiles), land cover (ESA WorldCover / OpenStreetMap) and area size. |
@@ -60,6 +61,7 @@ node --test tests/*.test.mjs
 (or `npm test`). They load the planner's scripts without a browser and check:
 
 - **Propagation**: free-space loss, knife-edge diffraction against a hand calculation, clutter losses, the Hata textbook value, that Hata and Egli never fall below free space, the Auto model switch at 1 GHz, the ITU-R P.1406 variability and the good/possible thresholds, and that the engine still runs on its own inside a Web Worker.
+- **Longley-Rice (ITM)**: NTIA's published test cases (`tests/fixtures/itm-*.csv`, from https://github.com/NTIA/itm) to 0.01 dB, the engine wiring and fallback, ITM's own spread per path, and that the worker copy gives the same answer.
 - **Grids**: the Ordnance Survey worked example for WGS84 to OS grid, UTM/MGRS against an independent calculation, round trips, and parsing.
 - **Plans**: every file in `examples/` is valid and survives a save and reload unchanged.
 - **Page**: `index.html` lists every script, they all load together in order, and `help.html` matches the guide.

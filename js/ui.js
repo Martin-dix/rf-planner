@@ -3,7 +3,7 @@
 let tmr=0,siteEdit=false;
 function siteCand(H){const c=st.filter(s=>fr(s)&&s!==H&&pair(H,s)),def=c.filter(s=>s.up===H.id||s.id===H.up).map(s=>s.id),sel=(pick.req&&pick.req[H.id])||def;return{c,sel}}
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
-async function analyse(){aimAll();if(!MODELS[set.model])set.model='auto';MSET=set.model;if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){renderModes();$('ctl').innerHTML='';out(terrErr?`<p class="lead">The terrain could not be loaded.</p><p>${esc(terrErr)}</p><p>The tools need terrain heights to work.</p><p><button class="btn" id="retryterr">Try again</button></p>`:'<p class="lead">Loading terrain…</p><p>The tools will appear here as soon as the terrain heights for the area have downloaded. A 200 or 300 km area can take a minute on a slow connection.</p>');showStatus(terrErr?'Could not load terrain':'Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
+async function analyse(){aimAll();if(!MODELS[set.model])set.model='auto';MSET=set.model;itmSync();itmShow();if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){renderModes();$('ctl').innerHTML='';out(terrErr?`<p class="lead">The terrain could not be loaded.</p><p>${esc(terrErr)}</p><p>The tools need terrain heights to work.</p><p><button class="btn" id="retryterr">Try again</button></p>`:'<p class="lead">Loading terrain…</p><p>The tools will appear here as soon as the terrain heights for the area have downloaded. A 200 or 300 km area can take a minute on a slow connection.</p>');showStatus(terrErr?'Could not load terrain':'Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
 if(!st.some(s=>!s.off)){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');showStatus();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();showStatus();
 try{await MODES[mode].run(g)}catch(e){showStatus('Error: '+e.message);console.error(e)}
@@ -20,8 +20,8 @@ else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.d
 else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
 else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
-else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='noise')noiseNote();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
-else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);save();analyse()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(/^itm/.test(t.dataset.s)){itmSync();itmShow()}if(t.dataset.s==='noise')noiseNote();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
+else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);itmShow();save();analyse()}
 else if(t.id==='symsel'){set.syms=t.value;save();if(t.value==='app6')milLoad().then(()=>{renderList();renderEdit();draw()});renderList();renderEdit();draw()}
 else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}
 else if(t.dataset.f){editField(t)}else if(t.dataset.rf){editRadio(t)}});
