@@ -34,7 +34,7 @@ The planner fills the window. It is dark by default; **Settings › Display › 
 - **Plan name**, then the **phase** you are planning: pick a phase, rename it, add one or delete one.
 - **ONLINE** or **OFFLINE**: whether this device has a connection. Without one the planner keeps working with the terrain and maps already loaded.
 - **Saved** and a time: when the plan was last saved in this browser (it saves itself after every change).
-- **Plan summary**, **Export**, and **?** for this guide. **?** or F1 opens Help in the side panel; press it again to go back to where you were.
+- **Plan summary**, **Export**, and **?** for this guide. **?** or F1 opens Help in the side panel; press it again to go back to where you were. The box at the top of Help searches the guide: every word you type must appear (part words count), matches are highlighted, and tapping a result jumps to it.
 
 **Sections down the left**
 
