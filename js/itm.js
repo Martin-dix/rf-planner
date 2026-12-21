@@ -1,7 +1,8 @@
 /* RF coverage planner: Longley-Rice Irregular Terrain Model (ITM), point-to-point mode.
    Ported to JavaScript from the NTIA/ITS reference implementation (https://github.com/NTIA/itm, version 1.4).
-   The reference code is a work of the US Government and is not subject to copyright in the United States.
-   Changes made here: translated from C++ to JavaScript; functions renamed with an itm prefix; profile passed
+   The reference code is a work of the US Government and is not subject to copyright in the United States; elsewhere NTIA
+   grants a royalty-free, worldwide right to modify and distribute it. NTIA provides it "as is", with no warranty.
+   Changed 21 December 2026: translated from C++ to JavaScript; functions renamed with an itm prefix; profile passed
    as a typed array; warnings and error codes reduced to a single warning bit field; added itmSpread(), which
    returns ITM's own location and time spread for a path. The model maths is unchanged.
    Also sent to the Web Workers as source text, so every function here must be self-contained. */
