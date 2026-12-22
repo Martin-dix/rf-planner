@@ -22,7 +22,7 @@ function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2]
 function ramp(S,t){t=Math.max(0,Math.min(1,t));for(let i=1;i<S.length;i++)if(t<=S[i][0]){const a=S[i-1],b=S[i];return mix(a[1],b[1],(t-a[0])/(b[0]-a[0]))}return S[S.length-1][1]}
 const MR=[[0,[240,170,40]],[.35,[60,165,75]],[1,[20,95,190]]];
 const mcol=m=>m<0||isNaN(m)?null:[...ramp(MR,m/30),170];
-function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
+function paint(fn){const ctx=ov.getContext('2d'),im=ctx.createImageData(R,R),d=im.data;for(let i=0;i<R*R;i++){const c=missCell(i)?null:fn(i);if(c){d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=c[3]}}ctx.putImageData(im,0,0);ovOn=true}
 // Base scale fills the longer side of the map (on a square desktop map that is simply the width); zmin() lets you zoom out to see the whole area on a tall phone map.
 const vb=()=>Math.max(W,H)/AREA,zmin=()=>W&&H?Math.min(W,H)/Math.max(W,H):1;
 // Starting view: the whole area on a computer; filled to the screen edges on a phone.
@@ -30,10 +30,10 @@ function home(){ZF=document.body.classList.contains('mob')?1:zmin();VS=vb()*ZF;V
 function size(){const w=cv.clientWidth,h=cv.clientHeight||w;if(!w)return;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=cv.width;H=cv.height;ZF=Math.max(zmin(),ZF);VS=vb()*ZF;clampView();draw()}
 const mx=m=>(m-VX)*VS,my=m=>(m-VY)*VS;
 // The data credits shown along the bottom of the map (and on printed maps).
-function attText(){return[LAYERS[set.layer].att,(typeof impElevNote==='function'&&impElevNote())||'Elevation: AWS Terrain Tiles',lcState==='ok'?(lcSrc==='your data'?'Land cover: your data':lcSrc==='OpenStreetMap'?'Land cover © OpenStreetMap contributors':'Land cover © ESA WorldCover (2021)'):''].filter(Boolean).join(' · ')}
+function attText(){return[layerOk(set.layer)?LAYERS[set.layer].att:'',(typeof impElevNote==='function'&&impElevNote())||'Elevation: AWS Terrain Tiles',lcState==='ok'?(lcSrc.startsWith('your data')?'Land cover: your data':lcSrc==='OpenStreetMap'?'Land cover © OpenStreetMap contributors':'Land cover © ESA WorldCover (2021)'):''].filter(Boolean).join(' · ')}
 function draw(){if(!W)return;const z=ZO||W/cv.clientWidth,vw=W/VS,vh=H/VS;
 cx.imageSmoothingEnabled=true;cx.drawImage(base,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);drawTiles();if(set.layer==='lc')cx.drawImage(lcC,VX/CS,VY/CS,vw/CS,vh/CS,0,0,W,H);if(ovOn&&ipb.show!=='ipb'){cx.save();cx.globalAlpha=set.layer==='shade'?1:set.layer==='lc'?.65:.8;cx.drawImage(ov,VX/RCS,VY/RCS,vw/RCS,vh/RCS,0,0,W,H);cx.restore()}
-drawGrid(z);if(typeof olDraw==='function')olDraw(z);if(typeof ipbDraw==='function')ipbDraw(z);const PL=ipb.show!=='ipb';
+missDraw();drawGrid(z);if(typeof olDraw==='function')olDraw(z);if(typeof ipbDraw==='function')ipbDraw(z);const PL=ipb.show!=='ipb';
 if(PL)for(const l of lines){cx.save();cx.strokeStyle=l.c;cx.lineWidth=(l.w||2.5)*z;if(l.dash)cx.setLineDash([7*z,5*z]);cx.beginPath();cx.moveTo(mx(l.a[0]),my(l.a[1]));cx.lineTo(mx(l.b[0]),my(l.b[1]));cx.stroke();cx.restore()}
 if(PL)for(const r of rings){cx.save();cx.beginPath();cx.arc(mx(r.x),my(r.y),r.r*VS,0,7);if(r.search){cx.lineWidth=3*z;cx.strokeStyle='#16201b';cx.setLineDash([10*z,6*z]);cx.stroke()}else{cx.fillStyle='rgba(31,95,191,.08)';cx.fill();cx.setLineDash([6*z,5*z]);cx.strokeStyle='#1f5fbf';cx.lineWidth=2*z;cx.stroke()}cx.restore()}
 if(PL)for(const s of st)if(!s.off)for(const r of s.radios)if(r.bw<360){const R0=r.bw<=60?6000:4000,a0=(r.az-r.bw/2-90)*Math.PI/180,a1=(r.az+r.bw/2-90)*Math.PI/180;cx.save();cx.beginPath();cx.moveTo(mx(s.x),my(s.y));cx.arc(mx(s.x),my(s.y),R0*VS,a0,a1);cx.closePath();const en=ROLES[s.role].e;cx.fillStyle=en?'rgba(200,16,46,.22)':'rgba(31,95,191,.25)';cx.fill();cx.strokeStyle=en?'#c8102e':'#1f5fbf';cx.lineWidth=1.8*z;cx.stroke();cx.restore()}

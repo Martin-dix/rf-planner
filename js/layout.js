@@ -4,8 +4,8 @@ $('themesel').value=document.documentElement.dataset.theme||'dark';
 $('themesel').addEventListener('change',e=>{const v=e.target.value;document.documentElement.dataset.theme=v;try{localStorage.setItem('rfplanner.theme',v)}catch(err){}});
 // Header: the plan's name, whether this device is online, and when the plan was last saved here.
 let savedAt=0;
-function hdrRender(){$('planlbl').textContent=planName||'Untitled plan';const on=navigator.onLine!==false,n=$('netchip');n.textContent=on?'ONLINE':'OFFLINE';n.className='chip '+(on?'ok':'off');
-n.title=on?'Connected: terrain, maps and place search can be downloaded':'No connection: the planner keeps working with what is already loaded';$('savechip').textContent=savedAt?'Saved '+new Date(savedAt).toTimeString().slice(0,5):''}
+function hdrRender(){$('planlbl').textContent=planName||'Untitled plan';const on=navigator.onLine!==false,n=$('netchip');n.textContent=MYDATA?'MY DATA ONLY':on?'ONLINE':'OFFLINE';n.className='chip '+(on&&!MYDATA?'ok':'off');
+n.title=MYDATA?'Use only my data is on (Data section): nothing is requested from outside':on?'Connected: terrain, maps and place search can be downloaded':'No connection: the planner keeps working with what is already loaded';$('savechip').textContent=savedAt?'Saved '+new Date(savedAt).toTimeString().slice(0,5):''}
 {const s0=save;save=function(...a){const r=s0.apply(this,a);savedAt=Date.now();hdrRender();return r}}
 addEventListener('online',hdrRender);addEventListener('offline',hdrRender);
 // Help: the ? button and F1 open the guide in the side panel, and close it again back to the section you were in.

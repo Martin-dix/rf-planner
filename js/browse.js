@@ -3,16 +3,18 @@
 const bv={on:false,z:6,cx:0,cy:0,km:50,drag:null,ptrs:new Map(),pinch:null,raf:0},btiles=new Map();
 const wpx=(lat,lon,z)=>[lon2t(lon,z)*256,lat2t(Math.max(-85,Math.min(85,lat)),z)*256];
 const wll=(x,y,z)=>[t2lat(y/256,z),t2lon(x/256,z)];
-function bLayer(){const L=LAYERS[set.layer==='imp'?'topo':set.layer];return L&&L.url?L:LAYERS.topo}
-function bTile(url){let t=btiles.get(url);if(!t){t={img:new Image(),ok:false};t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;bDraw()};t.img.src=url;btiles.set(url,t);if(btiles.size>600)btiles.delete(btiles.keys().next().value)}return t}
+function bLayer(){if(MYDATA)return impList().some(f=>f.kind==='map')?LAYERS.imp:{att:'"Use only my data" is on: no online map. Boxes show the files you have imported.'};const L=LAYERS[set.layer==='imp'?'topo':set.layer];return L&&L.url?L:LAYERS.topo}
+function bTile(url){if(url.startsWith('imp:'))return impTile(url);let t=btiles.get(url);if(!t){t={img:new Image(),ok:false};t.img.crossOrigin='anonymous';t.img.onload=()=>{t.ok=true;bDraw()};t.img.src=url;btiles.set(url,t);if(btiles.size>600)btiles.delete(btiles.keys().next().value)}return t}
 // Corners (lat, lon) of a square area of side km centred on lat, lon, using the planner's own projection.
 function areaCorners(lat,lon,km){const sv={AO,AREA};AO={...AO,lat,lon};AREA=km*1000;try{return[[0,0],[AREA,0],[AREA,AREA],[0,AREA]].map(([x,y])=>xy2ll(x,y))}finally{AO=sv.AO;AREA=sv.AREA}}
 function bDraw(){if(!bv.on||bv.raf)return;bv.raf=requestAnimationFrame(()=>{bv.raf=0;bPaint()})}
 function bPaint(){const c=$('bmap'),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
 const g=c.getContext('2d'),zi=Math.max(2,Math.min(bLayer().max||17,Math.round(bv.z))),k=2**(bv.z-zi)*dpr,L=bLayer();g.fillStyle='#cdd5c6';g.fillRect(0,0,w,h);
 const cx0=bv.cx/2**(bv.z-zi),cy0=bv.cy/2**(bv.z-zi),x0=cx0-w/2/k,y0=cy0-h/2/k,n=2**zi;
-for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h/k)/256);ty++){if(ty<0||ty>=n)continue;for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w/k)/256);tx++){const t=bTile(L.url(zi,((tx%n)+n)%n,ty));if(t.ok)g.drawImage(t.img,(tx*256-x0)*k,(ty*256-y0)*k,256*k+.5,256*k+.5)}}
+if(L.url)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h/k)/256);ty++){if(ty<0||ty>=n)continue;for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w/k)/256);tx++){const t=bTile(L.url(zi,((tx%n)+n)%n,ty));if(t.ok)g.drawImage(t.img,(tx*256-x0)*k,(ty*256-y0)*k,256*k+.5,256*k+.5)}}
 const P=(lat,lon)=>{const[x,y]=wpx(lat,lon,bv.z);return[(x-bv.cx)*dpr+w/2,(y-bv.cy)*dpr+h/2]},poly=(pts,fill,stroke,lw,dash)=>{g.save();g.beginPath();pts.forEach((q,i)=>{const[x,y]=P(...q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();if(fill){g.fillStyle=fill;g.fill()}g.setLineDash(dash?dash.map(v=>v*dpr):[]);g.strokeStyle=stroke;g.lineWidth=lw*dpr;g.stroke();g.restore()};
+// with "Use only my data", where your files are
+if(MYDATA)for(const f of impList())if(f.kind!=='off'){const[a,b,c2,d]=f.box;poly([[a,b],[a,d],[c2,d],[c2,b]],f.kind==='map'?null:'rgba(31,95,191,.10)','#1f5fbf',1.5,null);const[x,y]=P(c2,b);g.save();g.font=`600 ${11*dpr}px Barlow,sans-serif`;g.fillStyle='#16201b';g.fillText(`${IMP_KINDS[f.kind]}: ${f.name}`,x+4*dpr,y+(f.kind==='dem'?14:f.kind==='clut'?28:42)*dpr);g.restore()}
 // the current area, and the plan's stations
 poly(areaCorners(AO.lat,AO.lon,AREA/1000),null,'#1f5fbf',2,[8,5]);
 g.save();for(const s of st){if(s.off)continue;const[la,lo]=xy2ll(s.x,s.y),[x,y]=P(la,lo);g.beginPath();g.arc(x,y,3.5*dpr,0,7);g.fillStyle=ROLES[s.role].e?'#c8102e':'#1f5fbf';g.fill();g.strokeStyle='#fff';g.lineWidth=1.2*dpr;g.stroke()}g.restore();

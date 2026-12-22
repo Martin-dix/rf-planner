@@ -117,12 +117,24 @@ If you have elevation, clutter or maps as GeoTIFF files (for example from a mili
 - **What it reads:** GeoTIFF, including BigTIFF; uncompressed, LZW, Deflate, PackBits or JPEG compression; tiled or in strips, with or without overviews.
 - **Coordinate systems:** WGS84 latitude/longitude, UTM (WGS84 or ETRS89, north or south) and British National Grid. If a file uses anything else, the planner says which coordinate system it found, so you can ask for one of these.
 - **What each file is:** the planner works this out and shows it under **Use as**, which you can change:
-  - **Elevation:** heights in metres. Where it covers the area, it replaces the downloaded terrain. If it covers the whole area, nothing is downloaded at all, so it works with no connection.
+  - **Elevation:** heights in metres. Where it covers the area, it replaces the downloaded terrain. If it covers the whole area with no gaps, no terrain is downloaded, so it works with no connection. Gaps inside a file are filled from the downloaded terrain.
   - **Clutter:** land-cover classes. Tap **Match classes** and choose what each value in the file means (open ground, woods, built-up, water or shrubland). ESA WorldCover and CORINE codes are matched automatically, but check them. Clutter replaces the downloaded land cover where it covers.
   - **Map:** a picture such as a 1:50 000 sheet. It appears as **Your map (imported)** in the base-map list, and the planner switches to it when you import one that covers the area. Where your sheets don't cover, the terrain shading shows instead.
   - **Not used:** keeps the file but ignores it.
 - **The list** shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".
 - **Where several files overlap,** the finer one wins.
+
+**Use only my data.** Tick this box to stop the planner asking for anything from outside. While it is on, the chip at the top reads MY DATA ONLY, and:
+
+- No terrain, land cover, base maps, OpenStreetMap masts, power lines or town names, or place search results are requested. Fonts aren't either, so the lettering may look slightly different. Device location is off too, because browsers can look it up online.
+- The browser itself is told to refuse any request to another site. The planner's own site is the only one contacted, for the app's own files; to avoid that as well, work with no connection.
+- The base-map list offers only your map, terrain shading and land cover. **Move area on map** shows boxes where your files are, in place of the online map. Find places by grid reference or lat/long.
+- You need an elevation file that covers the area. Without one the tools can't run, and the planner says so. Without a clutter file, all ground is treated as open, unless you pick a fixed clutter type in Settings.
+- EM IPB says **No data** for civilian infrastructure. That doesn't mean there is none.
+
+The switch is kept on this device, not in plans. Turning it off reloads the page.
+
+**Ground with no height data.** If your elevation has gaps that can't be filled from the download, they are hatched on the map. Coverage is left blank there, EM IPB leaves that ground out, and the results carry a warning. Links that cross a gap use the nearest known height, so don't rely on them: the path report says how much of the path is affected. Many elevation files leave the sea blank; import a clutter file that shows the water and those gaps become sea or lake.
 
 The files are kept in this browser's private storage on this device. They are never uploaded, and they aren't put in plan files or area packs, so import them on each laptop that needs them. **Remove** deletes the copy. Check any handling rules for the data with whoever supplied it.
 

@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { loadPlanner, root } from './load.mjs';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} expected ${b} ± ${tol}, got ${a}`);
-const FILES = ['core', 'engine', 'itm', 'geo', 'terrain', 'state'];
+const FILES = ['core', 'engine', 'itm', 'mydata', 'geo', 'terrain', 'state'];
 const csv = f => fs.readFileSync(path.join(root, 'tests', 'fixtures', f), 'utf8').trim().split('\n');
 const fspl = (fMHz, dKm) => 32.45 + 20 * Math.log10(fMHz * dKm);
 

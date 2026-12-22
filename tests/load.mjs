@@ -19,7 +19,7 @@ function stub() {
   });
 }
 
-export function loadPlanner(files = ['core', 'engine', 'geo', 'terrain', 'state']) {
+export function loadPlanner(files = ['core', 'engine', 'mydata', 'geo', 'terrain', 'state']) {
   const store = {};
   const ctx = {
     console, Math, JSON, Date, TextEncoder, TextDecoder, DecompressionStream, Response, btoa, atob, Float32Array, Float64Array, Uint8Array, Uint8ClampedArray,

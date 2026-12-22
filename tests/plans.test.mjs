@@ -14,7 +14,7 @@ for (const file of files) {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
 
   test(`${name}: format and contents are valid`, () => {
-    const p = loadPlanner(['core', 'engine', 'geo', 'terrain', 'state', 'tools']);
+    const p = loadPlanner(['core', 'engine', 'mydata', 'geo', 'terrain', 'state', 'tools']);
     assert.ok(raw.v === 3 || raw.v === 4, 'plan version');
     assert.ok(Array.isArray(raw.st) && raw.st.length, 'has stations');
     const km = +raw.set?.areaKm || 50;
@@ -39,12 +39,12 @@ for (const file of files) {
   });
 
   test(`${name}: loads without dropping anything and saves back the same`, () => {
-    const p = loadPlanner(['core', 'engine', 'geo', 'terrain', 'state', 'tools']);
+    const p = loadPlanner(['core', 'engine', 'mydata', 'geo', 'terrain', 'state', 'tools']);
     p.apply(raw);
     assert.equal(p.st.length, raw.st.length, 'stations dropped on load');
     assert.equal(p.st.reduce((n, s) => n + s.radios.length, 0), raw.st.reduce((n, s) => n + s.radios.length, 0), 'radios dropped on load');
     const saved = JSON.stringify(p.plan());
-    const p2 = loadPlanner(['core', 'engine', 'geo', 'terrain', 'state', 'tools']);
+    const p2 = loadPlanner(['core', 'engine', 'mydata', 'geo', 'terrain', 'state', 'tools']);
     p2.apply(JSON.parse(saved));
     assert.equal(JSON.stringify(p2.plan()), saved, 'second save differs');
   });

@@ -126,7 +126,7 @@ test('coverage raster has one value per cell', () => {
 test('the engine still runs on its own, as it does inside a Web Worker', async () => {
   // Rebuild the worker source the same way js/workers.js does and run it in a clean sandbox.
   const vm = await import('node:vm');
-  const p = loadPlanner(['core', 'engine', 'itm', 'geo', 'terrain', 'state']); p.elev.fill(0); p.clut.fill(0);
+  const p = loadPlanner(['core', 'engine', 'itm', 'mydata', 'geo', 'terrain', 'state']); p.elev.fill(0); p.clut.fill(0);
   const fns = [p.el, p.ct, p.endL, p.J, p.ploss, p.deyg, p.hata, p.egli, p.raster, ...p.ITM_FNS].map(f => f.toString()).join('\n');
   for (const M of ['std', 'itm']) {
     p.MSET = M;

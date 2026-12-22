@@ -7,7 +7,7 @@ async function analyse(){aimAll();if(!MODELS[set.model])set.model='auto';MSET=se
 if(!st.some(s=>!s.off)){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');showStatus();draw();showProbe();return}
 renderModes();$('ctl').innerHTML=MODES[mode].ctl();showStatus();
 try{await MODES[mode].run(g)}catch(e){showStatus('Error: '+e.message);console.error(e)}
-if(g===gen){showStatus();draw();showProbe()}}
+if(g===gen){const w=missWarn();if(w)$('out').insertAdjacentHTML('afterbegin',w);showStatus();draw();showProbe()}}
 function retryTerrain(){terrErr='';analyse();loadAll().then(()=>{renderList();analyse()}).catch(e=>{terrErr=e.message||String(e);analyse()})}
 // Trunk links lives in the Trunk section (Link check), so it is not offered here. anMode is the Analyse mode to return to.
 let anMode='cov';
@@ -168,7 +168,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e
 $('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=zmin();VS=vb()*ZF;VX=VY=0;clampView();draw()};
 $('layer').innerHTML=Object.entries(LAYERS).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');
 $('layer').addEventListener('change',e=>{set.layer=e.target.value;save();draw()});
-function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);const lk=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)];let t=`${gr(x,y)} · ${llTxt(x,y)} · ${el(x,y).toFixed(0)} m · ground: ${['open (grass, crops, bare)','woods','built-up','water','shrubland'][lk]||'open'}${+set.clut<0&&lcState!=='ok'?' (land cover not loaded)':+set.clut>=0?' (fixed in Settings)':''}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','');if(ovIdx&&ovIdx[i]>=0&&ovNames)t+=` · best station: ${ovNames[ovIdx[i]]}`}$('probe').textContent=t}
+function showProbe(){if(!probe){$('probe').textContent='';return}const[x,y]=probe,i=ci(x,y);const lk=clut[Math.min(T-1,y/CS|0)*T+Math.min(T-1,x/CS|0)];let t=`${gr(x,y)} · ${llTxt(x,y)} · ${missAt(x,y)?'no height data here':el(x,y).toFixed(0)+' m'} · ground: ${['open (grass, crops, bare)','woods','built-up','water','shrubland'][lk]||'open'}${+set.clut<0&&lcState!=='ok'?' (land cover not loaded)':+set.clut>=0?' (fixed in Settings)':''}`;if(ovVal&&ovOn){const v=ovVal[i];t+=isNaN(v)||v<=-900?' · no value here':` · ${f1(v)} ${ovUnit}`.replace('+','');if(ovIdx&&ovIdx[i]>=0&&ovNames)t+=` · best station: ${ovNames[ovIdx[i]]}`}$('probe').textContent=t}
 
 /* plan copy / load / reset */
 $('copyplan').addEventListener('click',async()=>{const txt=JSON.stringify(plan());try{await navigator.clipboard.writeText(txt);$('planmsg').textContent='Copied.'}catch(e){$('planin').value=txt;$('planmsg').textContent='Copy failed; the plan is in the box above to copy by hand.'}});
@@ -202,7 +202,7 @@ const go=()=>{const v=$('mv-in').value.trim();if(!v)return;const ll=parseAny(v);
 $('mv-go').onclick=go;$('mv-in').onkeydown=e=>{if(e.key==='Enter')go()};
 for(const b of c.querySelectorAll('[data-mvr]'))b.onclick=()=>{const r=mv.res[+b.dataset.mvr];mvSet(s,r.x,r.y)}}
 // Place names: OpenStreetMap search limited to the current area, so only the typed name leaves the device.
-function mvFind(v){mv.msg='Searching…';mv.res=null;mvRender();const c=[[0,0],[AREA,0],[0,AREA],[AREA,AREA]].map(p=>xy2ll(p[0],p[1])),la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...lo),Math.max(...la),Math.max(...lo),Math.min(...la)].map(q=>q.toFixed(5)).join(','),s=mv.s;
+function mvFind(v){if(MYDATA){mv.msg='Place search is off while "Use only my data" is on. Try a grid reference or lat/long.';mv.res=null;mvRender();return}mv.msg='Searching…';mv.res=null;mvRender();const c=[[0,0],[AREA,0],[0,AREA],[AREA,AREA]].map(p=>xy2ll(p[0],p[1])),la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...lo),Math.max(...la),Math.max(...lo),Math.min(...la)].map(q=>q.toFixed(5)).join(','),s=mv.s;
 fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&bounded=1&viewbox='+box+'&q='+encodeURIComponent(v)).then(r=>r.json()).then(a=>{if(!mv||mv.s!==s)return;const res=a.map(q=>{const[x,y]=ll2xy(+q.lat,+q.lon);return{n:q.display_name.split(',').slice(0,3).join(','),x,y}}).filter(r=>r.x>=0&&r.y>=0&&r.x<=AREA&&r.y<=AREA);
 if(!res.length){mv.msg=`No place called "${v}" found in the current area. Try a grid reference.`;mvRender();return}if(res.length===1){mvSet(s,res[0].x,res[0].y);return}mv.res=res;mv.msg='Choose the place:';mvRender()}).catch(()=>{if(mv&&mv.s===s){mv.msg='Place search needs an internet connection. Try a grid reference or lat/long.';mvRender()}})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mv){if(mv.armed){mv.armed=false;mvRender()}else mvClose()}});

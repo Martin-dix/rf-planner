@@ -23,6 +23,7 @@ let areaJob=null;
 // Download an area: every tile not already stored, then (if ticked) the OpenStreetMap infrastructure for its box.
 async function areaDownload(o){if(areaJob)return;const msg=$('areadlmsg');
 if(!('caches' in window)){msg.textContent='Offline areas need Chrome, Edge or Safari, with the site opened over https.';return}
+if(MYDATA){msg.textContent='Downloading is off while "Use only my data" is on.';return}
 if(navigator.onLine===false){msg.textContent='Downloading needs a connection.';return}
 const{urls,box}=areaTiles(o.lat,o.lon,o.km),old=o.id&&areasList().find(a=>a.id===o.id),id=o.id||Date.now().toString(36),c=await caches.open(AREA_CACHE);
 const job=areaJob={id,name:o.name,done:0,n:urls.length,fail:0,stop:false};areasRender();const q=[...urls];
@@ -71,7 +72,7 @@ async function areaOsmFor(b){if(!('caches' in window))return null;const c=await 
 for(const a of areasList()){if(!a.osm||!a.box||a.box[0]>b[0]+1e-3||a.box[1]>b[1]+1e-3||a.box[2]<b[2]-1e-3||a.box[3]<b[3]-1e-3)continue;const r=await c.match(areaOsmUrl(a.id));if(!r)continue;try{const j=await r.json();return{name:a.name,elements:j.elements||[]}}catch(e){}}return null}
 // Area tab: the download button (with its size) and the list.
 function areasRender(){const L=$('offlist');if(!L)return;const{urls}=areaTiles(AO.lat,AO.lon,AREA/1000),here=areasList().find(areaInUse),j=areaJob;
-$('areadl').textContent=j?'Downloading…':here?'Download this area again':`Download this area (about ${areaMB(areaEst(urls))})`;$('areadl').disabled=!!j;
+$('areadl').textContent=MYDATA?'Downloads are off (Use only my data)':j?'Downloading…':here?'Download this area again':`Download this area (about ${areaMB(areaEst(urls))})`;$('areadl').disabled=$('dlbrowse').disabled=!!j||MYDATA;
 if(!$('areaname').value&&!$('areaname').dataset.typed)$('areaname').value=AO.name||'';
 L.innerHTML=(j?`<li><span><b>${esc(j.name||'New area')}</b> · ${j.osm?'infrastructure…':`${j.done} of ${j.n} tiles`}</span><span><button class="btn" data-ar="stop">Stop</button></span></li>`:'')+
 areasList().map(a=>`<li><span><b>${esc(a.name)}</b>${areaInUse(a)?' <span class="good">in use</span>':''}<br><small>${a.km} × ${a.km} km · ${areaMB(a.bytes||0)} · ${a.imported?'imported':'saved'} ${esc(when(a.imported||a.at))}${a.osm?' · with infrastructure':''}${a.fail?` · <span class="bad">${a.fail} tiles missing</span>`:''}</small></span><span>${areaInUse(a)&&terrainReady?'':`<button class="btn" data-ar="use" data-id="${a.id}">${areaInUse(a)?'Load':'Use'}</button>`}${a.fail&&!a.imported?`<button class="btn" data-ar="retry" data-id="${a.id}">Retry</button>`:''}<button class="btn" data-ar="exp" data-id="${a.id}">Export pack</button><button class="btn warn" data-ar="del" data-id="${a.id}">Delete</button></span></li>`).join('')||
@@ -89,7 +90,7 @@ else if(k==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again
 $('bdl').addEventListener('click',async()=>{const[lat,lon]=wll(bv.cx,bv.cy,bv.z),km=bv.km;closeBrowse();openTab('data');$('areadlmsg').textContent='Starting the download…';
 areaDownload({lat,lon,km,name:await areaPlaceName(lat,lon),osm:$('areaosm').checked})});
 // A name for an area chosen on the map: the nearest town from OpenStreetMap (only the centre is sent), else its position.
-async function areaPlaceName(lat,lon){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`),a=((await r.json()).address)||{};return String(a.city||a.town||a.village||a.county||a.state||'').slice(0,40)}catch(e){return''}}
+async function areaPlaceName(lat,lon){if(MYDATA)return'';try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`),a=((await r.json()).address)||{};return String(a.city||a.town||a.village||a.county||a.state||'').slice(0,40)}catch(e){return''}}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='data')areasRender()});
 {const t0=terrainChanged;terrainChanged=function(...a){const r=t0.apply(this,a);areasRender();return r}}
 areasRender();
