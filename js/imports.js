@@ -2,7 +2,7 @@
    military geographic team) are kept in this browser's private file storage on this device and are never uploaded.
    Where they cover the area they replace the downloaded elevation and land cover, and maps show as the "Your map" base map.
    The list of files is kept in this browser's storage; the files themselves in its origin-private file system (OPFS). */
-const IMP_KEY='rfplanner.imports',IMP_KINDS={dem:'Elevation',clut:'Clutter',map:'Map',off:'Not used'};
+const IMP_KEY='rfplanner.imports',IMP_KINDS={dem:'Elevation',surf:'Surface (DSM, with buildings and trees)',oh:'Object heights (buildings and trees)',clut:'Clutter',map:'Map',off:'Not used'};
 const IMP_CLS=['Open ground','Woods','Built-up','Water','Shrubland'],IMP_WC=[30,10,50,80,20]; // planner classes, and the WorldCover code each is stored as
 const impMem=new Map(),impG=new Map(),impUsed={dem:0,clut:0};
 function impList(){try{const a=JSON.parse(localStorage.getItem(IMP_KEY));return Array.isArray(a)?a:[]}catch(e){return[]}}
