@@ -5,11 +5,13 @@ function ct(x,y){const c=Math.min(T-1,Math.max(0,x/CS|0)),r=Math.min(T-1,Math.ma
 function endL(x,y,ux,uy,D,f){const t=ct(x,y),bi=f<200?0:f<1000?1:2;if(t===2)return[8,14,20][bi];if(t===4)return[2,4,6][bi];if(t!==1)return 0;if(f<230)return 6;
 const n=Math.hypot(ux,uy)||1,sx=ux/n,sy=uy/n,lim=Math.min(400,D);let d=20;for(;d<lim;d+=20){if(ct(x+sx*d,y+sy*d)!==1)break}d=Math.min(d,lim);const F=Math.pow(f/1000,.284);return d<=14?.45*F*d:1.33*F*Math.pow(d,.588)}
 function J(v){return v>-0.78?6.9+20*Math.log10(Math.sqrt((v-.1)*(v-.1)+1)+v-.1):0}
+// Height (m) of buildings and trees at a profile point, added to the ground there when measured heights are on (OBJ). Not used within the first and last sample of each path, which the end clutter covers.
+function objAdd(x,y,i,n){if(typeof OBJ==='undefined'||!OBJ||i<=1||i>=n-1)return 0;const c=Math.min(T-1,Math.max(0,x/CS|0)),r=Math.min(T-1,Math.max(0,y/CS|0)),v=OBJ[r*T+c];return v>2?v:0}
 function ploss(ax,ay,ah,bx,by,bh,f,k,out){
 const dx=bx-ax,dy=by-ay;let D=Math.hypot(dx,dy);if(D<30)D=30;
 const n=Math.max(2,Math.ceil(D/STEP)),Dk=D/1000,lam=299.792458/f,ae=6371*k,hts=el(ax,ay)+ah,hrs=el(bx,by)+bh;
 let Stim=-1e9,sum=0;
-for(let i=1;i<n;i++){const t=i/n,di=t*Dk,h=el(ax+dx*t,ay+dy*t);sum+=h;pfb[i+2]=h;const hc=h+500*di*(Dk-di)/ae;buf[i]=hc;const s=(hc-hts)/di;if(s>Stim)Stim=s}
+for(let i=1;i<n;i++){const t=i/n,di=t*Dk,px=ax+dx*t,py=ay+dy*t,h=el(px,py),ho=h+objAdd(px,py,i,n);sum+=h;pfb[i+2]=ho;const hc=ho+500*di*(Dk-di)/ae;buf[i]=hc;const s=(hc-hts)/di;if(s>Stim)Stim=s}
 const Str=(hrs-hts)/Dk;let v=-9;
 if(Stim<Str){for(let i=1;i<n;i++){const di=i/n*Dk,vi=(buf[i]-(hts*(Dk-di)+hrs*di)/Dk)*Math.sqrt(.002*Dk/(lam*di*(Dk-di)));if(vi>v)v=vi}}
 else{let Srim=-1e9;for(let i=1;i<n;i++){const di=i/n*Dk,s=(buf[i]-hrs)/(Dk-di);if(s>Srim)Srim=s}let db=(hrs-hts+Srim*Dk)/(Stim+Srim);if(!(db>0&&db<Dk))db=Dk/2;v=(hts+Stim*db-(hts*(Dk-db)+hrs*db)/Dk)*Math.sqrt(.002*Dk/(lam*db*(Dk-db)))}
