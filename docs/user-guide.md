@@ -112,7 +112,9 @@ In the **Area** tab, centre the square in any of these ways:
 
 ### Your own map data
 
-If you have elevation, clutter or maps as GeoTIFF files (for example from a military geographic team), the planner can use them in place of the free downloaded data. Go to **Data › Your own map data** and tap **Import GeoTIFF files** (or drop the files on the page). You can choose several at once, such as adjoining map sheets.
+If you have elevation, clutter, maps or feature data (for example from a military geographic team), the planner can use it in place of the free downloaded data. Go to **Data › Your own map data** and tap **Import files** or **Import a folder** (or drop them on the page). You can choose several files at once, such as adjoining map sheets.
+
+**GeoTIFF files: elevation, clutter and maps**
 
 - **What it reads:** GeoTIFF, including BigTIFF; uncompressed, LZW, Deflate, PackBits or JPEG compression; tiled or in strips, with or without overviews.
 - **Coordinate systems:** WGS84 latitude/longitude, UTM (WGS84 or ETRS89, north or south) and British National Grid. If a file uses anything else, the planner says which coordinate system it found, so you can ask for one of these.
@@ -124,13 +126,24 @@ If you have elevation, clutter or maps as GeoTIFF files (for example from a mili
 - **The list** shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".
 - **Where several files overlap,** the finer one wins.
 
+**Feature data: masts, power lines, airfields, radars and place names.** The same buttons read vector files, so EM IPB and place search can use your geographic team's data in place of OpenStreetMap.
+
+- **What it reads:** GeoPackage (every layer in it), GeoJSON, Shapefile (select its .shp, .dbf and .prj together, or a zip of them) and KML/KMZ. Coordinate systems are the same as for GeoTIFF. File Geodatabase, GML, CSV, DTED and ECW aren't read: ask for GeoPackage, or GeoTIFF for heights and pictures.
+- **Use as:** the planner guesses what each layer is from its name and fields. Check it, and change it if needed: Masts and towers, Broadcast sites, Radar sites, Power lines, Airfields, Place names, Overlay or Not used. KML and KMZ start as an overlay.
+- **Fields:** under each layer, choose which field holds the name, type, voltage or height. An example value is shown beside each. In a masts layer, items whose type says broadcast, TV or radar are counted as those. Voltages can be in volts or kV; lines under 100 kV are left out, and lines with no voltage are included.
+- **In EM IPB,** your layers come first. OpenStreetMap is asked only for the kinds you have no layer for, and not at all with **Use only my data** on. The panel says where each kind came from, and says **No data** where nothing was looked up.
+- **In place search,** your place names are searched first, on this device.
+- The same item in two files counts once. Your choices are remembered for the next file laid out the same way, and importing a file again replaces the copy you had.
+
+**A whole folder.** Tap **Import a folder**, or drop a folder on the page. The planner looks through it and its subfolders, then lists what it found and what it can't use. Untick anything you don't want and tap **Import**. Your browser may ask whether to upload the files or let the site view them: they are only read on this device, and nothing is sent. On a phone, choose the files instead. It looks at up to 5,000 files, and reads up to 300,000 items from a layer.
+
 **Use only my data.** Tick this box to stop the planner asking for anything from outside. While it is on, the chip at the top reads MY DATA ONLY, and:
 
-- No terrain, land cover, base maps, OpenStreetMap masts, power lines or town names, or place search results are requested. Fonts aren't either, so the lettering may look slightly different. Device location is off too, because browsers can look it up online.
+- No terrain, land cover, base maps, OpenStreetMap masts, power lines or town names, or online place search results are requested. Fonts aren't either, so the lettering may look slightly different. Device location is off too, because browsers can look it up online.
 - The browser itself is told to refuse any request to another site. The planner's own site is the only one contacted, for the app's own files; to avoid that as well, work with no connection.
-- The base-map list offers only your map, terrain shading and land cover. **Move area on map** shows boxes where your files are, in place of the online map. Find places by grid reference or lat/long.
+- The base-map list offers only your map, terrain shading and land cover. **Move area on map** shows boxes where your files are, in place of the online map. Find places by grid reference, lat/long or your own imported place names.
 - You need an elevation file that covers the area. Without one the tools can't run, and the planner says so. Without a clutter file, all ground is treated as open, unless you pick a fixed clutter type in Settings.
-- EM IPB says **No data** for civilian infrastructure. That doesn't mean there is none.
+- EM IPB uses only the masts, power lines, airfields and radars you have imported, and says **No data** for any kind you haven't. That doesn't mean there are none.
 
 The switch is kept on this device, not in plans. Turning it off reloads the page.
 
@@ -168,7 +181,7 @@ Choosing a shape starts drawing straight away, with a note at the top of the map
 - **Commanding ground** (amber on the map, numbered pins 1–5): the high points that see the most of the ground around them out to 40 km. These are good rebro and trunk sites, and are also where the enemy will put his own intercept and DF. Each has a **Place rebro** button that puts a new rebro there.
 - **Screened areas** (green, lettered squares A–E): with a threat set, ground hidden from the enemy's direction by the terrain, with the horizon angle towards the threat (a higher angle gives more cover). With no threat, this becomes **low-signature ground**: places that see, and are seen from, the least of the area all round. Each has a **Place HQ** button.
 - **Built-up areas** (purple, labelled with the town name): towns of more than 1 km² from the land cover, largest first, with their size. Towns are a busy electromagnetic environment: civilian signals, man-made noise (at VHF, town noise is about 15 dB above quiet countryside) and reflections off buildings. Your emissions are harder to pick out and DF there, so a town is a place to hide an HQ (each has a **Place HQ** button), but your own nets lose range and civilian masts and power lines bring interference. Each is named after the main town or village near its middle, from the OpenStreetMap places fetched with the masts and power lines (a town is preferred over a village, and a village over a suburb). If none is near, or that option is off, the name is looked up from the town's position alone; offline with no names saved, they show as Built-up 1, 2 and so on. This needs real land cover, so Clutter in Settings must be on Automatic.
-- **Civilian infrastructure** (tick **Add masts, power lines, airfields and radars**, on by default): loaded from OpenStreetMap for the analysis box after each run. Only the box is sent. It shows:
+- **Civilian infrastructure** (tick **Add masts, power lines, airfields and radars**, on by default): from your own feature data where you have imported it (see *Your own map data*), otherwise from OpenStreetMap for the analysis box after each run. Only the box is sent. It shows:
   - **Phone and comms masts** (small purple triangles): strong local signals that cause co-site interference and blocking for radios nearby, a busy spectrum to hide in, and sites the enemy may use or target.
   - **Broadcast sites** (dark triangle in a ring, the five tallest named): high-power TV and radio transmitters. Avoid siting near them, because of receiver blocking and intermodulation.
   - **Radar sites** (R) and **airfields** (A, named, military ones first): high-power emitters, navigation aids and air-ground radio, and places of military interest.

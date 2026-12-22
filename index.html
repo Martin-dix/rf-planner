@@ -134,7 +134,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <p id="areamsg" class="note"></p><p id="lcmsg" class="note"></p><ul id="arealist" class="res"></ul>
 <div class="row"><button class="btn" id="reloadter">Reload terrain</button></div>
 
-<p class="note">Place search uses OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
+<p class="note">Place search looks in place names you have imported first, then OpenStreetMap Nominatim, which sees what you type. Grid references and "lat, lon" are worked out on this device. Terrain resolution is about 25–40 m in the source, resampled to 50 m.</p>
 
 </div>
 
@@ -162,12 +162,16 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <p class="note">Show KML or KMZ files from C2 systems or GIS over the map: points, lines and areas, with their folders. Turn them on and off, fade or recolour them, limit them to phases, or delete them in the <b>Overlays</b> panel. They stay on this device and are never put in plan files.</p>
 <div class="row"><button class="btn" id="olopen">Open the Overlays panel</button></div>
 <h2>Your own map data</h2>
-<p class="note">Import GeoTIFF files, for example from your geographic team: <b>elevation</b>, <b>clutter</b> (land cover classes) or <b>map</b> sheets. Where they cover the area they are used instead of the downloaded data, and maps appear as <b>Your map</b> in the base-map list. The files stay in this browser on this device and are never uploaded. Coordinate systems: WGS84 lat/long, UTM or British National Grid.</p>
-<div class="row"><button class="btn pri" id="impbtn">Import GeoTIFF files</button><input type="file" id="impfile" accept=".tif,.tiff,image/tiff" multiple hidden></div>
+<p class="note">Import files from your geographic team, one at a time or a whole folder. They are used instead of the downloaded data.</p>
+<p class="note"><b>GeoTIFF:</b> elevation, clutter (land cover classes) or map sheets.<br><b>GeoPackage, GeoJSON, Shapefile, KML/KMZ:</b> masts, power lines, airfields, radars and place names.</p>
+<p class="note">The files stay in this browser on this device and are never uploaded, even if your browser's own message says “upload”. Coordinate systems: WGS84 lat/long, UTM or British National Grid.</p>
+<div class="row"><button class="btn pri" id="impbtn">Import files</button><button class="btn" id="impdir">Import a folder</button><input type="file" id="impfile" accept=".tif,.tiff,.gpkg,.geojson,.geojsonl,.json,.shp,.dbf,.shx,.prj,.cpg,.zip,.kml,.kmz" multiple hidden><input type="file" id="impdirin" webkitdirectory multiple hidden></div>
 <label class="chk"><input type="checkbox" id="mydata"> <b>Use only my data</b></label>
-<p class="note" id="mydatanote">Nothing is requested from outside: no downloaded terrain, land cover or maps, no place search, no OpenStreetMap masts or names, and no device location. Anything you haven't imported shows as no data.</p>
+<p class="note" id="mydatanote">Nothing is requested from outside: no downloaded terrain, land cover or maps, no online place search, no OpenStreetMap masts or names, and no device location. Anything you haven't imported shows as no data.</p>
 <p class="note" id="impmsg" aria-live="polite"></p>
+<div id="impplan" hidden></div>
 <ul class="res" id="implist"></ul>
+<ul class="res" id="ftlist"></ul>
 </div>
 
 <div class="pane" id="p-ipb" hidden>
@@ -181,7 +185,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <label>Mast (m)<input type="number" id="ipbmast" min="1" max="30" step="1" value="10"></label>
 </div>
 <label class="chk"><input type="checkbox" id="ipbclut" checked> Include woods and buildings (land cover)</label>
-<label class="chk"><input type="checkbox" id="ipbosm" checked> Add masts, power lines, airfields and radars (OpenStreetMap)</label>
+<label class="chk"><input type="checkbox" id="ipbosm" checked> Add masts, power lines, airfields and radars</label>
 <div class="row"><button class="btn pri" id="ipbrun">Run EM IPB</button><button class="btn" id="ipbclear">Clear</button></div>
 <div class="ipbshow" role="radiogroup" aria-label="Show on map">Show on map
 <label class="chk"><input type="radio" name="ipbshow" value="plan" checked> Plan only</label>
@@ -246,6 +250,8 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/gtiff.js"></script>
 <script src="js/imports.js"></script>
 <script src="js/overlays.js"></script>
+<script src="js/featread.js"></script>
+<script src="js/features.js"></script>
 <script src="js/area.js"></script>
 <script src="js/boot.js"></script>
 </body>
