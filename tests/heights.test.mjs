@@ -36,3 +36,22 @@ test('EM IPB uses a measured height where there is one, and the fixed guess else
   p.ohH = null;
   assert.equal(p.ipbOb(1, 1), p.IPB_CH[p.ct(1, 1)]);
 });
+
+test('a building or tree on the path adds loss when measured heights are on, and nothing when off', () => {
+  const p = loadPlanner(F);
+  p.elev.fill(0); // flat ground
+  p.clut.fill(0);
+  p.MSET = 'std';
+  const ax = 100, ay = 100, bx = 100 + 4000, by = 100; // a 4 km path
+  const base = p.ploss(ax, ay, 10, bx, by, 10, 150, 4 / 3, null);
+  // a 30 m object halfway along, in the cells the path crosses
+  const oh = new Float32Array(p.T * p.T).fill(NaN);
+  const mid = Math.floor((ax + bx) / 2 / p.CS), row = Math.floor(ay / p.CS);
+  for (let c = mid - 3; c <= mid + 3; c++) oh[row * p.T + c] = 30;
+  p.OBJ = oh;
+  const withObj = p.ploss(ax, ay, 10, bx, by, 10, 150, 4 / 3, null);
+  assert.ok(withObj > base + 3, `expected extra loss, got ${withObj} vs ${base}`);
+  // off again: back to the same number as before
+  p.OBJ = null;
+  assert.equal(p.ploss(ax, ay, 10, bx, by, 10, 150, 4 / 3, null), base);
+});

@@ -20,7 +20,7 @@ else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.d
 else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
 else if(t.id==='pwsteps'){set.steps=t.value.slice(0,200);save();analyse()}
-else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(/^itm/.test(t.dataset.s)){itmSync();itmShow()}if(t.dataset.s==='noise')noiseNote();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
+else if(t.dataset.s){set[t.dataset.s]=+t.value;save();if(t.dataset.s==='objp'){ohApply();cache.clear();sendTerrain()}if(/^itm/.test(t.dataset.s)){itmSync();itmShow()}if(t.dataset.s==='noise')noiseNote();if(t.dataset.s==='clut'&&terrainReady){if(+set.clut<0&&lcState!=='ok')loadLandCover().then(fillClutter);else fillClutter()}schedule()}
 else if(t.id==='modelsel'){set.model=t.value;$('modeldesc').innerHTML=modelDesc(set.model);itmShow();save();analyse()}
 else if(t.id==='symsel'){set.syms=t.value;save();if(t.value==='app6')milLoad().then(()=>{renderList();renderEdit();draw()});renderList();renderEdit();draw()}
 else if(t.id==='gridsel'){set.grid=t.value;save();renderList();draw();showProbe();if(terrainReady)terrainChanged()}

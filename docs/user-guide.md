@@ -127,7 +127,7 @@ If you have elevation, clutter, maps or feature data (for example from a militar
   - **Not used:** keeps the file but ignores it.
 - **The list** shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".
 - **Where several files overlap,** the finer one wins.
-- **Object heights in EM IPB:** where your surface or object-height files cover the area, EM IPB uses the measured heights of buildings and trees instead of its fixed guesses (woods 15 m, built-up 12 m, shrubland 3 m). Objects under 2 m count as none. Where they don't cover, the fixed guesses are used, and the EM IPB notes say which was used. The path models don't use object heights yet.
+- **Object heights in EM IPB:** where your surface or object-height files cover the area, EM IPB uses the measured heights of buildings and trees instead of its fixed guesses (woods 15 m, built-up 12 m, shrubland 3 m). Objects under 2 m count as none. Where they don't cover, the fixed guesses are used, and the EM IPB notes say which was used. Settings › **Buildings and trees on paths** (off by default) also adds these heights to the path profile wherever they cover it, so the path models see buildings and trees between the two antennas. The planner doesn't use them within 30 m of either antenna, where the end clutter applies.
 
 **Feature data: masts, power lines, airfields, radars and place names.** The same buttons read vector files, so EM IPB and place search can use your geographic team's data in place of OpenStreetMap.
 
