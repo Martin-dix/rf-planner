@@ -127,10 +127,10 @@ test('the engine still runs on its own, as it does inside a Web Worker', async (
   // Rebuild the worker source the same way js/workers.js does and run it in a clean sandbox.
   const vm = await import('node:vm');
   const p = loadPlanner(['core', 'engine', 'itm', 'mydata', 'geo', 'terrain', 'state']); p.elev.fill(0); p.clut.fill(0);
-  const fns = [p.el, p.ct, p.endL, p.J, p.ploss, p.deyg, p.hata, p.egli, p.raster, ...p.ITM_FNS].map(f => f.toString()).join('\n');
+  const fns = [p.el, p.ct, p.endL, p.J, p.objAdd, p.ploss, p.deyg, p.hata, p.egli, p.raster, ...p.ITM_FNS].map(f => f.toString()).join('\n');
   for (const M of ['std', 'itm']) {
     p.MSET = M;
-    const src = `let T=${p.T},CS=${p.CS},STEP=${p.STEP},R=${p.R},RCS=${p.RCS},elev,clut,MSET='${M}',ITMO=${JSON.stringify(p.ITMO)},PSG=0;const buf=new Float64Array(8192),pfb=new Float64Array(8194);\n${fns}\n` +
+    const src = `let T=${p.T},CS=${p.CS},STEP=${p.STEP},R=${p.R},RCS=${p.RCS},elev,clut,OBJ=null,MSET='${M}',ITMO=${JSON.stringify(p.ITMO)},PSG=0;const buf=new Float64Array(8192),pfb=new Float64Array(8194);\n${fns}\n` +
       `elev=new Float32Array(T*T);clut=new Uint8Array(T*T);globalThis.out=ploss(2000,25000,4,30000,25000,2,50,1.333);`;
     const ctx = { Math, Float32Array, Float64Array, Uint8Array };
     vm.createContext(ctx);
