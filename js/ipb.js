@@ -52,7 +52,7 @@ function ipbLC(){return +set.clut<0&&lcState==='ok'}
 const ipbNk=t=>{const[la,lo]=xy2ll(t.x,t.y);return la.toFixed(2)+','+lo.toFixed(2)};
 // Names any built-up areas still unnamed (OpenStreetMap places off, or none near) with Nominatim, one request a second as it asks.
 // Only town positions are sent. Asks at town level and never uses council or district names.
-async function ipbNameTowns(R){if(MYDATA)return;for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
+async function ipbNameTowns(R){if(MYDATA||R.osm&&R.osm.src&&Array.isArray(R.osm.src.pc))return;for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
 try{const[la,lo]=xy2ll(t.x,t.y),r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}`);const a=(await r.json()).address||{};t.name=String(a.town||a.city||a.village||a.suburb||a.hamlet||'').slice(0,40);ipbNames.set(k,t.name)}catch(e){return}
 if(ipbRes!==R)return;ipbPanel();draw();await new Promise(r=>setTimeout(r,1100))}}
 const townName=(t,i)=>t.name||`Built-up ${i+1}`;
@@ -134,14 +134,16 @@ function ipbPlaceName(t,pc){const r=Math.max(2000,600*Math.sqrt(t.km2)+1500);let
 function ipbOsmNames(R){const o=R&&R.osm;if(!o||o.st!=='ok'||!o.pc)return;for(const t of R.towns||[]){const n=ipbPlaceName(t,o.pc);if(n){t.name=n;t.nm='osm';ipbNames.set(ipbNk(t),n)}}}
 const ipbOsmCache=new Map(),IPB_OSMC={tx:'#534ab7',bc:'#26215c',rd:'#993c1d',af:'#185fa5',pl:'#a32d2d'};
 const ipbOsmKey=()=>{const[x0,y0,x1,y1]=ipbBox();return[aoSig(),x0,y0,x1,y1].map(v=>typeof v==='number'?Math.round(v):v).join('|')};
-async function ipbOsmLoad(R){if(MYDATA||!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbOsmNames(R);ipbPanel();draw();return}
-R.osm={st:'loading'};ipbPanel();const[x0,y0,x1,y1]=ipbBox(),c=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>xy2ll(x,y)),bb=[Math.min(...c.map(q=>q[0])),Math.min(...c.map(q=>q[1])),Math.max(...c.map(q=>q[0])),Math.max(...c.map(q=>q[1]))].map(v=>v.toFixed(4)).join(',');
+async function ipbOsmLoad(R){if(!ipb.osm||!R||R.osm&&(R.osm.st==='loading'||R.osm.st==='ok'&&!R.osm.err))return;
+R.osm={st:'loading'};ipbPanel();const key=ipbOsmKey(),[x0,y0,x1,y1]=ipbBox(),c=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>xy2ll(x,y)),bb=[Math.min(...c.map(q=>q[0])),Math.min(...c.map(q=>q[1])),Math.max(...c.map(q=>q[0])),Math.max(...c.map(q=>q[1]))].map(v=>v.toFixed(4)).join(',');
+// Your own imported layers come first (js/features.js). OpenStreetMap is asked only if you have no layer for something.
+const own=await ftOwn(),show=(osm,err)=>{R.osm=ftMerge(own,osm,err);ipbOsmNames(R);if(ipbRes===R){ipbPanel();draw()}};if(MYDATA||!ftNeed(own))return show(null);if(ipbOsmCache.has(key))return show(ipbOsmCache.get(key));
 let j,saved=null;const la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo)];
 // With no connection, or if OpenStreetMap doesn't answer, use a downloaded offline area that covers the analysis box.
 const fromArea=async()=>{saved=typeof areaOsmFor==='function'?await areaOsmFor(box):null;return saved?{elements:saved.elements}:null};
 try{if(navigator.onLine===false&&(j=await fromArea()))throw 0;const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(ipbOsmQuery(bb)),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
-catch(e){if(e!==0&&!(j=await fromArea())){R.osm={st:'fail',err:String(e.message||e)};if(ipbRes===R){ipbPanel();draw()}return}}
-const o=ipbOsmParse(j.elements||[]);if(saved)o.from=saved.name;ipbOsmCache.set(key,o);R.osm=o;ipbOsmNames(R);if(ipbRes===R){ipbPanel();draw()}}
+catch(e){if(e!==0&&!(j=await fromArea()))return show(null,String(e.message||e))}
+const o=ipbOsmParse(j.elements||[]);if(saved)o.from=saved.name;ipbOsmCache.set(key,o);show(o)}
 // The Overpass query for masts, radars, airfields, power lines and town and village names in a box ("south,west,north,east").
 function ipbOsmQuery(bb){return `[out:json][timeout:60];(nwr["man_made"~"^(mast|tower|communications_tower)$"]["tower:type"~"communication|broadcast|radar"](${bb});node["communication:mobile_phone"="yes"](${bb});nwr["man_made"~"^(radar|radome)$"](${bb});nwr["aeroway"="aerodrome"](${bb});node["place"~"^(city|town|village|suburb)$"]["name"](${bb}););out center tags;way["power"="line"]["voltage"~"^[1-9][0-9]{5}"](${bb});out tags geom;`}
 function ipbOsmParse(E){const o={st:'ok',tx:[],bc:[],rd:[],af:[],pl:[],plKm:0,pc:[]},seen=new Set(),[bx0,by0,bx1,by1]=ipbBox(),inA=(x,y)=>x>=bx0&&x<=bx1&&y>=by0&&y<=by1&&ipbIn(x,y);
@@ -160,20 +162,26 @@ for(const t of o.tx)tri(t.x,t.y,5,IPB_OSMC.tx);for(const b of o.bc){tri(b.x,b.y,
 function ipbOsmLabels(R,z){const o=R.osm;if(!o||o.st!=='ok')return;const disc=(x,y,c,t)=>{const X=mx(x),Y=my(y);cx.save();cx.beginPath();cx.arc(X,Y,9*z,0,7);cx.fillStyle=c;cx.fill();cx.lineWidth=1.5*z;cx.strokeStyle='#fff';cx.stroke();cx.fillStyle='#fff';cx.font=`700 ${10*z}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,X,Y+.5*z);cx.restore()};
 for(const r of o.rd)disc(r.x,r.y,IPB_OSMC.rd,'R');for(const a of o.af){disc(a.x,a.y,IPB_OSMC.af,'A');tagBox({x:a.x,y:a.y-16*z/VS,c:IPB_OSMC.af,mid:1,t:[a.name]},z)}
 for(const b of o.bc.slice(0,5))if(b.name)tagBox({x:b.x,y:b.y-20*z/VS,c:IPB_OSMC.bc,mid:1,t:[b.name]},z)}
-function ipbOsmHtml(R){if(!ipb.osm)return'';const o=R.osm,h='<h3>Civilian infrastructure (OpenStreetMap)</h3>';
-if(MYDATA)return h+'<p class="note"><b>No data.</b> "Use only my data" is on, so masts, power lines, airfields, radars and town names were not looked up. This does not mean there are none.</p>';
-if(!o||o.st==='loading')return h+'<p class="note">Loading from OpenStreetMap…</p>';
-if(o.st==='fail')return h+`<p class="note">Couldn't reach OpenStreetMap (${esc(o.err)}). <button class="btn" id="ipbosmre">Try again</button></p>`;
-const li=(a,f)=>a.map(f).join('');
-return h+`<p class="note">${o.from?`From the offline area ${esc(o.from)}, saved on this device. `:''}Mapped by volunteers, so some sites will be missing, phone masts especially. Only the analysis box is sent to OpenStreetMap.</p><ul class="res">
-<li><span><b>${o.tx.length}</b> phone and comms mast${o.tx.length===1?'':'s'}</span><span class="note">Strong local signals: co-site interference and blocking for your radios nearby, and a busy spectrum to hide in. Masts are also sites the enemy may use or target.</span></li>
-<li><span><b>${o.bc.length}</b> broadcast site${o.bc.length===1?'':'s'}</span><span class="note">TV and radio transmitters of high power on tall masts: avoid siting near them (receiver blocking and intermod); they dominate the spectrum for tens of km.</span></li>
+// Where the infrastructure came from, in a sentence.
+function ipbSrcTxt(o){const N={tx:'masts',bc:'broadcast sites',rd:'radars',af:'airfields',pl:'power lines',pc:'place names'},K=Object.keys(N),and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'',own=K.filter(k=>Array.isArray(o.src[k])),osm=K.filter(k=>o.src[k]==='osm'),cap=t=>t[0].toUpperCase()+t.slice(1);
+return[own.length?`${cap(and(own.map(k=>N[k])))} from your own data (${[...new Set(own.flatMap(k=>o.src[k]))].join(', ')}).`:'',osm.length?`${own.length?cap(and(osm.map(k=>N[k])))+' from':'From'} OpenStreetMap${o.from?`, in the offline area ${o.from} saved on this device`:''}, which is mapped by volunteers, so some sites will be missing, phone masts especially.${o.from?'':' Only the analysis box is sent to it.'}`:''].filter(Boolean).join(' ')}
+// Counts for the plan summary, with "no data" for anything not looked up.
+function ipbCountTxt(o){const p=[['tx',o.tx.length,'phone and comms masts'],['bc',o.bc.length,'broadcast sites'],['rd',o.rd.length,'radar sites'],['af',o.af.length,'airfields'],['pl',ipbKm(o.plKm)+' km of','power lines']],no=p.filter(q=>!o.src[q[0]]).map(q=>q[2]);
+return[p.filter(q=>o.src[q[0]]).map(q=>q[1]+' '+(q[1]===1?q[2].replace(/s$/,''):q[2])).join(', '),no.length?`no data for ${no.join(', ')} (this does not mean there are none)`:''].filter(Boolean).join('; ').replace(/^n/,'N')+'.'}
+function ipbOsmHtml(R){if(!ipb.osm)return'';const o=R.osm,h='<h3>Civilian infrastructure</h3>',again=' <button class="btn" id="ipbosmre">Try again</button>';
+if(MYDATA&&(!o||o.st!=='ok'||!Object.keys(o.src||{}).length))return h+'<p class="note"><b>No data.</b> "Use only my data" is on, so masts, power lines, airfields, radars and town names were not looked up. This does not mean there are none. You can import them in Data › Your own map data.</p>';
+if(!o||o.st==='loading')return h+'<p class="note">Loading…</p>';
+if(o.st==='fail')return h+`<p class="note">Couldn't reach OpenStreetMap (${esc(o.err)}).${again}</p>`;
+const li=(a,f)=>a.map(f).join(''),row=(k,what,note)=>o.src[k]?`<li><span>${what}</span><span class="note">${note}</span></li>`:`<li><span><b>No data</b> for ${{tx:'phone and comms masts',bc:'broadcast sites',rd:'radar sites',af:'airfields',pl:'power lines'}[k]}</span><span class="note">Not looked up, so this does not mean there are none.</span></li>`;
+return h+`<p class="note">${esc(ipbSrcTxt(o))}${o.err?` Couldn't reach OpenStreetMap for the rest (${esc(o.err)}).${again}`:''}</p><ul class="res">
+${row('tx',`<b>${o.tx.length}</b> phone and comms mast${o.tx.length===1?'':'s'}`,'Strong local signals: co-site interference and blocking for your radios nearby, and a busy spectrum to hide in. Masts are also sites the enemy may use or target.')}
+${row('bc',`<b>${o.bc.length}</b> broadcast site${o.bc.length===1?'':'s'}`,'TV and radio transmitters of high power on tall masts: avoid siting near them (receiver blocking and intermod); they dominate the spectrum for tens of km.')}
 ${li(o.bc.slice(0,5),b=>`<li><span>${esc(b.name||'Broadcast site')}</span><span>${esc(gr(b.x,b.y))}${b.h?` · ${b.h.toFixed(0)} m`:''}</span></li>`)}
-<li><span><b>${o.rd.length}</b> radar site${o.rd.length===1?'':'s'}</span><span class="note">High-power pulsed emitters: interference at their bands, and sites of military interest.</span></li>
+${row('rd',`<b>${o.rd.length}</b> radar site${o.rd.length===1?'':'s'}`,'High-power pulsed emitters: interference at their bands, and sites of military interest.')}
 ${li(o.rd,r=>`<li><span>${esc(r.name||'Radar')}</span><span>${esc(gr(r.x,r.y))}</span></li>`)}
-<li><span><b>${o.af.length}</b> airfield${o.af.length===1?'':'s'}</span><span class="note">Radars, navigation aids and air-ground radio; military airfields are likely enemy targets and ESM interest.</span></li>
+${row('af',`<b>${o.af.length}</b> airfield${o.af.length===1?'':'s'}`,'Radars, navigation aids and air-ground radio; military airfields are likely enemy targets and ESM interest.')}
 ${li(o.af.slice(0,8),a=>`<li><span>${esc(a.name)}${a.mil?' (military)':''}${a.icao?` · ${esc(a.icao)}`:''}</span><span>${esc(gr(a.x,a.y))}</span></li>`)}
-<li><span><b>${ipbKm(o.plKm)} km</b> of power lines (100 kV and up)</span><span class="note">Corona and arcing noise, worst at HF and low VHF and in wet weather: keep receivers a few hundred metres clear. Pylons also reflect and scatter signals.</span></li></ul>`}
+${row('pl',`<b>${ipbKm(o.plKm)} km</b> of power lines (100 kV and up)`,`Corona and arcing noise, worst at HF and low VHF and in wet weather: keep receivers a few hundred metres clear. Pylons also reflect and scatter signals.${o.low?` ${o.low} line${o.low===1?'':'s'} under 100 kV left out.`:''}${o.noKv?` ${o.noKv} line${o.noKv===1?' has':'s have'} no voltage given and ${o.noKv===1?'is':'are'} included.`:''}`)}</ul>`}
 function ipbOsmKml(R,pt){const o=R.osm;if(!o||o.st!=='ok')return'';const ls=o.pl.map(l=>`<Placemark><name>${kx(`Power line${l.kv?' '+l.kv+' kV':''}`)}</name><Style><LineStyle><color>ff2d2da3</color><width>2</width></LineStyle></Style><LineString><coordinates>${l.pts.map(p=>{const[la,lo]=xy2ll(p[0],p[1]);return lo.toFixed(6)+','+la.toFixed(6)+',0'}).join(' ')}</coordinates></LineString></Placemark>`).join('');
 const f=(n,a,lab)=>a.length?`<Folder><name>${kx(n)}</name>${a.map(s=>pt(s.x,s.y,s.name||lab,`${gr(s.x,s.y)}, ${lab}`)).join('')}</Folder>`:'';
-return `<Folder><name>Civilian infrastructure (OpenStreetMap)</name>${f('Phone and comms masts',o.tx,'Comms mast')}${f('Broadcast sites',o.bc,'Broadcast site')}${f('Radar sites',o.rd,'Radar')}${f('Airfields',o.af,'Airfield')}${ls?`<Folder><name>Power lines</name>${ls}</Folder>`:''}</Folder>`}
+return `<Folder><name>Civilian infrastructure</name><description>${kx(ipbSrcTxt(o))}</description>${f('Phone and comms masts',o.tx,'Comms mast')}${f('Broadcast sites',o.bc,'Broadcast site')}${f('Radar sites',o.rd,'Radar')}${f('Airfields',o.af,'Airfield')}${ls?`<Folder><name>Power lines</name>${ls}</Folder>`:''}</Folder>`}

@@ -20,11 +20,14 @@ const few=u.length<=40&&u.every(x=>Number.isInteger(x));return{kind:few?'clut':L
 function impClsGuess(vals){const WC={10:1,20:4,30:0,40:0,50:2,60:0,70:0,80:3,90:0,95:1,100:0};if(vals.length&&vals.every(v=>v in WC))return{cls:Object.fromEntries(vals.map(v=>[v,WC[v]])),known:'ESA WorldCover'};
 if(vals.length&&vals.every(v=>v>=111&&v<=523))return{cls:Object.fromEntries(vals.map(v=>[v,v<200?2:v<300?0:v<320?1:v<330?4:v<400?0:v<500?0:3])),known:'CORINE'};return{cls:Object.fromEntries(vals.map(v=>[v,0])),known:''}}
 // Import files: check each one, guess what it is, keep a copy, and use it straight away.
-async function impImport(files){const msg=$('impmsg'),done=[];for(const file of files){msg.textContent=`Reading ${file.name}…`;try{const g=await gtOpen(file),box=gtBox(g),res=gtRes(g),{kind,vals}=await impGuess(g),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function impImport(files,before){const msg=$('impmsg'),done=[],bad=[],had=impList();for(const file of files){msg.textContent=`Reading ${file.name}…`;try{const g=await gtOpen(file),box=gtBox(g),res=gtRes(g),{kind,vals}=await impGuess(g),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 impMem.set(id,file);impG.set(id,g);const kept=await impKeep(id,file),guess=kind==='clut'?impClsGuess(vals):{cls:{},known:''};
-const f={id,name:file.name.slice(0,80),kind,crs:g.crs.name,w:g.L0.w,h:g.L0.h,res,box,bytes:file.size,levels:g.levels.length,vals,cls:guess.cls,known:guess.known,kept,at:Date.now()};impStore([...impList(),f]);done.push(f)}
-catch(e){msg.textContent=`Could not use ${file.name}: ${e.message||e}.`;impRender();return}}
-const here=done.filter(f=>impOverlap(f.box,aoBox()));msg.textContent=`Imported ${done.map(f=>`${f.name} (${IMP_KINDS[f.kind].toLowerCase()})`).join(', ')}.`+(done.some(f=>!f.kept)?' This browser could not keep a copy, so you will need to import again next time.':'')+(done.some(f=>f.kind==='clut'&&!f.known)?' Match the clutter classes below.':'')+(done.length&&!here.length?' None of it covers the current area.':'');
+const f={id,name:file.name.slice(0,80),kind,crs:g.crs.name,w:g.L0.w,h:g.L0.h,res,box,bytes:file.size,levels:g.levels.length,vals,cls:guess.cls,known:guess.known,kept,at:Date.now()};// The same file again (same name and ground) replaces the copy you had, and keeps how you set it up.
+const old=had.find(q=>q.name===f.name&&q.box.every((v,i)=>Math.abs(v-box[i])<1e-4));if(old){f.kind=old.kind;if(old.kind==='clut'&&String(old.vals)===String(f.vals)){f.cls=old.cls;f.known=old.known}f.re=1;impStore(impList().filter(q=>q.id!==old.id));impMem.delete(old.id);impG.delete(old.id);impTiles.clear();try{await(await impDir()).removeEntry(old.id+'.tif')}catch(e){}}
+impStore([...impList(),f]);done.push(f)}
+catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
+const tail=(before?' '+before:'')+(bad.length?` Could not use ${bad.join('; ')}.`:'');if(!done.length){msg.textContent=tail.trim();impRender();return}
+const here=done.filter(f=>impOverlap(f.box,aoBox()));msg.textContent=`Imported ${done.map(f=>`${f.name} (${IMP_KINDS[f.kind].toLowerCase()}${f.re?', replacing the copy you had':''})`).join(', ')}.`+(done.some(f=>!f.kept)?' This browser could not keep a copy, so you will need to import again next time.':'')+(done.some(f=>f.kind==='clut'&&!f.known)?' Match the clutter classes below.':'')+(done.length&&!here.length?' None of it covers the current area.':'')+tail;
 impLayers();if(done.some(f=>f.kind==='map'&&impOverlap(f.box,aoBox()))){set.layer='imp';$('layer').value='imp';save()}impRender();if(here.some(f=>f.kind!=='map'))impReload();else draw()}
 async function impRemove(id){const f=impList().find(q=>q.id===id);impStore(impList().filter(q=>q.id!==id));impMem.delete(id);impG.delete(id);try{const d=await impDir();await d.removeEntry(id+'.tif')}catch(e){}
 for(const k of[...impTiles.keys()])impTiles.delete(k);impLayers();impRender();$('impmsg').textContent=f?`Removed ${f.name}.`:'';if(f&&f.kind!=='map'&&impOverlap(f.box,aoBox()))impReload();else draw()}
@@ -113,14 +116,14 @@ const impMB=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?Math.round(b/1e6)+' MB':Ma
 async function impCoverText(f){const b=aoBox();if(!impOverlap(f.box,b))return'outside the current area';if(f.kind==='off')return'';
 try{const g=await impOpen(f);let n=0;for(let j=0;j<5;j++)for(let i=0;i<5;i++){const[la,lo]=xy2ll(AREA*(i+.5)/5,AREA*(j+.5)/5),[x,y]=gtPix(g,la,lo);if(x>=0&&y>=0&&x<g.L0.w&&y<g.L0.h)n++}return n===25?'covers the whole area':'covers part of the area'}catch(e){return'cannot be read: import it again'}}
 let impOpenCls=null;
-async function impRender(){const U=$('implist');if(!U)return;const L=impList();if(!L.length){U.innerHTML='<li><span class="note">No files imported.</span></li>';return}
+async function impRender(){const U=$('implist');if(!U)return;const L=impList();if(!L.length){U.innerHTML=typeof ftList==='function'&&ftList().length?'':'<li><span class="note">No files imported.</span></li>';return}
 const cov=await Promise.all(L.map(impCoverText));
 U.innerHTML=L.map((f,i)=>`<li class="tl"><div><b>${esc(f.name)}</b> <small>${impMB(f.bytes)}</small></div><div class="note">${esc(f.crs)} · ${f.res<1?f.res.toFixed(2):Math.round(f.res)} m pixels · ${f.w} × ${f.h}${f.levels>1?` · ${f.levels-1} overviews`:''} · ${esc(cov[i])}${f.kept?'':' · <span class="warn">not kept: import again next time</span>'}</div>
 <div class="row"><label style="display:flex;align-items:center;gap:6px;color:var(--ink)">Use as<select data-ik="${f.id}" style="width:auto">${Object.entries(IMP_KINDS).map(([k,n])=>`<option value="${k}"${k===f.kind?' selected':''}>${n}</option>`).join('')}</select></label>
 ${f.kind==='clut'?`<button class="btn" data-ic="${f.id}">${impOpenCls===f.id?'Hide classes':'Match classes'}</button>`:''}<button class="btn warn" data-ir="${f.id}">Remove</button></div>
 ${f.kind==='clut'&&impOpenCls===f.id?`<div class="note">${f.known?`Recognised as ${esc(f.known)} codes; check the matches.`:'Choose what each value in the file means.'} Values found in the file:</div><div class="grid2">${(f.vals||[]).map(v=>`<label>Value ${v}<select data-iv="${f.id}" data-v="${v}">${IMP_CLS.map((n,c)=>`<option value="${c}"${f.cls[v]==c?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')||'<span class="note">No values found.</span>'}</div>`:''}</li>`).join('')}
 $('impbtn').addEventListener('click',()=>$('impfile').click());
-$('impfile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)impImport(fs)});
+$('impfile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)ftFiles(fs)});
 $('implist').addEventListener('change',e=>{const k=e.target.closest('[data-ik]'),v=e.target.closest('[data-iv]');
 if(k)impSet(k.dataset.ik,{kind:k.value});else if(v){const f=impList().find(q=>q.id===v.dataset.iv);if(f)impSet(f.id,{cls:{...f.cls,[v.dataset.v]:+v.value},known:f.known})}});
 $('implist').addEventListener('click',e=>{const c=e.target.closest('[data-ic]'),r=e.target.closest('[data-ir]');if(c){impOpenCls=impOpenCls===c.dataset.ic?null:c.dataset.ic;impRender()}
