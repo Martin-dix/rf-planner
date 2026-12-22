@@ -2,6 +2,12 @@
    phase has a depart time, an arrive time or a speed, and halts at its route's waypoints. Times are kept in UTC and shown as
    date-time groups (DTG) in the time zone chosen in Settings. Radios can have a different antenna on the move. */
 const PB={on:false,t:0,play:false,x:60,raf:0,last:0,err:''};
+/* All stored times are offsets (ms) from 0000Z on D-day. Without a D-day date they are shown as D-4, D+1 and so on; with one,
+   as DTGs, or still relative if Settings says so. Setting or changing the date moves everything with it. */
+const PB_ANCHOR=Date.UTC(2000,0,1),PB_DAY=86400e3;
+const pbDateSet=()=>/^\d{4}-\d{2}-\d{2}$/.test(set.pbDday||'');
+function pbD(){if(!pbDateSet())return PB_ANCHOR;const[y,m,d]=set.pbDday.split('-').map(Number);return Date.UTC(y,m-1,d)}
+const pbRelOn=()=>!pbDateSet()||+set.pbRel!==0;
 const PB_MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],PB_DEF_GAP=3600e3;
 
 /* time zones: military letters. Z = UTC, A–I = +1 to +9, K–M = +10 to +12, N–Y = −1 to −12, J = this device's local time */
@@ -11,13 +17,16 @@ function pbOffOf(L,t){L=String(L).toUpperCase();if(L==='J')return -new Date(t).g
 function pbZone(t){const z=+set.pbTz;if(z===99||z===-99||!isFinite(z)){const o=-new Date(isFinite(t)?t:Date.now()).getTimezoneOffset()/60;return{off:o,L:z===99?'J':(pbLetter(o)||'J')}}return{off:z,L:pbLetter(z)||'Z'}}
 const pb2=n=>String(n).padStart(2,'0');
 // A DTG such as 230745A DEC 26 (short: 0745A).
-function pbFmt(t,short){if(!isFinite(t))return '';const z=pbZone(t),d=new Date(t+z.off*3600e3),hm=pb2(d.getUTCHours())+pb2(d.getUTCMinutes())+z.L;return short?hm:pb2(d.getUTCDate())+hm+' '+PB_MON[d.getUTCMonth()]+' '+pb2(d.getUTCFullYear()%100)}
+function pbFmt(t,short){if(!isFinite(t))return '';const z=pbZone(t),d=new Date(t+z.off*3600e3),hm=pb2(d.getUTCHours())+pb2(d.getUTCMinutes())+z.L;
+if(pbRelOn()){const n=Math.floor((t+z.off*3600e3-pbD())/PB_DAY);return `D${n?(n>0?'+':'-')+Math.abs(n):''} ${hm}`}return short?hm:pb2(d.getUTCDate())+hm+' '+PB_MON[d.getUTCMonth()]+' '+pb2(d.getUTCFullYear()%100)}
 // Read a DTG (230745A DEC 26, 230745A, 0745A, 07:45) or 2026-12-23 07:45. Missing parts come from ref. Empty → null; bad → NaN.
 function pbParse(str,ref){const s=String(str==null?'':str).trim().toUpperCase().replace(/\s+/g,' ');if(!s)return null;
 const r=isFinite(ref)?ref:Date.now();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):?(\d{2})(?: ?([A-Z]))?$/),Y,M,D,h,mi,L;
-if(m){[Y,M,D,h,mi]=m.slice(1,6).map(Number);M--;L=m[6]}
+const rel=s.replace(/−/g,'-').match(/^D(?: ?([+-]) ?(\d{1,3}))? ?(\d{2}):?(\d{2})(?: ?([A-Z]))?$/);
+if(rel){const n=rel[1]?(rel[1]==='-'?-1:1)*+rel[2]:0,hh=+rel[3],mm=+rel[4];if(hh>23||mm>59)return NaN;const off=rel[5]?pbOffOf(rel[5],r):pbZone(r).off;if(off==null)return NaN;return pbD()+n*PB_DAY+(hh*60+mm)*60e3-off*3600e3}
+if(m){if(!pbDateSet())return NaN;[Y,M,D,h,mi]=m.slice(1,6).map(Number);M--;L=m[6]}
 else{m=s.match(/^(?:(\d{2})(\d{2})(\d{2})|(\d{2}):?(\d{2}))(?: ?([A-Z]))?(?: ?([A-Z]{3}))?(?: ?(\d{2}|\d{4}))?$/);if(!m)return NaN;
-L=m[6];if(m[7]&&!PB_MON.includes(m[7]))return NaN;
+L=m[6];if(m[7]&&!PB_MON.includes(m[7]))return NaN;if(m[1]&&!pbDateSet())return NaN;
 const off0=L?pbOffOf(L,r):pbZone(r).off;if(off0==null)return NaN;const rd=new Date(r+off0*3600e3);
 Y=m[8]?(m[8].length===2?2000+ +m[8]:+m[8]):rd.getUTCFullYear();M=m[7]?PB_MON.indexOf(m[7]):rd.getUTCMonth();D=m[1]?+m[1]:rd.getUTCDate();h=+(m[2]||m[4]);mi=+(m[3]||m[5])}
 if(h>23||mi>59||D<1||D>31)return NaN;
@@ -25,11 +34,13 @@ const off=L?pbOffOf(L,r):pbZone(r).off;if(off==null)return NaN;const t=Date.UTC(
 return new Date(t+off*3600e3).getUTCDate()===D?t:NaN}
 
 /* phases and moves */
-function pbBase(){const d=new Date();return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),6)}
-// Start time of phase i: its own, or an hour after the one before (the first, without one: 0600Z today).
-function phT(i){const p=phases[i];if(!p)return NaN;if(isFinite(p.t)&&p.t!==null)return +p.t;return i?phT(i-1)+PB_DEF_GAP:pbBase()}
+function pbBase(){return pbD()+6*3600e3}
+// Start time of phase i: its own, or an hour after the one before (the first, without one: D-day 0600Z).
+function phT(i){const p=phases[i];if(!p)return NaN;if(isFinite(p.t)&&p.t!==null)return pbD()+ +p.t;return i?phT(i-1)+PB_DEF_GAP:pbBase()}
 const pbKmh=(v,u)=>u?v:v*1.609344;
 function pbMv(s,pid){return s.mv&&s.mv[pid]||{}}
+// The same move with its times as absolute UTC ms.
+function pbMvAbs(s,pid){const m=pbMv(s,pid),D=pbD(),a=v=>v!==null&&v!==undefined&&isFinite(v)?D+ +v:undefined;return{...m,dep:a(m.dep),arr:a(m.arr),...(m.halts?{halts:m.halts.map(h=>({...h,lv:a(h.lv)}))}:{})}}
 // Speed (m/s) for a station's move into phase pid: its own, else the default in Settings (40 mph unless changed).
 function pbSpeed(s,pid){const m=pbMv(s,pid),own=isFinite(m.spd)&&m.spd>0,v=own?+m.spd:(+set.pbSpd>0?+set.pbSpd:40),u=own?(m.su|0):(set.pbU|0);return pbKmh(v,u)/3.6}
 const pbOm=s=>s.radios.some(r=>r.om);
@@ -37,7 +48,7 @@ const pbOm=s=>s.radios.some(r=>r.om);
 function pbPts(s,i){const p=phases[i],q=phases[i-1];if(!p||!q)return null;const a=s.pos[q.id],b=s.pos[p.id];if(!a||!b)return null;const wp=s.route[p.id]||[];
 if(!wp.length&&Math.hypot(a[0]-b[0],a[1]-b[1])<=50)return null;return [a,...wp,b]}
 // The timed move into phase i: legs, halts and mast set-up, with warnings. Null when the station doesn't move.
-function pbSched(s,i){const pts=pbPts(s,i);if(!pts)return null;const pid=phases[i].id,m=pbMv(s,pid),warn=[],dep=isFinite(m.dep)&&m.dep!==null?+m.dep:phT(i);
+function pbSched(s,i){const pts=pbPts(s,i);if(!pts)return null;const pid=phases[i].id,m=pbMvAbs(s,pid),warn=[],dep=isFinite(m.dep)&&m.dep!==null?+m.dep:phT(i);
 const leg=[];let D=0;for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);leg.push(d);D+=d}
 const H=new Map((m.halts||[]).filter(h=>h.w>0&&h.w<pts.length-1).map(h=>[h.w,h])),om=pbOm(s),setup=Math.max(0,+set.pbSet||0)*60e3;
 let v=pbSpeed(s,pid);
@@ -82,15 +93,15 @@ for(const qr of Array.isArray(q.radios)?q.radios:[]){const r=s.radios.find(r=>r.
 {const a0=apply;apply=function(o){const r=a0.apply(this,arguments);try{pbRestore(o)}catch(e){console.warn('Playback times not loaded',e)}return r}}
 
 /* phase start time in the phase bar */
-{const r0=renderPhases;renderPhases=function(){const r=r0.apply(this,arguments);const e=$('pht');if(e){const i=phases.findIndex(p=>p.id===ph),p=phases[i];e.value=p&&isFinite(p.t)&&p.t!==null?pbFmt(p.t):'';e.placeholder=pbFmt(phT(i));e.title='Start time as a DTG, for example '+pbFmt(phT(i))}return r}}
+{const r0=renderPhases;renderPhases=function(){const r=r0.apply(this,arguments);const e=$('pht');if(e){const i=phases.findIndex(p=>p.id===ph),p=phases[i];e.value=p&&isFinite(p.t)&&p.t!==null?pbFmt(phT(i)):'';e.placeholder=pbFmt(phT(i));e.title='Start time, for example '+pbFmt(phT(i))}const d=$('pbdday');if(d&&d.value!==(set.pbDday||''))d.value=set.pbDday||'';return r}}
 function pbPhaseTime(e){const i=phases.findIndex(p=>p.id===ph),p=phases[i];if(!p)return;const v=pbParse(e.value,phT(i));
-if(v===null)delete p.t;else if(isNaN(v)){showStatus('Start time not understood: use a DTG such as '+pbFmt(phT(i)));e.value=isFinite(p.t)&&p.t!==null?pbFmt(p.t):'';return}else p.t=v;
+if(v===null)delete p.t;else if(isNaN(v)){showStatus('Start time not understood: use '+(pbDateSet()?'a DTG such as ':'D-day time such as ')+pbFmt(phT(i)));e.value=isFinite(p.t)&&p.t!==null?pbFmt(phT(i)):'';return}else p.t=v-pbD();
 if(i>0&&phT(i)<phT(i-1))showStatus(`${p.name} now starts before ${phases[i-1].name}.`);save();renderPhases();renderEdit();pbRefresh()}
 
 /* station editor: the move into this phase, and each radio's antenna on the move */
 function pbEditHtml(s){const i=phases.findIndex(p=>p.id===ph);if(i<1)return '';const c=pbSched(s,i);
 if(!c)return `<div class="pbmove"><h3>Move into ${esc(phName())}</h3><p class="note">${esc(s.name)} doesn't move into this phase. Move it on the map, or draw a route with the Route tool, to set its move times.</p></div>`;
-const m=pbMv(s,ph),u=pbUnit(),wp=c.pts.slice(1,-1),H=new Map((m.halts||[]).map(h=>[h.w,h])),om=pbOm(s);
+const m=pbMvAbs(s,ph),u=pbUnit(),wp=c.pts.slice(1,-1),H=new Map((m.halts||[]).map(h=>[h.w,h])),om=pbOm(s);
 const early=c.early>60e3?` Departs ${Math.round(c.early/60e3)} min before ${esc(phName())} starts.`:c.early<-60e3?` Departs ${Math.round(-c.early/60e3)} min after the phase starts.`:'';
 const halts=wp.length?wp.map((p,j)=>{const k=j+1,h=H.get(k)||{},kind=isFinite(h.lv)&&h.lv!=null?'lv':isFinite(h.d)&&h.d!=null?'d':'';
 return `<div class="pbhalt"><span>Waypoint ${k} · ${gr(p[0],p[1])}</span><select data-pb="hk" data-w="${k}" aria-label="Halt at waypoint ${k}"><option value=""${kind?'':' selected'}>No halt</option><option value="d"${kind==='d'?' selected':''}>Halt for (min)</option><option value="lv"${kind==='lv'?' selected':''}>Leave at (DTG)</option></select>${kind?`<input data-pb="hv" data-w="${k}" aria-label="${kind==='d'?'Minutes':'Leave time'} at waypoint ${k}" value="${kind==='d'?h.d:pbFmt(h.lv)}"${kind==='d'?' type="number" min="0" step="1"':''}>`:''}${kind&&om?`<label class="chk"><input type="checkbox" data-pb="hm" data-w="${k}"${h.mast?' checked':''}> Mast up</label>`:''}</div>`}).join(''):'<p class="note">No waypoints. Add them with the Route tool in Analyse to set halts.</p>';
@@ -111,18 +122,20 @@ if(k==='om'||k==='omh'||k==='omg'){const r=s.radios.find(r=>r.id==t.dataset.rid)
 if(k==='om'){if(t.checked){r.om=1;r.omh=+set.pbOmH||2;r.omg=+set.pbOmG||0}else{delete r.om;delete r.omh;delete r.omg}}
 else{const v=+t.value;if(!isFinite(v))return;r[k]=k==='omh'?Math.max(.1,v):v}}
 else{const i=phases.findIndex(p=>p.id===ph);if(i<1)return;s.mv=s.mv||{};const m=s.mv[ph]=s.mv[ph]||{};
-if(k==='dep'||k==='arr'){const v=pbParse(t.value,k==='arr'&&isFinite(m.dep)?m.dep:phT(i));if(v===null)delete m[k];else if(isNaN(v))PB.err=`${k==='dep'?'Depart':'Arrive'} time not understood: use a DTG such as ${pbFmt(phT(i))}.`;else m[k]=v;
-if(isFinite(m.arr)&&isFinite(m.dep??phT(i))&&m.arr<=(m.dep??phT(i))){PB.err='The arrive time must be after the depart time.';delete m.arr}}
+if(k==='dep'||k==='arr'){const D=pbD(),v=pbParse(t.value,k==='arr'&&isFinite(m.dep)?D+m.dep:phT(i));if(v===null)delete m[k];else if(isNaN(v))PB.err=`${k==='dep'?'Depart':'Arrive'} time not understood: use a time such as ${pbFmt(phT(i))}.`;else m[k]=v-D;
+if(isFinite(m.arr)&&m.arr<=(isFinite(m.dep)?m.dep:phT(i)-D)){PB.err='The arrive time must be after the depart time.';delete m.arr}}
 else if(k==='spd'){const v=+t.value;if(t.value===''||!(v>0)){delete m.spd;delete m.su}else{m.spd=v;m.su=m.su??(set.pbU|0)}}
 else if(k==='su'){if(isFinite(m.spd)&&m.spd>0)m.su=+t.value?1:0;else{const v=+set.pbSpd||40;m.spd=v;m.su=+t.value?1:0}}
 else if(k==='hk'||k==='hv'||k==='hm'){const w=+t.dataset.w;m.halts=(m.halts||[]).filter(h=>h.w!==w||k!=='hk');let h=m.halts.find(h=>h.w===w);
-if(k==='hk'){if(t.value==='d')m.halts.push({w,d:10});else if(t.value==='lv'){const c=pbSched(s,i),g=c&&c.seg.find(g=>g.k==='move'&&g.b===c.pts[w]);m.halts.push({w,lv:Math.ceil(((g?g.t1:phT(i))+10*60e3)/60e3)*60e3})}}
+if(k==='hk'){if(t.value==='d')m.halts.push({w,d:10});else if(t.value==='lv'){const c=pbSched(s,i),g=c&&c.seg.find(g=>g.k==='move'&&g.b===c.pts[w]);m.halts.push({w,lv:Math.ceil(((g?g.t1:phT(i))+10*60e3)/60e3)*60e3-pbD()})}}
 else if(h&&k==='hm'){if(t.checked)h.mast=1;else delete h.mast}
-else if(h){if('lv' in h){const v=pbParse(t.value,h.lv);if(v&&!isNaN(v))h.lv=v;else PB.err='Leave time not understood.'}else{const v=+t.value;if(isFinite(v)&&v>=0)h.d=v}}
+else if(h){if('lv' in h){const v=pbParse(t.value,pbD()+h.lv);if(v&&!isNaN(v))h.lv=v-pbD();else PB.err='Leave time not understood.'}else{const v=+t.value;if(isFinite(v)&&v>=0)h.d=v}}
 if(!m.halts.length)delete m.halts}
 if(!Object.keys(m).length)delete s.mv[ph];if(!Object.keys(s.mv).length)delete s.mv}
 save();renderEdit();pbRefresh()}
-document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pht'){pbPhaseTime(t);return}if(t&&t.dataset&&t.dataset.pb)pbEdit(t);else if(t&&t.dataset&&/^pb/.test(t.dataset.s||'')){renderPhases();renderEdit();pbRefresh()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pht'){pbPhaseTime(t);return}
+if(t&&t.id==='pbdday'){set.pbDday=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';save();renderPhases();renderEdit();pbRefresh();showStatus(set.pbDday?`D-day is ${set.pbDday}. All times keep their place relative to it.`:'No D-day date: times show as D-4, D+1 and so on.');return}
+if(t&&t.dataset&&t.dataset.s==='pbRel'&&+t.value===0&&!pbDateSet())showStatus('Set D-day\'s date to show actual dates.');if(t&&t.dataset&&t.dataset.pb)pbEdit(t);else if(t&&t.dataset&&/^pb/.test(t.dataset.s||'')){renderPhases();renderEdit();pbRefresh()}});
 
 /* the timeline bar */
 function pbBar(){let b=$('pbbar');if(!b){b=document.createElement('div');b.id='pbbar';b.setAttribute('role','region');b.setAttribute('aria-label','Playback');b.hidden=true;$('mapwrap').appendChild(b);

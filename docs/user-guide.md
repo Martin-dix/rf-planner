@@ -399,7 +399,8 @@ The route runs from the station's position in the previous phase, through your w
 
 **Playback** shows the stations moving between phases over time, so you can see who is moving when.
 
-- **Phase start times:** type a date-time group (DTG) in **Starts** above the map, for example `230600Z DEC 26`. You can also type just `0600Z`, or `07:30` in the zone set in Settings. A phase with no start time starts an hour after the one before.
+- **D-day:** times start relative to D-day, such as `D-4 1430Z` or `D+1 0600Z`. When the real date is known, enter it in Settings › **D-day date**, and set **Show times as** to **Actual dates** to see DTGs such as `230600Z DEC 26`. Every time keeps its place relative to D-day, so setting or changing the date moves the whole plan with it.
+- **Phase start times:** type a time in **Starts** above the map, for example `D+1 0600Z`, or a DTG once D-day's date is set. You can also type just `0600Z`, or `07:30` in the zone set in Settings, for the same day. A phase with no start time starts an hour after the one before; the first starts at D 0600Z.
 - **Move times:** open a station in the phase it moves into. **Move into this phase** shows its route length and arrival time. Set **Depart** (it can be before the phase starts), and either **Arrive** or an **Average speed** in mph or km/h. With neither, it uses the default speed in Settings (40 mph).
 - **Halts:** each waypoint on the route can be a halt, either for a number of minutes or until a leave time. Add waypoints with **Analyse → Route** first.
 - **Antenna on the move:** tick **Different antenna on the move** on a radio to give it a height and gain for when it is moving. Halts can then be set to **Mast up**, and the station takes the mast set-up time (Settings) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.
