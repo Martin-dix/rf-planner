@@ -96,6 +96,8 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <label>Buildings and trees on paths<select data-s="objp"><option value="0">Off: fixed clutter at each end only</option><option value="1">On: measured heights from your data, where they cover the path</option></select></label>
 <label>Clutter at each end<select data-s="clut"><option value="-1">From ESA WorldCover land-cover map</option><option value="0">Open ground everywhere (0 dB)</option><option value="1">Woods everywhere</option><option value="2">Town everywhere (8 / 14 / 20 dB)</option></select></label>
 <label>Time zone suffix<select data-s="pbTz"><option value="-99">Automatic (this device: Z in UK winter, A in summer)</option><option value="0">Z (UTC)</option><option value="1">A (UTC+1)</option><option value="2">B (UTC+2)</option><option value="3">C (UTC+3)</option><option value="-5">R (UTC−5)</option><option value="99">J (this device's local time)</option></select></label>
+<label>Show times as<select data-s="pbRel"><option value="1">Relative to D-day (D-4, D+1 …)</option><option value="0">Actual dates (needs D-day's date)</option></select></label>
+<label>D-day date (leave empty if not known)<input type="date" id="pbdday"></label>
 <label>Default vehicle speed<input type="number" step="1" min="1" data-s="pbSpd"></label>
 <label>Speed unit<select data-s="pbU"><option value="0">mph</option><option value="1">km/h</option></select></label>
 <label>On-the-move antenna height (m)<input type="number" step="0.5" min="0.5" data-s="pbOmH"></label>
