@@ -6,7 +6,7 @@ import path from 'node:path';
 import { loadPlanner, root } from './load.mjs';
 
 function setup() {
-  const p = loadPlanner(['core', 'engine', 'geo', 'terrain', 'state', 'gtiff']), S = p.sandbox;
+  const p = loadPlanner(['core', 'engine', 'mydata', 'geo', 'terrain', 'state', 'gtiff']), S = p.sandbox;
   Object.assign(S, { Blob, Response, DecompressionStream });
   return p;
 }

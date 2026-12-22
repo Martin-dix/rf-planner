@@ -32,7 +32,7 @@ async function impSet(id,ch){const L=impList(),f=L.find(q=>q.id===id);if(!f)retu
 if(ch.kind==='clut'&&!(f.vals&&f.vals.length)){try{const g=await impOpen(f),u=[...new Set([...await gtSurvey(g,48)].filter(x=>!isNaN(x)))].sort((a,b)=>a-b).slice(0,60);const gs=impClsGuess(u);ch={...ch,vals:u,cls:gs.cls,known:gs.known};impOpenCls=id}catch(e){}}
 Object.assign(f,ch);impStore(L);impTiles.clear();impLayers();impRender();if(impOverlap(f.box,aoBox()))impReload()}
 // Reload the area so new elevation or clutter takes effect.
-async function impReload(){if(!terrainReady&&!terrErr)return;$('impmsg').textContent=$('impmsg').textContent.replace(/ Reloading the area…| Area reloaded\./g,'')+' Reloading the area…';try{await loadAll();save();renderList();analyse();$('areamsg').textContent='Area reloaded with your data.';$('impmsg').textContent=$('impmsg').textContent.replace(' Reloading the area…',' Area reloaded.')}catch(e){terrErr=e.message||String(e);$('areamsg').textContent='Could not load terrain: '+terrErr;renderList();draw();analyse()}}
+async function impReload(){if(!terrainReady&&!terrErr)return;$('impmsg').textContent=$('impmsg').textContent.replace(/ Reloading the area…| Area reloaded\./g,'')+' Reloading the area…';ipbRes=null;ipbTried=null;try{terrErr='';await loadAll();save();renderList();analyse();ipbChanged();$('areamsg').textContent='Area reloaded with your data.';$('impmsg').textContent=$('impmsg').textContent.replace(' Reloading the area…',' Area reloaded.')}catch(e){terrErr=e.message||String(e);$('areamsg').textContent='Could not load terrain: '+terrErr;renderList();draw();analyse()}}
 
 /* ---------- using the data for the area ---------- */
 // Full-resolution pixel position of every terrain grid point in a file. Exact at every 25th point, interpolated between.
@@ -45,28 +45,52 @@ px[j*T+i]=NX[q]*w00+NX[q+1]*w10+NX[q+m]*w01+NX[q+m+1]*w11;py[j*T+i]=NY[q]*w00+NY
 async function impCovers(kind){const F=impList().filter(f=>f.kind===kind&&impOverlap(f.box,aoBox()));if(!F.length)return false;const G=[];for(const f of F)try{G.push(await impOpen(f))}catch(e){}
 for(let b=0;b<7;b++)for(let a=0;a<7;a++){const[la,lo]=xy2ll(AREA*(a+.5)/7,AREA*(b+.5)/7);if(!G.some(g=>{const[x,y]=gtPix(g,la,lo);return x>=0&&y>=0&&x<g.L0.w&&y<g.L0.h}))return false}return true}
 // Write your data into the terrain grid (heights) or the land-cover grid (classes). Finer files are applied last, so they win.
+// Returns a map of which grid points your data gave a value for.
 async function impFill(kind){const F=impList().filter(f=>f.kind===kind&&impOverlap(f.box,aoBox())).sort((a,b)=>b.res-a.res),hit=new Uint8Array(T*T);
 for(const f of F){let g;try{g=await impOpen(f)}catch(e){$('impmsg').textContent=`${f.name} could not be read: ${e.message||e}. Import it again.`;continue}
 const{px,py}=impPix(g),L=gtLevel(g,CS),v=await gtSample(g,L,px,py,{bilinear:kind==='dem',progress:(d,n)=>showStatus(`Reading ${f.name}: ${Math.round(100*d/n)}%`)});
-for(let k=0;k<T*T;k++){const x=v[k];if(isNaN(x))continue;if(kind==='dem'){if(x>-500&&x<9000){elev[k]=Math.max(0,x);hit[k]=1}}else{const c=f.cls[x];if(c!=null){lcArr[k]=IMP_WC[c];hit[k]=1}}}}
-let n=0;for(let k=0;k<T*T;k++)n+=hit[k];return n/(T*T)}
-// Elevation: skip downloading when your data covers the whole area (so it works with no connection), else fill in over it.
-{const lt0=loadTerrain;loadTerrain=async function(){impUsed.dem=0;if(!impList().some(f=>f.kind==='dem'))return lt0();const full=await impCovers('dem');let err=null;
-if(full){terrainReady=false;elev.fill(0)}else try{await lt0()}catch(e){err=e}
-if(err)throw err;impUsed.dem=await impFill('dem');for(let k=0;k<T*T;k++)clut[k]=elev[k]<=0?3:0;terrainReady=true;terrainChanged()}}
+for(let k=0;k<T*T;k++){const x=v[k];if(isNaN(x))continue;if(kind==='dem'){if(x>-500&&x<9000){elev[k]=Math.max(0,x);hit[k]=1}}else{const c=f.cls[x];if(c!=null){lcArr[k]=IMP_WC[c];hit[k]=1}}}}return hit}
+const impFrac=h=>{let n=0;for(let k=0;k<h.length;k++)n+=h[k]?1:0;return n/h.length};
+// Close pinholes: points with no height next to points that have one take their average (two passes, so gaps up to 4 points wide).
+function impClose(hit,arr){for(let r=0;r<2;r++){const add=[];for(let j=0;j<T;j++)for(let i=0;i<T;i++){const k=j*T+i;if(hit[k])continue;let s=0,n=0;if(i&&hit[k-1]){s+=arr[k-1];n++}if(i<T-1&&hit[k+1]){s+=arr[k+1];n++}if(j&&hit[k-T]){s+=arr[k-T];n++}if(j<T-1&&hit[k+T]){s+=arr[k+T];n++}if(n)add.push(k,s/n)}
+for(let q=0;q<add.length;q+=2){arr[add[q]]=add[q+1];hit[add[q]]=1}}}
+// Give every remaining gap the height of the nearest known ground, so the sums have a number, and return the gaps (null if none).
+function impFar(hit,arr){const miss=new Uint8Array(T*T),seen=Uint8Array.from(hit),q=new Int32Array(T*T);let h=0,t=0,n=0;for(let k=0;k<T*T;k++)if(hit[k])q[t++]=k;else{miss[k]=1;n++}if(!n)return null;
+while(h<t){const k=q[h++],i=k%T;for(const m of[i?k-1:-1,i<T-1?k+1:-1,k-T,k+T])if(m>=0&&m<T*T&&!seen[m]){seen[m]=1;arr[m]=arr[k];q[t++]=m}}return miss}
+// Height gaps that your clutter says are water: level water at the lowest shore height around it (the sea if that is 3 m or less).
+function impWater(){if(!elevMiss||!lcArr||!impUsed.clut)return;const seen=new Uint8Array(T*T),wet=k=>elevMiss[k]&&WCMAP[lcArr[k]]===3;let left=0;
+for(let s=0;s<T*T;s++){if(seen[s]||!wet(s))continue;const q=[s];seen[s]=1;let lo=1e9;for(let h=0;h<q.length;h++){const k=q[h],i=k%T;if(elev[k]<lo)lo=elev[k];for(const m of[i?k-1:-1,i<T-1?k+1:-1,k-T,k+T])if(m>=0&&m<T*T&&!seen[m]&&wet(m)){seen[m]=1;q.push(m)}}
+if(lo<=3)lo=0;for(const k of q){elev[k]=lo;elevMiss[k]=0}}
+for(let k=0;k<T*T;k++)left+=elevMiss[k];if(!left)elevMiss=null}
+// Elevation: skip downloading when your data covers the whole area (so it works with no connection), else fill in over the
+// download. Gaps inside your files are filled from the download too; if that can't be had they are marked as no data, never sea level.
+{const lt0=loadTerrain;loadTerrain=async function(){impUsed.dem=0;elevMiss=null;
+if(!impList().some(f=>f.kind==='dem')){if(!MYDATA)return lt0();terrainReady=false;throw new Error('"Use only my data" is on, but no elevation file has been imported. Import one in Data › Your own map data, or turn the switch off.')}
+const full=await impCovers('dem');let hit;
+if(full||MYDATA){terrainReady=false;elev.fill(0);hit=await impFill('dem');if(!impFrac(hit)&&MYDATA)throw new Error('none of your elevation files covers this area, and "Use only my data" is on');impClose(hit,elev);
+if(impFrac(hit)<1){let got=false;if(!MYDATA)try{await lt0();got=true}catch(e){}
+if(got)hit=await impFill('dem');else{elev.fill(0);hit=await impFill('dem');impClose(hit,elev);if(!impFrac(hit))throw new Error('your elevation files hold no heights for this area');elevMiss=impFar(hit,elev)}}}
+else{await lt0();hit=await impFill('dem')}
+impUsed.dem=impFrac(hit);for(let k=0;k<T*T;k++)clut[k]=elev[k]<=0?3:0;terrainReady=true;terrainChanged()}}
 // Clutter: the same, into the land-cover grid the planner already uses.
-{const lc0=loadLandCover;loadLandCover=async function(){impUsed.clut=0;if(!impList().some(f=>f.kind==='clut'))return lc0();const full=await impCovers('clut');if(!full)await lc0();
-if(!lcArr){lcArr=new Uint8Array(T*T).fill(30)}impUsed.clut=await impFill('clut');if(!impUsed.clut)return;const was=full?'':lcSrc;lcState='ok';lcSrc=was?was+' and your data':'your data';
-const cnt=[0,0,0,0,0];for(let k=0;k<T*T;k++)cnt[WCMAP[lcArr[k]]]++;$('lcmsg').textContent=`Land cover from your data${was?` (${Math.round(100*impUsed.clut)}% of the area, the rest from ${was})`:''}: ${(100*cnt[1]/(T*T)).toFixed(0)}% woods, ${(100*cnt[2]/(T*T)).toFixed(0)}% built-up, ${(100*cnt[4]/(T*T)).toFixed(0)}% shrubland, ${(100*cnt[3]/(T*T)).toFixed(0)}% water.`}}
-{const tc0=terrainChanged;terrainChanged=function(...a){const r=tc0.apply(this,a);if(impUsed.dem)$('terrnote').textContent+=` Elevation from your data${impUsed.dem<.999?` (${Math.round(100*impUsed.dem)}% of the area)`:''}.`;return r}}
-function impElevNote(){return impUsed.dem?(impUsed.dem<.999?'Elevation: your data and AWS Terrain Tiles':'Elevation: your data'):''}
+{const lc0=loadLandCover;loadLandCover=async function(){impUsed.clut=0;const any=impList().some(f=>f.kind==='clut'),none=()=>{lcArr=null;lcState='failed';lcSrc='';$('lcmsg').textContent=`"Use only my data" is on and ${any?'none of your clutter files covers this area':'no clutter file has been imported'}, so all ground is treated as open. Pick a fixed clutter type in Settings if you know the area.`};
+if(!any)return MYDATA?none():lc0();const blank=()=>{lcArr=new Uint8Array(T*T).fill(30)};let was='',f=0;
+if(MYDATA||await impCovers('clut')){blank();f=impFrac(await impFill('clut'))}
+if(f<.999&&!MYDATA){await lc0();if(lcArr)was=lcSrc;else blank();f=impFrac(await impFill('clut'))}
+if(!f)return MYDATA?none():was?undefined:lc0();impUsed.clut=f;lcState='ok';lcSrc=was?was+' and your data':'your data';
+const cnt=[0,0,0,0,0];for(let k=0;k<T*T;k++)cnt[WCMAP[lcArr[k]]]++;const gap=f<.999?` (${Math.round(100*f)}% of the area, the rest ${was?'from '+was:'has no data and is treated as open ground'})`:'';$('lcmsg').textContent=`Land cover from your data${gap}: ${(100*cnt[1]/(T*T)).toFixed(0)}% woods, ${(100*cnt[2]/(T*T)).toFixed(0)}% built-up, ${(100*cnt[4]/(T*T)).toFixed(0)}% shrubland, ${(100*cnt[3]/(T*T)).toFixed(0)}% water.`}}
+{const fc0=fillClutter;fillClutter=function(...a){impWater();return fc0.apply(this,a)}}
+{const tc0=terrainChanged;terrainChanged=function(...a){missMake();impLayerFix();const r=tc0.apply(this,a);if(impUsed.dem)$('terrnote').textContent+=` Elevation from your data${impUsed.dem<.999?` (${Math.round(100*impUsed.dem)}% of the area)`:''}.`;if(elevMiss)$('terrnote').textContent+=` No height data for ${missPc()} of the area (hatched).`;return r}}
+function impElevNote(){return impUsed.dem?(impUsed.dem<.999&&!elevMiss&&!MYDATA?'Elevation: your data and AWS Terrain Tiles':'Elevation: your data'):''}
 
 /* ---------- your map as a base map ---------- */
 LAYERS.imp={n:'Your map (imported)',url:(z,x,y)=>`imp:${z}/${x}/${y}`,max:17,att:'Map: your imported data'};
 const impTiles=new Map(),impQ=[];let impBusy=false,impRAF=0;
 // The base-map list shows "Your map" only when a map has been imported; its deepest zoom follows the finest sheet.
+// With "Use only my data", an online base map (from a plan, say) gives way to your map, or to terrain shading.
+function impLayerFix(){if(!layerOk(set.layer)){set.layer=impList().some(f=>f.kind==='map')?'imp':'shade';if($('layer'))$('layer').value=set.layer}}
 function impLayers(){const maps=impList().filter(f=>f.kind==='map');if(maps.length){const r=Math.min(...maps.map(f=>f.res));LAYERS.imp.max=Math.max(8,Math.min(19,Math.round(Math.log2(156543.03*Math.cos(AO.lat*DEG)/r))+1))}
-if(!maps.length&&set.layer==='imp'){set.layer='topo';save()}const s=$('layer');if(!s)return;s.innerHTML=Object.entries(LAYERS).filter(([k])=>k!=='imp'||maps.length).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');s.value=set.layer}
+if(!maps.length&&set.layer==='imp'){set.layer=MYDATA?'shade':'topo';save()}impLayerFix();const s=$('layer');if(!s)return;s.innerHTML=Object.entries(LAYERS).filter(([k])=>layerOk(k)&&(k!=='imp'||maps.length)).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');s.value=set.layer}
 // A map tile for the canvas, drawn from your sheets (transparent where they don't cover). Kept in a small cache.
 function impTile(url){let t=impTiles.get(url);if(t){impTiles.delete(url);impTiles.set(url,t);return t}
 const c=document.createElement('canvas');c.width=c.height=256;t={img:c,ok:false,bad:false};impTiles.set(url,t);while(impTiles.size>300){const k=impTiles.keys().next().value;impTiles.get(k).img.width=0;impTiles.delete(k)}
@@ -82,7 +106,7 @@ const sx=(NX[q]*(1-u)+NX[q+1]*u)*(1-v)+(NX[q+M]*(1-u)+NX[q+M+1]*u)*v,sy=(NY[q]*(
 const k=Math.floor(sy/L.th)*L.across+Math.floor(sx/L.tw);let gp=groups.get(k);if(!gp)groups.set(k,gp=[]);gp.push(j*256+i,sx,sy)}}
 for(const[k,gp]of groups){const s=await gtTileRGBA(g,L,k);if(!s.rgba)continue;const ox=(k%L.across)*L.tw,oy=Math.floor(k/L.across)*L.th;
 for(let p=0;p<gp.length;p+=3){const c=Math.min(s.w-1,Math.floor(gp[p+1]-ox)),r=Math.min(s.h-1,Math.floor(gp[p+2]-oy)),si=(r*s.w+c)*4,di=gp[p]*4;if(s.rgba[si+3]<8)continue;D[di]=s.rgba[si];D[di+1]=s.rgba[si+1];D[di+2]=s.rgba[si+2];D[di+3]=255}}}
-cx2.putImageData(img,0,0);t.ok=true;if(!impRAF)impRAF=requestAnimationFrame(()=>{impRAF=0;draw()})}
+cx2.putImageData(img,0,0);t.ok=true;if(!impRAF)impRAF=requestAnimationFrame(()=>{impRAF=0;draw();if(bv.on)bDraw()})}
 
 /* ---------- Area › Your own map data ---------- */
 const impMB=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?Math.round(b/1e6)+' MB':Math.max(1,Math.round(b/1e3))+' kB';
@@ -103,5 +127,8 @@ $('implist').addEventListener('click',e=>{const c=e.target.closest('[data-ic]'),
 else if(r){if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Tap again to remove';setTimeout(()=>{if(r.isConnected){delete r.dataset.sure;r.textContent='Remove'}},4000);return}impRemove(r.dataset.ir)}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='data')impRender()});
 // A plan saved with "Your map" opened on a laptop without the map falls back to the topographic map.
-{const ap0=apply;apply=function(...a){const r=ap0.apply(this,a);if(set.layer==='imp'&&!impList().some(f=>f.kind==='map'))set.layer='topo';return r}}
+{const ap0=apply;apply=function(...a){const r=ap0.apply(this,a);if(set.layer==='imp'&&!impList().some(f=>f.kind==='map'))set.layer='topo';impLayerFix();return r}}
+// The switch. Turning it on takes effect at once; turning it off reloads the page, because the browser's block can't be lifted.
+$('mydata').checked=MYDATA;$('mydata').addEventListener('change',e=>{myDataSet(e.target.checked);if(!e.target.checked){save();$('impmsg').textContent='Turning online data back on…';location.reload();return}
+tiles.clear();btiles.clear();ipbOsmCache.clear();impLayers();save();hdrRender();areasRender();$('impmsg').textContent='';impReload()});
 impLayers();impRender();

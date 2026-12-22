@@ -22,7 +22,7 @@ if(see)wv+=d;if(d>=dMin&&d<=IPB_R){tot++;if(see)vis++}if(aG>mA)mA=aG}return{vis,
 async function ipbRun(){if(!terrainReady||ipbBusy)return;ipbBusy=Date.now();const tok=ipbBusy;ipbTried=ipbSig();const[x0,y0,x1,y1]=ipbBox(),size=Math.max(x1-x0,y1-y0),step=Math.max(CS,size/90),nx=Math.max(1,Math.ceil((x1-x0)/step)),ny=Math.max(1,Math.ceil((y1-y0)/step));
 const f=(BANDS[ipb.band]||BANDS.vhf).f,lam=299.792458/f,kR=(+set.k||4/3)*6371e3,h=ipb.mast,tb=ipbBearing(),N=nx*ny,full=(()=>{const st=Math.max(CS,250);let w=0;for(let d=st;d<=IPB_RC;d+=st)w+=d;return IPB_RAYS*w})(),V=new Float32Array(N).fill(-1),C=new Float32Array(N).fill(-1),PX=new Float32Array(N),PY=new Float32Array(N),S=new Float32Array(N).fill(-1),HZ=new Float32Array(N);
 for(let j=0;j<ny;j++){if(j%4===0){showStatus(`EM IPB: reading the ground… ${Math.round(100*j/ny)}%`);await new Promise(r=>setTimeout(r));if(ipbBusy!==tok)return}
-for(let i=0;i<nx;i++){const cx0=x0+(i+.5)*step,cy0=y0+(j+.5)*step;if(!ipbIn(cx0,cy0))continue;
+for(let i=0;i<nx;i++){const cx0=x0+(i+.5)*step,cy0=y0+(j+.5)*step;if(!ipbIn(cx0,cy0)||missAt(cx0,cy0))continue;
 // Look from the highest point in the square, where a mast would actually go (a 4 x 4 search).
 let x=cx0,y=cy0,zb=-1e9;const sub=step>=2*CS?4:1;for(let a=0;a<sub;a++)for(let b=0;b<sub;b++){const qx=x0+(i+(a+.5)/sub)*step,qy=y0+(j+(b+.5)/sub)*step;if(!ipbIn(qx,qy))continue;const z=el(qx,qy);if(z>zb){zb=z;x=qx;y=qy}}PX[j*nx+i]=x;PY[j*nx+i]=y;let v=0,t=0,w=0;for(let k=0;k<IPB_RAYS;k++){const r=ipbRay(x,y,h,k*360/IPB_RAYS,0,lam,kR);v+=r.vis;t+=r.tot;w+=r.wv}V[j*nx+i]=t?v/t:0;C[j*nx+i]=w/full;
 if(tb!==null){let hid=0,tt=0,mA=-1e9;for(const o of[-20,0,20]){const r=ipbRay(x,y,h,tb+o,3000,lam,kR);hid+=r.tot-r.vis;tt+=r.tot;mA=Math.max(mA,r.mA)}S[j*nx+i]=tt?hid/tt:0;HZ[j*nx+i]=Math.atan(mA)*180/Math.PI}}}
@@ -52,7 +52,7 @@ function ipbLC(){return +set.clut<0&&lcState==='ok'}
 const ipbNk=t=>{const[la,lo]=xy2ll(t.x,t.y);return la.toFixed(2)+','+lo.toFixed(2)};
 // Names any built-up areas still unnamed (OpenStreetMap places off, or none near) with Nominatim, one request a second as it asks.
 // Only town positions are sent. Asks at town level and never uses council or district names.
-async function ipbNameTowns(R){for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
+async function ipbNameTowns(R){if(MYDATA)return;for(const t of R.towns){if(t.name)continue;const k=ipbNk(t);if(ipbNames.has(k)){t.name=ipbNames.get(k);continue}
 try{const[la,lo]=xy2ll(t.x,t.y),r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat=${la.toFixed(4)}&lon=${lo.toFixed(4)}`);const a=(await r.json()).address||{};t.name=String(a.town||a.city||a.village||a.suburb||a.hamlet||'').slice(0,40);ipbNames.set(k,t.name)}catch(e){return}
 if(ipbRes!==R)return;ipbPanel();draw();await new Promise(r=>setTimeout(r,1100))}}
 const townName=(t,i)=>t.name||`Built-up ${i+1}`;
@@ -134,7 +134,7 @@ function ipbPlaceName(t,pc){const r=Math.max(2000,600*Math.sqrt(t.km2)+1500);let
 function ipbOsmNames(R){const o=R&&R.osm;if(!o||o.st!=='ok'||!o.pc)return;for(const t of R.towns||[]){const n=ipbPlaceName(t,o.pc);if(n){t.name=n;t.nm='osm';ipbNames.set(ipbNk(t),n)}}}
 const ipbOsmCache=new Map(),IPB_OSMC={tx:'#534ab7',bc:'#26215c',rd:'#993c1d',af:'#185fa5',pl:'#a32d2d'};
 const ipbOsmKey=()=>{const[x0,y0,x1,y1]=ipbBox();return[aoSig(),x0,y0,x1,y1].map(v=>typeof v==='number'?Math.round(v):v).join('|')};
-async function ipbOsmLoad(R){if(!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbOsmNames(R);ipbPanel();draw();return}
+async function ipbOsmLoad(R){if(MYDATA||!ipb.osm||!R||R.osm&&R.osm.st!=='fail')return;const key=ipbOsmKey();if(ipbOsmCache.has(key)){R.osm=ipbOsmCache.get(key);ipbOsmNames(R);ipbPanel();draw();return}
 R.osm={st:'loading'};ipbPanel();const[x0,y0,x1,y1]=ipbBox(),c=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x,y])=>xy2ll(x,y)),bb=[Math.min(...c.map(q=>q[0])),Math.min(...c.map(q=>q[1])),Math.max(...c.map(q=>q[0])),Math.max(...c.map(q=>q[1]))].map(v=>v.toFixed(4)).join(',');
 let j,saved=null;const la=c.map(q=>q[0]),lo=c.map(q=>q[1]),box=[Math.min(...la),Math.min(...lo),Math.max(...la),Math.max(...lo)];
 // With no connection, or if OpenStreetMap doesn't answer, use a downloaded offline area that covers the analysis box.
@@ -161,6 +161,7 @@ function ipbOsmLabels(R,z){const o=R.osm;if(!o||o.st!=='ok')return;const disc=(x
 for(const r of o.rd)disc(r.x,r.y,IPB_OSMC.rd,'R');for(const a of o.af){disc(a.x,a.y,IPB_OSMC.af,'A');tagBox({x:a.x,y:a.y-16*z/VS,c:IPB_OSMC.af,mid:1,t:[a.name]},z)}
 for(const b of o.bc.slice(0,5))if(b.name)tagBox({x:b.x,y:b.y-20*z/VS,c:IPB_OSMC.bc,mid:1,t:[b.name]},z)}
 function ipbOsmHtml(R){if(!ipb.osm)return'';const o=R.osm,h='<h3>Civilian infrastructure (OpenStreetMap)</h3>';
+if(MYDATA)return h+'<p class="note"><b>No data.</b> "Use only my data" is on, so masts, power lines, airfields, radars and town names were not looked up. This does not mean there are none.</p>';
 if(!o||o.st==='loading')return h+'<p class="note">Loading from OpenStreetMap…</p>';
 if(o.st==='fail')return h+`<p class="note">Couldn't reach OpenStreetMap (${esc(o.err)}). <button class="btn" id="ipbosmre">Try again</button></p>`;
 const li=(a,f)=>a.map(f).join('');
