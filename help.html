@@ -597,6 +597,17 @@
 <li>Tap <strong>Draw route on map</strong>, tap waypoints in order, then <strong>Done drawing</strong>. <strong>Clear route</strong> removes them.</li>
 </ol>
 <p>The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use <strong>Rebro</strong> to find a relay site or plan a step-up.</p>
+<h3 id="h-timings-and-playback">Timings and playback</h3>
+<p><strong>Playback</strong> shows the stations moving between phases over time, so you can see who is moving when.</p>
+<ul>
+<li><strong>Phase start times:</strong> type a date-time group (DTG) in <strong>Starts</strong> above the map, for example <code>230600Z DEC 26</code>. You can also type just <code>0600Z</code>, or <code>07:30</code> in the zone set in Settings. A phase with no start time starts an hour after the one before.</li>
+<li><strong>Move times:</strong> open a station in the phase it moves into. <strong>Move into this phase</strong> shows its route length and arrival time. Set <strong>Depart</strong> (it can be before the phase starts), and either <strong>Arrive</strong> or an <strong>Average speed</strong> in mph or km/h. With neither, it uses the default speed in Settings (40 mph).</li>
+<li><strong>Halts:</strong> each waypoint on the route can be a halt, either for a number of minutes or until a leave time. Add waypoints with <strong>Analyse → Route</strong> first.</li>
+<li><strong>Antenna on the move:</strong> tick <strong>Different antenna on the move</strong> on a radio to give it a height and gain for when it is moving. Halts can then be set to <strong>Mast up</strong>, and the station takes the mast set-up time (Settings) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.</li>
+<li><strong>Playing it:</strong> tap <strong>Playback</strong> below the map. Drag the time slider, or tap play and choose a speed. Each station has a row showing when it moves, halts and puts its mast up. The list underneath shows early departures and moves still running when the next phase starts. Tap one to jump to it. While playback is open, the map can be panned and zoomed, but tapping it doesn't change the plan.</li>
+<li><strong>Time zone:</strong> Settings › <strong>Time zone suffix</strong> chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.</li>
+</ul>
+<p>Link colours and a comms gap report during playback are not included yet.</p>
 <h2 id="h-reading-the-results">Reading the results</h2>
 <p>Every prediction comes down to one number, the <strong>margin</strong>: the predicted received level minus the receiver's sensitivity, in dB. The planner turns the margin into a <strong>probability of success</strong>, and the colours show that probability.</p>
 <p><strong>Why a probability.</strong> The prediction is a median. The real signal varies from place to place around it because of small hills, trees and buildings the terrain data cannot see. That variation follows a bell curve in dB with a spread σ (sigma). So:</p>

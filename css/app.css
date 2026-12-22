@@ -281,3 +281,22 @@ body.mob #lycard,body.mob #olcard{top:auto;right:74px;bottom:calc(var(--navh) + 
 .help .gsflash{animation:gsflash 2s ease-out}@keyframes gsflash{0%,40%{background:color-mix(in srgb,var(--acc,#e8a317) 30%,transparent)}100%{background:transparent}}
 body.mob .help .gsbox{top:-6px;padding-top:6px}
 .itmset[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#pbbar{position:absolute;z-index:5;left:10px;right:10px;bottom:56px;max-height:48%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+#pbbar[hidden]{display:none}
+.pbtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pbtop .mvx{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--mute)}
+.pbt{font:600 15px ui-monospace,Consolas,monospace}.pbphase{color:var(--mute)}.pbxl{display:flex;align-items:center;gap:4px;font-size:12px}.pbxl select{width:auto;min-height:28px;margin:0}
+#pbslide{width:100%;margin:6px 0 0}
+.pbaxis{position:relative;height:16px;font-size:11px;color:var(--mute);margin-left:98px}.pbaxis span{position:absolute;white-space:nowrap}.pbaxis span:first-child{left:0}.pbaxis span:last-child{right:0}
+.pbrows{display:grid;grid-template-columns:90px 1fr;gap:4px 8px;margin-top:4px;align-items:center}
+.pbname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.pbtrack{position:relative;height:12px;background:var(--chip);border-radius:3px;cursor:pointer}
+.pbseg{position:absolute;top:0;height:12px;border-radius:3px;display:inline-block}.pbseg.move{background:var(--acc)}.pbseg.halt{background:var(--mute)}.pbseg.setup{background:repeating-linear-gradient(45deg,var(--mute) 0 3px,transparent 3px 6px)}
+.pbph{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mute);opacity:.6}
+.pbcur{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red);pointer-events:none}
+.pbkey .pbseg{position:static;width:14px;height:10px;vertical-align:middle;margin:0 2px 0 8px}.pbkey .pbseg:first-child{margin-left:0}
+.pbnotes{display:grid;gap:2px;margin-top:6px}.pbnote{text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:12px;padding:2px 0;cursor:pointer}.pbnote:hover{text-decoration:underline}
+.pbwarn{color:var(--red)!important}
+.pbmove{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.pbmove h4{margin:10px 0 4px;font-size:13px}
+.pbhalt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:12.5px}.pbhalt span{flex:1 1 160px}.pbhalt select,.pbhalt input{width:auto;min-height:30px;margin:0}.pbhalt input{max-width:150px}
+.pbom{grid-column:1/-1}
