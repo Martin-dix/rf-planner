@@ -395,6 +395,19 @@ Tap **Add relay node here** to build it: a trunk node with two trunk radios at t
 
 The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use **Rebro** to find a relay site or plan a step-up.
 
+### Timings and playback
+
+**Playback** shows the stations moving between phases over time, so you can see who is moving when.
+
+- **Phase start times:** type a date-time group (DTG) in **Starts** above the map, for example `230600Z DEC 26`. You can also type just `0600Z`, or `07:30` in the zone set in Settings. A phase with no start time starts an hour after the one before.
+- **Move times:** open a station in the phase it moves into. **Move into this phase** shows its route length and arrival time. Set **Depart** (it can be before the phase starts), and either **Arrive** or an **Average speed** in mph or km/h. With neither, it uses the default speed in Settings (40 mph).
+- **Halts:** each waypoint on the route can be a halt, either for a number of minutes or until a leave time. Add waypoints with **Analyse → Route** first.
+- **Antenna on the move:** tick **Different antenna on the move** on a radio to give it a height and gain for when it is moving. Halts can then be set to **Mast up**, and the station takes the mast set-up time (Settings) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.
+- **Playing it:** tap **Playback** below the map. Drag the time slider, or tap play and choose a speed. Each station has a row showing when it moves, halts and puts its mast up. The list underneath shows early departures and moves still running when the next phase starts. Tap one to jump to it. While playback is open, the map can be panned and zoomed, but tapping it doesn't change the plan.
+- **Time zone:** Settings › **Time zone suffix** chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.
+
+Link colours and a comms gap report during playback are not included yet.
+
 ## Reading the results
 
 Every prediction comes down to one number, the **margin**: the predicted received level minus the receiver's sensitivity, in dB. The planner turns the margin into a **probability of success**, and the colours show that probability.

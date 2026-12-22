@@ -18,6 +18,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/workers.js` | Web Worker pool that computes coverage in parallel. |
 | `js/mydata.js` | "Use only my data": blocks every request outside the site. Also marks ground with no height data. |
 | `js/heights.js` | Object heights (buildings and trees) from your surface (DSM) or object-height files. Used by EM IPB where they cover the area. |
+| `js/playback.js` | Phase start times, station move times, speeds and halts, antennas on the move, and the playback timeline. |
 | `js/featread.js` | Reads GeoPackage (with a small SQLite reader), GeoJSON and Shapefile. No libraries. |
 | `js/features.js` | Imported feature data and folder import: what each layer is used as, and its links to EM IPB and place search. |
 | `js/geo.js` | Area projection, OS National Grid, UTM/MGRS, grid references, base maps. |
