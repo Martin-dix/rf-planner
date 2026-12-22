@@ -55,3 +55,11 @@ test('a building or tree on the path adds loss when measured heights are on, and
   p.OBJ = null;
   assert.equal(p.ploss(ax, ay, 10, bx, by, 10, 150, 4 / 3, null), base);
 });
+
+test('a height file named as a surface model starts as Surface, other height files as Elevation', () => {
+  const p = loadPlanner(F);
+  assert.equal(p.impKindFor('dem', 'Area_DSM_1m.tif'), 'surf');
+  assert.equal(p.impKindFor('dem', 'lidar-surface.tif'), 'surf');
+  assert.equal(p.impKindFor('dem', 'Area_DTM_1m.tif'), 'dem');
+  assert.equal(p.impKindFor('clut', 'dsm_clutter.tif'), 'clut');
+});
