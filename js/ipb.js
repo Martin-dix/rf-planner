@@ -16,8 +16,10 @@ const ipbBearing=()=>ipb.thr==='none'?null:IPB_DIR[ipb.thr];
 // vis/tot count points out to 25 km (in the area); wv is the area those seen out to 40 km stand for (each weighted by its distance).
 // Obstruction heights (m) of land cover when woods and buildings are included: open, woods, built-up, water, shrub.
 const IPB_CH=[0,15,12,0,3];
+// Obstruction height (m) at a point: your measured object height where it covers the area (under 2 m counts as none), else the fixed guess for its land cover.
+function ipbOb(px,py){const oh=typeof ohAt==='function'?ohAt(px,py):null;if(oh!=null)return oh>2?oh:0;return IPB_CH[ct(px,py)]}
 function ipbRay(x,y,h,b,dMin,lam,kR){const CH=ipb.clut?IPB_CH:null;const dx=Math.sin(b*Math.PI/180),dy=-Math.cos(b*Math.PI/180),z0=el(x,y)+h,st=Math.max(CS,250),rx=+set.rxh||2;let mA=-1e9,vis=0,tot=0,wv=0;
-for(let d=st;d<=IPB_RC;d+=st){const px=x+dx*d,py=y+dy*d;if(px<0||py<0||px>AREA||py>AREA)break;const g=el(px,py)-d*d/(2*kR),aG=(g+(CH?CH[ct(px,py)]:0)-z0)/d,aT=(g+rx-z0)/d,see=aT>=mA-Math.min(.05*Math.sqrt(lam*d),5)/d;
+for(let d=st;d<=IPB_RC;d+=st){const px=x+dx*d,py=y+dy*d;if(px<0||py<0||px>AREA||py>AREA)break;const g=el(px,py)-d*d/(2*kR),aG=(g+(CH?ipbOb(px,py):0)-z0)/d,aT=(g+rx-z0)/d,see=aT>=mA-Math.min(.05*Math.sqrt(lam*d),5)/d;
 if(see)wv+=d;if(d>=dMin&&d<=IPB_R){tot++;if(see)vis++}if(aG>mA)mA=aG}return{vis,tot,mA,wv}}
 async function ipbRun(){if(!terrainReady||ipbBusy)return;ipbBusy=Date.now();const tok=ipbBusy;ipbTried=ipbSig();const[x0,y0,x1,y1]=ipbBox(),size=Math.max(x1-x0,y1-y0),step=Math.max(CS,size/90),nx=Math.max(1,Math.ceil((x1-x0)/step)),ny=Math.max(1,Math.ceil((y1-y0)/step));
 const f=(BANDS[ipb.band]||BANDS.vhf).f,lam=299.792458/f,kR=(+set.k||4/3)*6371e3,h=ipb.mast,tb=ipbBearing(),N=nx*ny,full=(()=>{const st=Math.max(CS,250);let w=0;for(let d=st;d<=IPB_RC;d+=st)w+=d;return IPB_RAYS*w})(),V=new Float32Array(N).fill(-1),C=new Float32Array(N).fill(-1),PX=new Float32Array(N),PY=new Float32Array(N),S=new Float32Array(N).fill(-1),HZ=new Float32Array(N);
@@ -46,7 +48,7 @@ const c=document.createElement('canvas');c.width=nx;c.height=ny;const g=c.getCon
 const n=k=>[...cls].filter(v=>v===k).length*step*step/1e6;
 ipbRes={x0,y0,step,nx,ny,V,C,cls,U,sites,areas,towns,tb,km:{c:n(1),s:n(2),d:n(3),u:U.reduce((s,v)=>s+v,0)*step*step/1e6,all:vals.length*step*step/1e6},sig:ipbSig()};ipbImg=c;ipbBusy=0;ipb.ran=true;ipb.ao=aoSig();save();
 showStatus(`EM IPB done: ${sites.length} commanding site${sites.length===1?'':'s'}, ${areas.length} ${tb!==null?'screened':'low-signature'} area${areas.length===1?'':'s'}.`);ipbPanel();draw();const R0=ipbRes;ipbOsmLoad(R0).finally(()=>ipbNameTowns(R0))}
-const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut||ipbLC()?clutSig():0]);
+const ipbSig=()=>JSON.stringify([ipb.shape,ipb.thr,ipb.band,ipb.mast,aoSig(),+set.rxh,+set.k,ipb.clut,ipb.clut||ipbLC()?clutSig():0,typeof ohVer==='number'?ohVer:0]);
 // Real land cover is loaded (built-up ground can only be found from that).
 function ipbLC(){return +set.clut<0&&lcState==='ok'}
 const ipbNk=t=>{const[la,lo]=xy2ll(t.x,t.y);return la.toFixed(2)+','+lo.toFixed(2)};
@@ -121,7 +123,7 @@ const poly=s?`<Placemark><name>EM IPB analysis area</name><Style><LineStyle><col
 return `<Folder><name>EM IPB</name><description>${kx(`${shapeText()}, ${BANDS[ipb.band].n}, ${ipb.mast} m mast, threat ${ipb.thr}. ${ipbClutTxt()}.`)}</description>${poly}${R.sites.map((x,i)=>pt(x.x,x.y,`Commanding ${i+1}`,`${gr(x.x,x.y)}, ${x.z.toFixed(0)} m, sees ${Math.round(100*x.v)}% out to 40 km`)).join('')}${R.areas.map((a,i)=>pt(a.x,a.y,`${tN?'Screened':'Low signature'} ${'ABCDE'[i]}`,`${gr(a.x,a.y)}, ${ipbKm(a.km2)} km²`)).join('')}${(R.towns||[]).map((t,i)=>pt(t.x,t.y,`Built-up: ${townName(t,i)}`,`${gr(t.x,t.y)}, ${ipbKm(t.km2)} km², busy EM environment`)).join('')}${ipb.osm?ipbOsmKml(R,pt):''}</Folder>`}
 
 // How woods and buildings were counted, for notes, the summary and the KMZ.
-function ipbClutTxt(){return !ipb.clut?'Terrain only: woods and buildings not counted':(+set.clut<0&&lcState!=='ok')?'Terrain only: land cover was not loaded':'Woods (15 m), built-up areas (12 m) and shrubland (3 m) count as solid obstructions'}
+function ipbClutTxt(){return !ipb.clut?'Terrain only: woods and buildings not counted':(+set.clut<0&&lcState!=='ok')?'Terrain only: land cover was not loaded':(typeof ohH!=='undefined'&&ohH?'Your measured heights of buildings and trees where they cover the area; elsewhere ':'')+'Woods (15 m), built-up areas (12 m) and shrubland (3 m) count as solid obstructions'}
 
 // ---------- civilian infrastructure from OpenStreetMap ----------
 // Transmitter masts (phone and other comms), broadcast sites, radar sites, airfields and high-voltage power lines (100 kV and up).

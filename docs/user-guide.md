@@ -121,10 +121,13 @@ If you have elevation, clutter, maps or feature data (for example from a militar
 - **What each file is:** the planner works this out and shows it under **Use as**, which you can change:
   - **Elevation:** heights in metres. Where it covers the area, it replaces the downloaded terrain. If it covers the whole area with no gaps, no terrain is downloaded, so it works with no connection. Gaps inside a file are filled from the downloaded terrain.
   - **Clutter:** land-cover classes. Tap **Match classes** and choose what each value in the file means (open ground, woods, built-up, water or shrubland). ESA WorldCover and CORINE codes are matched automatically, but check them. Clutter replaces the downloaded land cover where it covers.
+  - **Surface (DSM, with buildings and trees):** heights of everything on the ground. The planner takes the elevation in use from underneath it, so the difference is the height of each object. Use this with the bare-ground elevation (a DTM) for the same area.
+  - **Object heights (buildings and trees):** a file that already holds the height of each object above the ground.
   - **Map:** a picture such as a 1:50 000 sheet. It appears as **Your map (imported)** in the base-map list, and the planner switches to it when you import one that covers the area. Where your sheets don't cover, the terrain shading shows instead.
   - **Not used:** keeps the file but ignores it.
 - **The list** shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".
 - **Where several files overlap,** the finer one wins.
+- **Object heights in EM IPB:** where your surface or object-height files cover the area, EM IPB uses the measured heights of buildings and trees instead of its fixed guesses (woods 15 m, built-up 12 m, shrubland 3 m). Objects under 2 m count as none. Where they don't cover, the fixed guesses are used, and the EM IPB notes say which was used. The path models don't use object heights yet.
 
 **Feature data: masts, power lines, airfields, radars and place names.** The same buttons read vector files, so EM IPB and place search can use your geographic team's data in place of OpenStreetMap.
 
