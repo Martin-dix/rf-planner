@@ -391,7 +391,7 @@ Tap **Add relay node here** to build it: a trunk node with two trunk radios at t
 
 1. Select the phase the station is moving into, and move the station to where it ends up.
 2. In **Analyse → Route**, choose the moving station and who it must keep comms with (its Reports to HQ by default).
-3. Tap **Draw route on map**, tap waypoints in order, then **Done drawing**. **Clear route** removes them.
+3. Tap **Draw route on map**, tap waypoints in order, then **Done drawing**. While drawing, drag to move the map; only a tap adds a waypoint. **Remove last waypoint** takes off the most recent one, and **Clear route** removes them all.
 
 The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use **Rebro** to find a relay site or plan a step-up.
 
