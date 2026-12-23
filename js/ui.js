@@ -13,9 +13,9 @@ function retryTerrain(){terrErr='';analyse();loadAll().then(()=>{renderList();an
 let anMode='cov';
 function renderModes(){if(mode==='tlink'&&$('ctl').parentNode===$('p-an'))mode=MODES[anMode]&&anMode!=='tlink'?anMode:'cov';$('modes').innerHTML=Object.entries(MODES).filter(([k])=>k!=='tlink').map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
 document.addEventListener('click',e=>{if(e.target.closest('#retryterr'))retryTerrain()});
-$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=anMode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='route'&&mode!=='route')delete pick.rsUser;mode=anMode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
-if(t.dataset.pk){pick[t.dataset.pk]=t.dataset.pk==='net'||t.dataset.pk==='nnet'?t.value:+t.value;save();analyse()}
+if(t.dataset.pk){if(t.dataset.pk==='rs')pick.rsUser=1;pick[t.dataset.pk]=t.dataset.pk==='net'||t.dataset.pk==='nnet'?t.value:+t.value;save();analyse()}
 else if(t.dataset.req){const H=byId(pick.h);if(H){const{sel}=siteCand(H),id=+t.dataset.req,ns=new Set(sel);t.checked?ns.add(id):ns.delete(id);pick.req=pick.req||{};pick.req[H.id]=[...ns];save();analyse()}}
 else if(t.id==='netview'){set.netView=t.value;save();analyse()}
 else if(t.id==='reachsel'){set.reach=t.value;save();analyse()}
@@ -150,7 +150,7 @@ if(ipbTool){ipbDown(x,y);return}
 if(dupSt){const o=byId(dupSt);dupSt=null;if(o){const c=dupStation(o,x,y);aimAll();save();stOpen(c.id);analyse()}else renderList();showStatus('Ready');return}
 if(addRole){const n=st.filter(s=>s.role===addRole).length+1,s=newSite(addRole,(addRole==='unit'?'Unit ':ROLES[addRole].n+' ')+n,x,y);addRole=null;$('addbtn').textContent='Add, then tap map';save();stOpen(s.id);analyse();return}
 if(siteEdit&&mode==='site'){const H=byId(pick.h);if(H){const[a,o]=xy2ll(x,y);pick.sa=pick.sa||{};pick.sa[H.id]={lat:a,lon:o,r:Math.min(50,Math.max(.5,+($('sarad')||{}).value||set.saR||5))};zoomTo(x,y,pick.sa[H.id].r*1000);siteEdit=false;save();analyse()}return}
-if(routeEdit&&mode==='route'){const s=byId(pick.rs);if(s){(s.route[ph]=s.route[ph]||[]).push([x,y]);save();analyse()}return}
+if(routeEdit&&mode==='route'){pan={p:cpos(e),vx:VX,vy:VY,moved:false,rt:true};return}
 if(mt.tool&&mt.tool!=='goto'){const p=cpos(e);pan={p,vx:VX,vy:VY,moved:false,tool:true};return}
 const rad=22*(W/cv.clientWidth)/VS;let hit=null,bd=1e9;for(const s of st){if(s.off||ipb.show==='ipb')continue;const oy=((typeof milOff==='function'&&milOff(s))||(s.role==='trunk'&&!(typeof milOn==='function'&&milOn())?14:0))*(W/cv.clientWidth)/VS,d=Math.min(Math.hypot(s.x-x,s.y-y),Math.hypot(s.x-x,s.y-oy-y));if(d<rad&&d<bd){bd=d;hit=s}}
 // Stations only move on purpose: a tap opens the move card; dragging moves a station only after "Drag on map" is chosen.
@@ -163,7 +163,8 @@ if(drag){const[x,y]=evm(e);drag.s.x=x;drag.s.y=y;drag.moved=true;aimAll();draw()
 if(pan){const p=cpos(e),dx=p[0]-pan.p[0],dy=p[1]-pan.p[1];if(Math.hypot(dx,dy)>6*(W/cv.clientWidth)){pan.moved=true;clearTimeout(pan.hold)}if(pan.moved){VX=pan.vx-dx/VS;VY=pan.vy-dy/VS;clampView();draw()}}});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(ipbTmp){ipbUp();return}
 if(drag){const d=drag;drag=null;if(d.moved)mvDone(d.s,d.o);else showStatus('Ready')}
-if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'&&!pan.pb){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{if(typeof olTap==='function'&&olTap(q[0],q[1]))probe=null;else probe=q;showProbe();draw()}}pan=null}};
+if(pan){clearTimeout(pan.hold);if(!pan.moved&&e.type==='pointerup'&&pan.rt){const q=evm(e),s=byId(pick.rs);if(s&&routeEdit){(s.route[ph]=s.route[ph]||[]).push([q[0],q[1]]);save();analyse()}}
+else if(!pan.moved&&e.type==='pointerup'&&!pan.pb){const q=evm(e);if(pan.tool&&mtTap(q[0],q[1])){}else if(pan.stn){sel=pan.stn.id;renderList();mvOpen(pan.stn)}else if(mv&&mv.armed){mvSet(mv.s,q[0],q[1])}else{if(typeof olTap==='function'&&olTap(q[0],q[1]))probe=null;else probe=q;showProbe();draw()}}pan=null}};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=cpos(e);zoomAt(e.deltaY<0?1.25:.8,px,py)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.6,W/2,H/2);$('zout').onclick=()=>zoomAt(1/1.6,W/2,H/2);$('zfit').onclick=()=>{ZF=zmin();VS=vb()*ZF;VX=VY=0;clampView();draw()};
