@@ -33,6 +33,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/terrain.js` | Terrain (AWS Terrain Tiles), land cover (ESA WorldCover / OpenStreetMap) and area size. |
 | `js/draw.js` | Drawing the map, overlays and symbols. |
 | `js/state.js` | The plan: stations, radios, phases, saving, link maths and probability. |
+| `js/example.js` | The example plan, laid out in the part of the map in view and sized to it. |
 | `js/helpers.js` | Status line, legend and shared UI helpers. |
 | `js/tools.js` | Each analysis tool on the Analyse tab. |
 | `js/report.js` | Path analysis, terrain profile and the printable path report. |

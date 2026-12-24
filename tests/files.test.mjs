@@ -12,7 +12,7 @@ const page = () => { const p = loadPlanner(scripts); p.sample(); return p; };
 test('the plan name is saved with the plan, and file names keep only safe characters', () => {
   const p = page();
   const o = JSON.parse(JSON.stringify(p.plan()));
-  assert.equal(o.name, '');
+  assert.equal(o.name, 'Example plan');
   o.name = 'Ex Iron/Hawk: "Phase 2"';
   p.apply(o);
   assert.equal(p.plan().name, 'Ex Iron/Hawk: "Phase 2"');

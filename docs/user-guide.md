@@ -736,7 +736,7 @@ The HQ siting weights, rebro mast height and keep-away distance are set inside t
 
 **Copy and paste a plan as text.** Under **Copy and paste a plan as text**, **Copy plan** copies the plan as text to paste into a message, and **Load pasted plan** loads text pasted into the box.
 
-**Starting again.** **Clear all** wipes stations, radios, phases and routes; tap it twice to confirm. **Load example plan** loads a worked example around Salisbury Plain for practice. A backup is kept before either.
+**Starting again.** **Clear all** wipes stations, radios, phases and routes; tap it twice to confirm. **Load example plan** loads a worked example in the part of the map you are looking at, centred on the middle of the view and sized to fit it. Zoom out first for a bigger plan: one battlegroup in a small view, up to nine in a large one. It uses every part of the planner: the VHF net plan with sub-nets and a rebro, HCDR, trunk links, HF with each antenna type, a satcom bridge, enemy DF sites and jammers, three timed phases with routes, halts and antennas on the move, range rings, symbols, a hidden reserve and an EM IPB area. A backup is kept before either.
 
 **What leaves your device**
 
