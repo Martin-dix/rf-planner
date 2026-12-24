@@ -652,7 +652,27 @@ The same figures go into every other tool: the link colours, Coverage, Net cover
 
 ### HF antennas
 
-HF radios have an **HF antenna** choice in the station's radio settings: 2 m or 4 m vehicle whip (each can be **Tied back**), 12 ft remote whip with radials, ½-wave horizontal dipole, droopy dipole, an NVIS antenna, or custom. The planner sets the radio's gain from the antenna and frequency. Whip efficiencies are estimated from their length against the wavelength, with an assumed loss in the tuner and ground (10 Ω on a vehicle, 5 Ω with radials). Short whips are very inefficient at the low end of HF, for example about 1% for a 2 m whip at 2 MHz. These are estimates: enter your own **Efficiency** if you have a figure for your fit. Tying a whip back costs about 3 dB along the ground. Horizontal antennas such as dipoles give almost no ground wave beyond a few kilometres; they are for skywave. For NVIS and custom antennas, enter the gain along the ground, the gain at high angles and the polarisation. Dipoles take a height (6 m for a dipole and 8 m for a droopy dipole unless you set one).
+HF radios have an **HF antenna** choice in the station's radio settings. The planner sets the radio's gain from the antenna, the frequency, its height and the ground.
+
+| Antenna | Polarisation | What it does in the planner |
+| --- | --- | --- |
+| 2 m and 4 m vehicle whip | Vertical | Ground wave only. Each can be **Tied back**, which costs ground wave and gives a little skywave |
+| 12 m cosite (with radials) | Vertical | Ground wave only, much stronger than a whip |
+| ¾-wave end-fed | Vertical and horizontal | Ground wave from the vertical part and skywave from the horizontal part. Set the height of the vertical part (6 m unless you change it) |
+| Sloping wire | Mostly vertical | Mainly ground wave, about 3 dB stronger towards its low (coupler) end, plus some skywave. It points its low end at the most distant station on its net by itself. Set the height of the top of the wire (8 m unless you change it) |
+| ½-wave horizontal dipole | Horizontal | Skywave (NVIS); almost no ground wave beyond a few kilometres. Set its height (6 m unless you change it) |
+| Droopy dipole (inverted V) | Horizontal | As the dipole. Set the height of the apex (8 m); the ends are taken to be about 2 m up |
+| Broadband dipole (terminated) | Horizontal | As the dipole but a few dB down, more at the low end, for the power lost in its terminating resistor. Set its height (8 m) |
+| NVIS antenna, Custom | As entered | Enter the gain along the ground, the gain at high angles and the polarisation |
+
+**How the gains are worked out.** Every antenna except Custom was modelled with **NEC-2**, the standard method-of-moments antenna program, over each of the four land grounds in Settings, across 2–30 MHz and over a range of heights. The planner reads its gain from those results. The models are generic: a whip on a box-shaped vehicle body, a 12 m vertical with eight radials, a 40 m terminated folded dipole, and so on, with a matching unit of reasonable quality (Q 150) where the antenna needs one. They are not measurements of any particular equipment, so enter your own **Efficiency** if you have a figure for your fit.
+
+What NEC shows, and the planner therefore does:
+
+- **Dipole height matters for NVIS.** Upward gain is best at about 0.15–0.25 wavelength up (around 10–15 m at 5 MHz) and falls away quickly below 0.05 wavelength (3 m at 5 MHz), where most of the power goes into the ground. The same mast is relatively higher at a higher frequency.
+- **Short whips are very inefficient at the low end of HF**: about 3% for a 2 m whip at 3 MHz, about 30% at 8 MHz.
+- **Tying a whip back over the vehicle gives little skywave.** Lying close to the metal body, it sends only a little upwards, and it loses some ground wave. Use a dipole or end-fed for NVIS.
+
 
 ### Ground wave
 

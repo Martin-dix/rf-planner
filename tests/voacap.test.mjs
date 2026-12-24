@@ -61,16 +61,15 @@ test('a skywave curve for 5 MHz: loss rises with distance beyond NVIS range, ang
   assert.notStrictEqual(p.nvCurve(5), c, 'another hour is another run');
 });
 
-test('antenna patterns: a low dipole radiates upwards, a vertical whip does not, tying a whip back helps', () => {
+test('antenna patterns: a low dipole radiates upwards; upright whips and the cosite are left out of skywave; a tied-back whip is weak upwards', () => {
   const p = loadPlanner(F);
   p.set.hfLand = 1; p.itmSync();
   const dip = p.hfElevG({ ha: 'dip', f: 5, hh: 15, g: 0 }, 85, 5); // about a quarter wavelength up
   assert.ok(dip > 4 && dip < 8, `dipole overhead ${dip}`);
-  const whip = p.hfElevG({ ha: 'w4', f: 5, g: 0 }, 80, 5), tied = p.hfElevG({ ha: 'w4', f: 5, ht: 1, g: 0 }, 80, 5);
-  assert.ok(whip < dip - 15, `whip ${whip}`);
-  assert.ok(tied > whip + 3, `tied ${tied} vs ${whip}`);
-  const low = p.hfElevG({ ha: 'w37', f: 5, g: 0 }, 10, 5), high = p.hfElevG({ ha: 'w37', f: 5, g: 0 }, 80, 5);
-  assert.ok(low > high + 8, 'a whip favours low angles');
+  assert.equal(p.hfElevG({ ha: 'w4', f: 5, g: 0 }, 80, 5), -99);
+  assert.equal(p.hfElevG({ ha: 'w37', f: 5, g: 0 }, 40, 5), -99);
+  const tied = p.hfElevG({ ha: 'w4', f: 5, ht: 1, g: 0 }, 80, 5);
+  assert.ok(tied > -40 && tied < dip - 15, `tied ${tied}`);
   assert.equal(p.hfElevG({ ha: 'cust', hg: 1, hs: 6 }, 70, 5), 6);
 });
 
