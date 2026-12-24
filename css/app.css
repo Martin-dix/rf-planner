@@ -297,6 +297,7 @@ body.mob .help .gsbox{top:-6px;padding-top:6px}
 .pbkey .pbseg{position:static;width:14px;height:10px;vertical-align:middle;margin:0 2px 0 8px}.pbkey .pbseg:first-child{margin-left:0}
 .pbnotes{display:grid;gap:2px;margin-top:6px}.pbnote{text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:12px;padding:2px 0;cursor:pointer}.pbnote:hover{text-decoration:underline}
 .pbwarn{color:var(--red)!important}
+.hlkey i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin:0 3px 0 8px}.hltab th{text-align:left;font-weight:600}.hlwhy li{margin:4px 0}.hlchart{max-width:640px}
 .scbox{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.scbox h3{margin:0 0 6px}.scbox h4{margin:10px 0 4px;font-size:13px}
 .pbmove{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.pbmove h4{margin:10px 0 4px;font-size:13px}
 .pbhalt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:12.5px}.pbhalt span{flex:1 1 160px}.pbhalt select,.pbhalt input{width:auto;min-height:30px;margin:0}.pbhalt input{max-width:150px}
