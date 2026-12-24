@@ -21,6 +21,9 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/playback.js` | Phase start times, station move times, speeds and halts, antennas on the move, and the playback timeline. |
 | `js/lfmf.js` | HF ground wave (ITU-R P.368): a port of NTIA's LFMF smooth-earth reference code. |
 | `js/hf.js` | HF: ground-wave paths over land and water (Millington), HF antennas and their estimated gain. |
+| `js/wasi.js` | A small in-memory WebAssembly system interface, enough to run VOACAP in the browser. |
+| `js/nvis.js` | HF skywave (NVIS): VOACAP runs, skywave curves, antenna patterns at the take-off angle, HF noise and the usable-frequency chart. |
+| `vendor/voacap/` | VOACAP compiled to WebAssembly and its CCIR coefficient files. Rebuilt by `tools/voacap/build.sh`. |
 | `js/featread.js` | Reads GeoPackage (with a small SQLite reader), GeoJSON and Shapefile. No libraries. |
 | `js/features.js` | Imported feature data and folder import: what each layer is used as, and its links to EM IPB and place search. |
 | `js/geo.js` | Area projection, OS National Grid, UTM/MGRS, grid references, base maps. |

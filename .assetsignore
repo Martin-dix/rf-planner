@@ -12,3 +12,4 @@ package.json
 wrangler.jsonc
 .assetsignore
 .nojekyll
+tools/

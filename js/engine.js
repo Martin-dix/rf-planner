@@ -32,4 +32,4 @@ function hata(f,dkm,hb,hm,env){const lf=Math.log10(f),lh=Math.log10(Math.max(30,
 let L=f<=150?69.6+26.2*Math.log10(150)-20*Math.log10(150/f)+sl:f<=1500?69.55+26.16*lf+sl:f<=2000?46.3+33.9*lf+sl:46.3+33.9*Math.log10(2000)+10*Math.log10(f/2000)+sl;
 const lc=Math.log10(Math.min(2000,Math.max(150,f)));if(env===1)L-=2*(lc-Math.log10(28))**2+5.4;else if(env===0)L-=4.78*lc*lc-18.33*lc+40.94;return L}
 function egli(f,dkm,hb,hm){const d=Math.max(.1,dkm);return 20*Math.log10(f)+40*Math.log10(d)-20*Math.log10(Math.max(1,hb))+(hm<=10?76.3-10*Math.log10(Math.max(1,hm)):83.9-20*Math.log10(hm))}
-function raster(ax,ay,ah,rh,f,k){const o=new Float32Array(R*R),sv=MSET==='itm'&&ITMO.v?new Float32Array(R*R):null;for(let j=0;j<R;j++)for(let i=0;i<R;i++){o[j*R+i]=ploss(ax,ay,ah,(i+.5)*RCS,(j+.5)*RCS,rh,f,k);if(sv)sv[j*R+i]=PSG}if(sv)o.sg=sv;return o}
+function raster(ax,ay,ah,rh,f,k){const o=new Float32Array(R*R),sv=(MSET==='itm'&&ITMO.v)||(f<30&&ITMO.sky)?new Float32Array(R*R):null;for(let j=0;j<R;j++)for(let i=0;i<R;i++){o[j*R+i]=ploss(ax,ay,ah,(i+.5)*RCS,(j+.5)*RCS,rh,f,k);if(sv)sv[j*R+i]=PSG}if(sv)o.sg=sv;return o}
