@@ -59,17 +59,20 @@ test('the engine picks ground wave below 30 MHz and follows the water in the lan
 
 test('HF antennas: whips get more efficient with length and frequency; the gain follows the antenna', () => {
   const p = loadPlanner(F);
-  assert.ok(p.hfWhipEff(2, 2, 10) < 0.02);
-  assert.ok(p.hfWhipEff(2, 2, 10) < p.hfWhipEff(4, 2, 10));
-  assert.ok(p.hfWhipEff(2, 5, 10) < p.hfWhipEff(2, 20, 10));
-  const r = { id: 1, f: 5, g: 0, ha: 'w2' };
-  const a = p.hfAnt(r);
-  assert.ok(a.est && a.pol === 1 && Math.abs(a.g - (4.77 + 10 * Math.log10(a.eff))) < 1e-9);
-  r.ht = 1; assert.ok(Math.abs(p.hfAnt(r).g - (a.g - 3)) < 1e-9);
-  r.he = 20; assert.equal(p.hfAnt(r).est, false);
-  assert.equal(p.hfAnt({ f: 5, ha: 'dip' }).pol, 0);
+  p.set.hfLand = 1; p.itmSync();
+  const g = (ha, f, o = {}) => p.hfAnt({ id: 1, f, g: 0, ha, ...o });
+  assert.ok(g('w2', 3).g < g('w4', 3).g && g('w4', 3).g < g('w37', 3).g, 'longer is better');
+  assert.ok(g('w2', 3).g < g('w2', 8).g, 'higher frequency is better for a short whip');
+  assert.ok(g('w2', 2).eff < 0.03, 'a 2 m whip at 2 MHz radiates little');
+  const a = g('w2', 5);
+  assert.ok(a.est && a.pol === 1);
+  assert.ok(g('w2', 5, { ht: 1 }).g < a.g, 'tying back costs ground wave');
+  const own = g('w2', 5, { he: 20 });
+  assert.equal(own.est, false);
+  assert.ok(Math.abs(own.g - (a.g + 10 * Math.log10(0.2 / a.eff))) < 1e-9, 'your own efficiency replaces the estimate');
+  assert.equal(g('dip', 5).pol, 0);
   p.st = [{ id: 1, name: 'A', x: 0, y: 0, radios: [{ id: 1, f: 5, g: 0, ha: 'w4' }, { id: 2, f: 50, g: 3, ha: 'w4' }] }];
   p.hfSync();
-  assert.ok(p.st[0].radios[0].g < 0);
+  assert.ok(Math.abs(p.st[0].radios[0].g - g('w4', 5).g) < 0.06);
   assert.equal(p.st[0].radios[1].g, 3); // not HF: left alone
 });

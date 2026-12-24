@@ -60,21 +60,18 @@ c={fs,when:w,dkm,h:b.map(x=>({hour:x.hour,muf:x.muf,L:fs.map((_,j)=>nvNum(x.r.LO
 mday:fs.map((_,j)=>nvNum(x.r.MUFday&&x.r.MUFday[j+1])),nd:fs.map((_,j)=>nvNum(x.r['N DBW']&&x.r['N DBW'][j+1])),sg:fs.map((_,j)=>Math.max(2,nvNum(x.r['SIG LW']&&x.r['SIG LW'][j+1])/1.2816||8))}))};
 if(NV.days.size>20)NV.days.clear();NV.days.set(k,c);return c}
 
-/* antennas: gain (dBi) at an elevation angle, from the antenna type, height and the ground (generic physics, no equipment data) */
-function hfElevG(x,ang,f){if(!x||!x.ha||!HF_SKY_ANT[x.ha])return x&&isFinite(x.g)?+x.g:0;const A=HF_SKY_ANT[x.ha],F=f||x.f,lam=299.792458/F,k=2*Math.PI/lam,
-ps=Math.max(.5,Math.min(90,ang))*Math.PI/180,s=Math.sin(ps),c=Math.cos(ps),G=(typeof ITMO!=='undefined'&&ITMO&&ITMO.gwL)||[22,.003],
-er=G[0],xi=60*lam*G[1],// complex permittivity er − j·xi
-re=er-c*c,im=-xi,mag=Math.hypot(re,im),sr=Math.sqrt((mag+re)/2),si=-Math.sqrt((mag-re)/2),// sqrt(n² − cos²ψ)
-div=(a,b,cc,d)=>{const q=cc*cc+d*d;return[(a*cc+b*d)/q,(b*cc-a*d)/q]},
-Gh=div(s-sr,-si,s+sr,si),Gv=div(er*s-(sr),-xi*s-si,er*s+sr,-xi*s+si),
-eff=x.he>0&&x.he<=100?x.he/100:A.L?hfWhipEff(A.L,F,A.rl):A.eff||1,E=10*Math.log10(Math.max(1e-4,eff)),
-refl=(R,h)=>{const ph=-2*k*h*s,cr=Math.cos(ph),sn=Math.sin(ph),zr=1+R[0]*cr-R[1]*sn,zi=R[0]*sn+R[1]*cr;return 20*Math.log10(Math.max(1e-3,Math.hypot(zr,zi)))};
-if(A.cust){const lo=isFinite(x.hg)?+x.hg:0,hi=isFinite(x.hs)?+x.hs:lo;return ang>=45?hi:lo+(hi-lo)*ang/45}
-if(A.horiz){const h=isFinite(x.hh)&&x.hh>0?+x.hh:A.h;return A.g+refl(Gh,h)+E}
-if(A.L&&x.ht&&A.tie)return 1.76+refl(Gh,1.5)+E;// tied back: a low, roughly horizontal wire
-return 1.76+20*Math.log10(Math.max(1e-3,c))+refl(Gv,0)-3+E}// vertical monopole: short-dipole element and its ground image (4.77 dBi on the horizon over perfect ground)
-// Sky-specific antenna data: horizontal antennas and their default height (m).
-const HF_SKY_ANT={w2:{L:2,rl:10,tie:1},w4:{L:4,rl:10,tie:1},w37:{L:3.66,rl:5},dip:{horiz:1,h:6,g:2.15,eff:.9},droop:{horiz:1,h:8,g:1.15,eff:.9},nvis:{cust:1},cust:{cust:1}};
+/* antennas: gain (dBi) at an elevation angle, from the NEC-2 tables (js/hfant.js), for the ground in use. Upright whips and the cosite
+   are ground-wave antennas and aren't used for skywave; a tied-back whip is. Custom antennas use the figures entered. */
+function hfElevG(x,ang,f){if(!x||!x.ha)return x&&isFinite(x.g)?+x.g:0;const S=HF_SKY_ANT[x.ha];if(!S)return isFinite(x.g)?+x.g:0;
+if(S.cust){const lo=isFinite(x.hg)?+x.hg:0,hi=isFinite(x.hs)?+x.hs:lo;return ang>=45?hi:lo+(hi-lo)*ang/45}
+if(S.gwOnly&&!(S.tie&&x.ht))return -99;
+const G=(typeof ITMO!=='undefined'&&ITMO&&ITMO.gwL)||[22,.003],gi=hfGi(G),k=hfNecKey(x),T=HF_NEC.ant[k];if(!T)return isFinite(x.g)?+x.g:0;
+const F=f||x.f,y={...x,f:F},h=x.hh>0?+x.hh:S.h,row=hfTab(T.sky[gi],T.H,F,h),[i,j,u]=hfIx(HF_NEC.EL,Math.max(5,Math.min(90,ang)),0),v=row[i]+(row[j]-row[i])*u;
+const e0=hfNecEta(y,gi),A=HF_ANT[x.ha],own=x.he>0&&x.he<=100;
+// NEC dipoles are lossless: take off the dipole's own efficiency (balun and wire), or the one entered
+const adj=own?10*Math.log10((x.he/100)/(T.eta?e0:k==='bb'?e0:1)):(!T.eta&&k!=='bb'&&A.eff?10*Math.log10(A.eff):0);return Math.max(-99,v+adj)}
+// Antenna data for skywave: heights (m) and which antennas are ground-wave only.
+const HF_SKY_ANT={w2:{tie:1,gwOnly:1},w4:{tie:1,gwOnly:1},w37:{gwOnly:1},ef:{h:6},sl:{h:8},dip:{h:6},droop:{h:8},bb:{h:8},nvis:{cust:1},cust:{cust:1}};
 
 /* links: find the radio at a point, so ploss can apply both antennas' patterns */
 let NV_AT=null;
