@@ -18,6 +18,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/workers.js` | Web Worker pool that computes coverage in parallel. |
 | `js/mydata.js` | "Use only my data": blocks every request outside the site. Also marks ground with no height data. |
 | `js/heights.js` | Object heights (buildings and trees) from your surface (DSM) or object-height files. Used by EM IPB where they cover the area. |
+| `js/satcom.js` | Satcom bearers (Scytale) with an SVB: which nets each station puts on its SVB, satcom links between stations, and how they join groups of a net. |
 | `js/playback.js` | Phase start times, station move times, speeds and halts, antennas on the move, and the playback timeline. |
 | `js/lfmf.js` | HF ground wave (ITU-R P.368): a port of NTIA's LFMF smooth-earth reference code. |
 | `js/hf.js` | HF: ground-wave paths over land and water (Millington), HF antennas and their estimated gain. |
