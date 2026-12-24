@@ -233,11 +233,14 @@ function rebroDup(name){const W=[];for(const s of st){if(s.role!=='rebro'||s.off
 for(const rs of g.values())if(rs.length>1&&(!name||rs.some(r=>r.net===name||rk(r)===name)))W.push(`<b>${esc(s.name)}</b> has ${rs.length} radios on ${esc(rk(rs[0]))} (${rs[0].f} MHz). A rebro can't retransmit on the frequency it receives: put them on different sub-nets or nets.`)}return W}
 /* Network tool, a whole net: the best route from each member to the net's control station. Routes run over any radio links,
    and relay only at rebro stations, from the radio that received to a different radio there (another sub-net or another net). */
-function netWhole(g,name,top,S){const on=r=>r.net===name&&!isTr(r.band),M=S.filter(s=>s.radios.some(on));if(M.length<2)return none(`Only ${M.length?esc(M[0].name)+' has':'no station has'} a radio on ${esc(name)}.`);
-const lvl=s=>{let k=0,u=s;while(u&&u.up&&k<30){u=byId(u.up);k++}return k},ctl=M.includes(top)?top:[...M].sort((a,b)=>((a.role==='hq'?0:1)-(b.role==='hq'?0:1))||(lvl(a)-lvl(b)))[0];
+/* Routes on one net from its control station to every member, at the radio level. A radio that receives can pass the signal on
+   through a rebro (to a different radio at that station) or through the SVB (over satcom to the same net at a linked station, and
+   across nets where that station rebroadcasts them), in any order and any number of times: satcom then rebro, rebro then satcom.
+   linkOf(x, y) gives {p, m, sg} for two radios {s, r} (or null). tAt: the time for satcom (down while moving), or now.
+   Returns the radios N, the links L and a row per member: {s, r0, ok, p, good, E (links used), hops (relays, as text)}. */
+function netReach(name,ctl,S,linkOf,tAt){const on=r=>r.net===name&&!isTr(r.band),M=S.filter(s=>s.radios.some(on));
 const N=[];for(const s of S)for(const r of s.radios)if(!isTr(r.band))N.push({s,r,i:N.length});
-const adj=N.map(()=>[]),L=[];for(let a=0;a<N.length;a++)for(let b=a+1;b<N.length;b++){const x=N[a],y=N[b];if(x.s===y.s||!lnk(x.r,y.r))continue;const A=ent(x.s,x.r),B=ent(y.s,y.r),m=linkM(A,B),sg=LSG,p=prob(m,A.f,sg);if(p*100<set.pMin)continue;const e={a:x,b:y,p,m,sg,good:p*100>=set.pGood};L.push(e);adj[a].push([b,e]);adj[b].push([a,e])}
-if(g!==gen)return;
+const adj=N.map(()=>[]),L=[];for(let a=0;a<N.length;a++)for(let b=a+1;b<N.length;b++){const x=N[a],y=N[b];if(x.s===y.s||!lnk(x.r,y.r))continue;const q=linkOf(x,y);if(!q)continue;const p=q.p;if(p*100<set.pMin)continue;const e={a:x,b:y,p,m:q.m,sg:q.sg,good:p*100>=set.pGood};L.push(e);adj[a].push([b,e]);adj[b].push([a,e])}
 // States: 2i = radio i has just received (arrived over a link); 2i+1 = radio i is sending onward. Control's radios on the net start sending.
 const K=2*N.length,dist=new Array(K).fill(Infinity),prev=new Array(K).fill(null),done=new Array(K).fill(false);
 for(const n of N)if(n.s===ctl&&on(n.r))dist[2*n.i+1]=0;
@@ -246,12 +249,19 @@ const SCW=typeof scSend==='function';if(SCW)for(const n of N)if(n.s===ctl&&on(n.
 for(;;){let u=-1,best=Infinity;for(let k=0;k<K;k++)if(!done[k]&&dist[k]<best){best=dist[k];u=k}if(u<0)break;done[u]=true;const n=N[u>>1];
 if(u&1){for(const[v,e]of adj[n.i]){const nd=best-Math.log(Math.max(e.p,1e-9)),t=2*v;if(nd<dist[t]){dist[t]=nd;prev[t]={k:u,e}}}}
 else if(n.s.role==='rebro'&&n.s!==ctl){for(const w of N){if(w.s!==n.s||w===n||(w.r.band===n.r.band&&Math.abs(w.r.f-n.r.f)<.0125))continue;const t=2*w.i+1;if(best<dist[t]){dist[t]=best;prev[t]={k:u,e:null}}}}
-if(!(u&1)&&SCW)for(const o of scSend(n.s,n.r)){const w=N.find(x=>x.r===o.r);if(!w)continue;const t=2*w.i+1;if(best<dist[t]){dist[t]=best;prev[t]={k:u,e:null,sc:o.back}}}}
+if(!(u&1)&&SCW)for(const o of scSend(n.s,n.r,tAt)){const w=N.find(x=>x.r===o.r);if(!w)continue;
+// the far SVB both sends it on its radio and is itself on the net (its operators hear it)
+for(const t of[2*w.i+1,2*w.i])if(best<dist[t]){dist[t]=best;prev[t]={k:u,e:null,sc:o.back}}}}
 const route=t=>{const P=[];let k=t;while(prev[k]){P.push(prev[k]);k=prev[k].k}return P}; // from the member back to control
 const rows=M.filter(s=>s!==ctl).map(s=>{let bt=-1;for(const n of N)if(n.s===s&&on(n.r)&&(bt<0||dist[2*n.i]<dist[bt]))bt=2*n.i;const r0=N[bt>>1].r;if(!isFinite(dist[bt]))return{s,r0,ok:false,d:Math.hypot(s.x-ctl.x,s.y-ctl.y)/1000};
 const E=route(bt).filter(q=>q.e).map(q=>q.e);
 const hops=[],lab=r=>r.net===name&&r.nid&&r.sn?SNL[r.sn]:rk(r);let k=bt;while(prev[k]){const q=prev[k];if(!q.e){const from=N[k>>1],to=N[q.k>>1];hops.push(q.sc?q.sc:`${esc(to.s.name)} (${esc(lab(from.r))} › ${esc(lab(to.r))})`)}k=q.k}
-return{s,r0,ok:true,p:Math.exp(-dist[bt]),good:E.every(e=>e.good),E,hops,d:Math.hypot(s.x-ctl.x,s.y-ctl.y)/1000}}).sort((x,y)=>(x.ok?x.p:-1)-(y.ok?y.p:-1));
+return{s,r0,ok:true,p:Math.exp(-dist[bt]),good:E.every(e=>e.good),E,hops,d:Math.hypot(s.x-ctl.x,s.y-ctl.y)/1000}});
+return{N,L,rows,dist,prev}}
+function netWhole(g,name,top,S){const on=r=>r.net===name&&!isTr(r.band),M=S.filter(s=>s.radios.some(on));if(M.length<2)return none(`Only ${M.length?esc(M[0].name)+' has':'no station has'} a radio on ${esc(name)}.`);
+const lvl=s=>{let k=0,u=s;while(u&&u.up&&k<30){u=byId(u.up);k++}return k},ctl=M.includes(top)?top:[...M].sort((a,b)=>((a.role==='hq'?0:1)-(b.role==='hq'?0:1))||(lvl(a)-lvl(b)))[0];
+const R=netReach(name,ctl,S,(x,y)=>{const A=ent(x.s,x.r),B=ent(y.s,y.r),m=linkM(A,B),sg=LSG;return{p:prob(m,A.f,sg),m,sg}});if(g!==gen)return;
+const SCW=typeof scSend==='function',{N,L}=R,rows=R.rows.slice().sort((x,y)=>(x.ok?x.p:-1)-(y.ok?y.p:-1));
 const used=new Set();for(const r of rows)if(r.ok)for(const e of r.E)used.add(e);
 for(const e of used)lines.push({a:[e.a.s.x,e.a.s.y],b:[e.b.s.x,e.b.s.y],c:e.good?'#1d8a43':'#d98e04',dash:!e.good,w:e.good?3.5:2});
 const relays=new Set();for(const e of used)for(const n of[e.a,e.b])if(n.s.role==='rebro')relays.add(n.s);const anySc=rows.some(r=>r.ok&&r.hops.some(h=>h.includes('satcom')||h.includes('SVB')));

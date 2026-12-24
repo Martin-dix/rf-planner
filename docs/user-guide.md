@@ -430,7 +430,12 @@ The route runs from the station's position in the previous phase, through your w
 - **Playing it:** tap **Playback** below the map. Drag the time slider, or tap play and choose a speed. Each station has a row showing when it moves, halts and puts its mast up. The list underneath shows early departures and moves still running when the next phase starts. Tap one to jump to it. While playback is open, the map can be panned and zoomed, but tapping it doesn't change the plan.
 - **Time zone:** Settings › **Time zone suffix** chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.
 
-Link colours and a comms gap report during playback are not included yet.
+**Comms through the moves.** When you open playback, the planner works through the whole timeline every few minutes (every 5 minutes for a short plan, longer for a long one). At each step it takes every station's position and each radio's antenna, using the on-the-move antenna while moving, and checks whether each member of each net reaches the net's control station. Control is the HQ highest in the chain of command on that net. Routes can go through rebros and satcom bridges in any order and any number of times, for example over satcom then through a rebro, or through a rebro then over satcom. A satcom bridge is down while either end moves. The progress shows under the timeline. Large plans take a few seconds.
+
+- **On the map:** the links each net uses at the time shown are drawn green (good) or amber (possible). Trunk links are drawn too, red when they fail. A station that has lost a net gets a red ring and a label such as "No Bde cmd", or an amber ring with "Weak: …" when only a possible route is left.
+- **On the timeline:** each station's row shows its gaps as a red bar (no route) or an amber bar (weak only).
+- **The gap list:** every gap, with who loses which net, from when to when, and why. Examples: "BG1 HQ moving; satcom bridge down while moving", "A Coy putting the mast up". Gaps that are there even when everyone involved is set up are listed as **at the halt**: those are planning gaps, not caused by the move. Tap a gap to jump to its worst moment.
+- Any change to the plan while playback is open starts the check again.
 
 ## Reading the results
 

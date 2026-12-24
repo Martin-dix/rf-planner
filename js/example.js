@@ -24,7 +24,7 @@ const V_=(n,sn,o={})=>RB('vhf',{nid:n.id,sn,net:n.name,f:n.f[sn],...o});
 const HF=(o)=>RB('hf',{net:'Bde HF',f:5.2,...o});
 // brigade HQ just behind the centre, with its alternate (rear) HQ further back
 const bde=S('Bde HQ','hq',[0,-.08],[V_(BDE,'main',{h:10}),RB('hcdr',{net:'Bde recce',f:310,h:8}),RB('tb4',{net:'Trunk',f:4500,h:15,bw:20}),HF({ha:'dip',hh:10,h:10,p:100}),RB('tb3',{net:'Trunk rear',f:2050,h:15,bw:20})],{rings:[...new Set([5,10,20].map(r=>Math.max(1,Math.round(r*km/50))))],sym:{c:'10031002181100000000',dz:'',hf:''}});
-const rear=S('Bde Rear','hq',[-.18,-.34],[V_(BDE,'alt',{h:8}),RB('tb4',{net:'Trunk',f:4590,h:15,bw:20}),HF({ha:'w37',h:12,p:100}),RB('tb3',{net:'Trunk rear',f:2150,h:15,bw:20}),...(big?[RB('tb1',{net:'Trunk rear',f:320,h:15,bw:30})]:[])],{up:0});
+const rear=S('Bde Rear','hq',[-.18,-.34],[V_(BDE,'main',{h:8}),RB('tb4',{net:'Trunk',f:4590,h:15,bw:20}),HF({ha:'w37',h:12,p:100}),RB('tb3',{net:'Trunk rear',f:2150,h:15,bw:20}),...(big?[RB('tb1',{net:'Trunk rear',f:320,h:15,bw:30})]:[])],{up:0});
 rear.up=bde.id;
 // trunk node behind the HQs; a second one on a long Band I leg in a large area
 const tn=S('Trunk node 1','trunk',[.2,-.42],[RB('tb4',{net:'Trunk',f:4620,h:15,bw:20}),RB('tb4',{net:'Trunk',f:4900,h:15,bw:20})],{up:bde.id});
@@ -42,7 +42,7 @@ const bgs=[];for(let i=0;i<nBG;i++){const u=nBG===1?0:-.38+.76*i/(nBG-1),n=BN[i]
  const rb=S(`BG${i+1} Rebro`,'rebro',high(u+Math.min(.06,.3/nBG),.13,.04),[V_(n,'main',{h:10}),V_(n,'s1',{h:10})],{up:hq.id});
  bgs.push({hq,cs,rb,u})}
 // echelon with an end-fed HF antenna, on the brigade HF net
-const ech=S('Bde Echelon','unit',[.3,-.3],[V_(BDE,'alt',{h:6}),HF({ha:'ef',hh:6,h:6})],{up:rear.id});
+const ech=S('Bde Echelon','unit',[.3,-.3],[V_(BDE,'main',{h:6}),HF({ha:'ef',hh:6,h:6})],{up:rear.id});
 // a droopy and a broadband dipole: a liaison detachment far out on a flank, and the trunk node's own HF
 S('Liaison','unit',[-.45,.05],[HF({ha:'droop',hh:8,h:8})],{up:bde.id});
 tn.radios.push(HF({ha:'bb',hh:8,h:8}));
