@@ -17,13 +17,14 @@ if(Stim<Str){for(let i=1;i<n;i++){const di=i/n*Dk,vi=(buf[i]-(hts*(Dk-di)+hrs*di
 else{let Srim=-1e9;for(let i=1;i<n;i++){const di=i/n*Dk,s=(buf[i]-hrs)/(Dk-di);if(s>Srim)Srim=s}let db=(hrs-hts+Srim*Dk)/(Stim+Srim);if(!(db>0&&db<Dk))db=Dk/2;v=(hts+Stim*db-(hts*(Dk-db)+hrs*db)/Dk)*Math.sqrt(.002*Dk/(lam*db*(Dk-db)))}
 const Ld=J(v),mean=sum/(n-1),h1=Math.max(ah,hts-mean),h2=Math.max(bh,hrs-mean);
 const fs=32.45+20*Math.log10(f*Dk),pe=40*Math.log10(D)-20*Math.log10(h1*h2),cc=endL(ax,ay,dx,dy,D,f)+endL(bx,by,-dx,-dy,D,f);
-let M=MSET==='auto'?(f>=1000?'los':'std'):MSET;if(M==='itm'&&(f<20||f>20000))M='std';let L,LD=Ld,emp=0,ir=null;PSG=0;
-if(M==='itm'){pfb[0]=n;pfb[1]=D/n;pfb[2]=hts-ah;pfb[n+2]=hrs-bh;ir=itmP2P(pfb,ah,bh,f,ITMO,50,50,50,ITMO.md);L=ir.A+cc;LD=ir.A-fs;if(ITMO.v)PSG=itmSpread(ir)}
+let M=MSET==='auto'?(f<30?'gw':f>=1000?'los':'std'):MSET;if(M==='itm'&&(f<20||f>20000))M='std';if(M==='gw'&&f>=30)M='std';let L,LD=Ld,emp=0,ir=null;PSG=0;
+if(M==='gw'){L=gwLoss(ax,ay,ah,bx,by,bh,f,n,D,out);LD=L-fs}
+else if(M==='itm'){pfb[0]=n;pfb[1]=D/n;pfb[2]=hts-ah;pfb[n+2]=hrs-bh;ir=itmP2P(pfb,ah,bh,f,ITMO,50,50,50,ITMO.md);L=ir.A+cc;LD=ir.A-fs;if(ITMO.v)PSG=itmSpread(ir)}
 else if(M==='std')L=Math.max(fs,pe)+Ld+cc;
 else if(M==='dey'||M==='los'){LD=deyg(n,Dk,lam,hts,hrs);L=(M==='dey'?Math.max(fs,pe):fs)+LD+cc}
 else if(M==='hata'){const lowA=ah<=bh,e=ct(lowA?ax:bx,lowA?ay:by),env=e===2?2:(e===1||e===4)?1:0;emp=Math.max(fs,hata(f,Dk,Math.max(h1,h2),Math.min(ah,bh),env));L=emp;LD=0}
 else{emp=Math.max(fs,egli(f,Dk,Math.max(h1,h2),Math.min(ah,bh)));L=emp+cc;LD=0}
-if(out){out.fs=fs;out.pe=pe;out.Ld=LD;out.v=v;out.cc=M==='hata'?0:cc;out.M=M;out.emp=emp;out.itm=ir;out.sg=PSG}
+if(out){out.fs=fs;out.pe=pe;out.Ld=LD;out.v=v;out.cc=M==='hata'||M==='gw'?0:cc;out.M=M;out.emp=emp;out.itm=ir;out.sg=PSG}
 return L}
 function deyg(n,Dk,lam,hts,hrs){const ve=(i0,i1,h0,h1)=>{let v=-9,im=-1;if(i1-i0<2)return[v,im];const d0=i0/n*Dk,dd=(i1-i0)/n*Dk;for(let i=i0+1;i<i1;i++){const a=i/n*Dk-d0,b=dd-a,los=h0+(h1-h0)*a/dd,x=(buf[i]-los)*Math.sqrt(.002*dd/(lam*a*b));if(x>v){v=x;im=i}}return[v,im]};
 const r=ve(0,n,hts,hrs),m=r[1];let L=J(r[0]);if(r[0]>-.78&&m>0)L+=J(ve(0,m,hts,buf[m])[0])+J(ve(m,n,buf[m],hrs)[0]);return L}

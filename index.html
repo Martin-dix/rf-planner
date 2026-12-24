@@ -85,6 +85,8 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <p class="note" id="itmnote" style="grid-column:1/-1"></p></div>
 <label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
 <label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
+<label>HF ground (land)<select data-s="hfLand"><option value="0">Wet ground</option><option value="1">Land (average)</option><option value="2">Medium dry ground</option><option value="3">Very dry ground</option></select></label>
+<label>HF ground (water)<select data-s="hfWater"><option value="0">Sea</option><option value="1">Fresh water</option></select></label>
 <label>Radio noise environment<select data-s="noise"><option value="0">Off (receiver noise only)</option><option value="1">Quiet rural</option><option value="2">Rural</option><option value="3">Residential</option><option value="4">Town</option></select></label>
 <p class="note" id="noisenote" style="grid-column:1/-1"></p>
 <label>"Good" needs success probability of (%)<input type="number" step="1" min="51" max="99.9" data-s="pGood"></label>
@@ -230,6 +232,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/core.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/itm.js"></script>
+<script src="js/lfmf.js"></script>
 <script src="js/workers.js"></script>
 <script src="js/mydata.js"></script>
 <script src="js/geo.js"></script>
@@ -264,6 +267,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/features.js"></script>
 <script src="js/area.js"></script>
 <script src="js/playback.js"></script>
+<script src="js/hf.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>
