@@ -19,6 +19,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/mydata.js` | "Use only my data": blocks every request outside the site. Also marks ground with no height data. |
 | `js/heights.js` | Object heights (buildings and trees) from your surface (DSM) or object-height files. Used by EM IPB where they cover the area. |
 | `js/hflink.js` | The HF link tool: ground wave against skywave for one link, why it fails, and which frequencies work by hour. |
+| `js/pbcomms.js` | Comms through the moves: works out every net's routes along the playback timeline, draws the links at the time shown and lists the gaps. |
 | `js/hfant.js` | HF antenna gains computed with NEC-2 by `tools/hfant/build.py` (generic antenna geometries over the four land grounds). Do not edit by hand. |
 | `js/satcom.js` | Satcom bearers (Scytale) with an SVB: which nets each station puts on its SVB, satcom links between stations, and how they join groups of a net. |
 | `js/playback.js` | Phase start times, station move times, speeds and halts, antennas on the move, and the playback timeline. |
