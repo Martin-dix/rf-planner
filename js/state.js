@@ -2,24 +2,7 @@
 /* ---------- state ---------- */
 let set={...S0},st=[],nid=1,rnid=1,sel=null,mode='cov',pick={},phases=[{id:1,name:'Phase 1'}],ph=1,pnid=2,routeEdit=false;
 const RB=(band,o={})=>{const b=BANDS[band];return{id:rnid++,net:b.n,band,f:b.f,p:b.p,g:b.g,s:b.s,h:b.h,az:0,bw:360,fb:20,...o}};
-function sample(){nid=1;rnid=1;pnid=3;phases=[{id:1,name:'Occupy'},{id:2,name:'Advance'}];ph=1;
-const S=(name,role,x,y,radios)=>({id:nid++,name,role,x,y,up:0,pos:{1:[x,y],2:[x,y]},route:{},radios});
-st=[S('Bde HQ','hq',25500,31000,[RB('vhf',{net:'Bde cmd',f:46.25,h:10}),RB('hcdr',{net:'Recce',f:310,h:8}),RB('tb4',{net:'Trunk',f:4500,h:15,az:235,bw:20})]),
-S('Bn HQ','hq',21000,19500,[RB('vhf',{net:'Bde cmd',f:46.25,h:8}),RB('vhf',{net:'Bn cmd',f:52.5,h:8})]),
-S('1 Coy','unit',13000,21500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
-S('2 Coy','unit',35000,19500,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
-S('3 Coy','unit',23500,12000,[RB('vhf',{net:'Bn cmd',f:52.5,p:25})]),
-S('Recce','unit',41000,9000,[RB('hcdr',{net:'Recce',f:310})]),
-S('Trunk node','trunk',7000,44000,[RB('tb4',{net:'Trunk',f:4590,az:55,bw:20})]),
-S('DF North','df',18000,1600,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
-S('DF East','df',48200,13000,[RB('vhf',{net:'DF',h:10,g:3,s:-120})]),
-S('Jammer','jam',31000,2400,[RB('vhf',{net:'Jammer',f:52.5,p:200,g:6,h:8})])];
-const N=n=>st.find(q=>q.name===n);
-{const a=N('Bde HQ').radios[2],b=N('Trunk node').radios[0];a.lk=b.id;a.lo=1;b.lk=a.id}
-N('Bn HQ').up=N('Bde HQ').id;for(const n of['1 Coy','2 Coy','3 Coy'])N(n).up=N('Bn HQ').id;for(const n of['Recce','Trunk node'])N(n).up=N('Bde HQ').id;
-const mv={'Bn HQ':[22000,14500],'1 Coy':[14000,14500],'2 Coy':[33000,12500],'3 Coy':[24500,6500]};for(const n in mv)N(n).pos[2]=mv[n];
-N('2 Coy').route[2]=[[38500,17000],[37500,14000]];
-sel=1;pick={}}
+// The example plan: sample() in js/example.js.
 function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
 function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
