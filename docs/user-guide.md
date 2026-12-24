@@ -351,6 +351,7 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 | Trunk links | (In Trunk › Link check, not Analyse.) Does every trunk link work, what are the bearings at each end, and what are the lowest masts that make it work? | Highest mast allowed (18 m by default) |
 | Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
 | Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
+| HF link | Does this HF link work by ground wave or skywave (NVIS), why not, and which frequency works at each hour? | Two HF radios; month, time of day and sunspot number |
 
 **Coverage.** For a friendly radio, the results list every other station with a radio on the same net and frequency, strongest first, with its chance of a good link (using each station's real mast and antenna) and distance, headed by how many hear it well and naming any that only possibly or unlikely do. The map shows where else the radio can be received. For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.
 
@@ -393,6 +394,8 @@ Tap **Set these masts** to apply the heights to that link, or **Set lowest masts
 Tap **Add relay node here** to build it: a trunk node with two trunk radios at those masts. Leg 1 stays on the original net and frequency; leg 2 moves to a new net 100 MHz away (change it to your allocated frequency). All four dishes are pointed, and the masts at both ends are set. If no single site works, try two relays (place one by hand, then search each half), a higher mast limit, or moving one end. **Back to all trunk links** returns to the list.
 
 **Frequencies.** Checks every station with two or more radios for: radios closer than the co-site separation (5% by default), harmonics 2–5× landing on another radio, and third-order intermodulation (2f₁ − f₂) within one channel. It also flags different nets sharing a frequency within radio range of each other. Set the separation from your equipment's co-siting guidance.
+
+**HF link.** One HF link in full: ground wave and skywave side by side, the reason it fails, a better frequency, and a grid of which frequencies work at each hour. See [Checking an HF link](#h-checking-an-hf-link).
 
 **Path profile.** Draws the terrain between two radios, with earth curvature, line of sight, the first Fresnel zone and the 60% clearance line. F marks the worst Fresnel point and D the worst knife-edge. Below it is the full link budget. Tap **Open path report** for a printable report.
 
@@ -601,7 +604,7 @@ Set the model in **Settings → Propagation model**. The description under the l
 | Model | Use it for | Frequencies | Strength | Weakness |
 | --- | --- | --- | --- | --- |
 | Automatic | Mixed networks | All | Ground wave below 30 MHz, standard terrain from 30 MHz to 1 GHz, line-of-sight link from 1 GHz | As the models it picks |
-| Ground wave (HF) | HF nets out to tens of kilometres, and further over the sea | Below 30 MHz | ITU-R P.368 ground wave over the land and water under the path | Smooth earth: hills aren't modelled. No skywave (NVIS) yet |
+| Ground wave (HF) | HF nets out to tens of kilometres, and further over the sea | Below 30 MHz | ITU-R P.368 ground wave over the land and water under the path | Smooth earth: hills aren't modelled for the ground wave. Skywave (NVIS) from VOACAP is a monthly median |
 | Standard terrain | VHF/UHF ground nets | 30 MHz – 3 GHz | Real terrain, earth curvature, credits hilltops; fast | Can be optimistic behind several ridges |
 | Multi-ridge (Deygout) | Hilly, broken ground | 30 MHz – 3 GHz | Adds up to three separate ridges; more cautious | Can over-predict where ridges are close together |
 | Line-of-sight link | SHF trunk and radio relay | 1 – 15 GHz | Free space plus diffraction; standard for point-to-point links | Optimistic for low antennas at VHF/UHF |
@@ -609,23 +612,7 @@ Set the model in **Settings → Propagation model**. The description under the l
 | Egli | Quick cross-check | 40 MHz upwards | Very simple; measured over irregular terrain | Ignores the terrain profile; tuned to gently rolling ground |
 | Longley-Rice (ITM) | VHF/UHF nets and trunk links over real terrain; a reference cross-check | 20 MHz – 20 GHz (best 40 MHz – 10 GHz) | The NTIA Irregular Terrain Model: blends two-ray line of sight, smooth-earth and knife-edge diffraction and troposcatter from the profile; can give its own spread for each path | Slower; designed for paths of 1 km or more; no buildings or trees beyond the clutter at each end |
 
-**HF ground wave**
-
-Radios below 30 MHz use the ground wave model when the model is Automatic. At HF the signal follows the ground, and how far it reaches depends mostly on the frequency and the ground under the path: much further over the sea than over dry land. The planner reads land and water along each path from the land cover, and combines them with Millington's method. Set the ground type in Settings (**HF ground (land)** and **HF ground (water)**). Outside noise usually limits HF links, so keep **Radio noise environment** set to suit the area.
-
-HF radios have an **HF antenna** choice in the station's radio settings: 2 m or 4 m vehicle whip (each can be **Tied back**), 12 ft remote whip with radials, ½-wave horizontal dipole, droopy dipole, an NVIS antenna, or custom. The planner sets the radio's gain from the antenna and frequency. Whip efficiencies are estimated from their length against the wavelength, with an assumed loss in the tuner and ground (10 Ω on a vehicle, 5 Ω with radials). Short whips are very inefficient at the low end of HF, for example about 1% for a 2 m whip at 2 MHz. These are estimates: enter your own **Efficiency** if you have a figure for your fit. Tying a whip back costs about 3 dB along the ground. Horizontal antennas such as dipoles give almost no ground wave beyond a few kilometres; they are for skywave. For NVIS and custom antennas, enter the gain along the ground, the gain at high angles and the polarisation. Dipoles take a height (6 m for a dipole and 8 m for a droopy dipole unless you set one).
-
-**HF skywave (NVIS)**
-
-Radios below 30 MHz also get the skywave: the signal sent upwards and returned by the ionosphere. Near-vertical incidence skywave (NVIS) fills a circle out to a few hundred kilometres, including the dead ground beyond the ground wave. The planner uses **VOACAP**, the U.S. Government's HF prediction program, running inside the browser with its monthly ionosphere maps, so it works offline and with **Use only my data**.
-
-- **What VOACAP gives:** the loss between isotropic antennas, the take-off angle, how often the frequency is below that day's maximum usable frequency (MUF), the day-to-day spread and the radio noise (atmospheric, man-made and galactic) at the receiver. These are monthly medians: on a given day the ionosphere can differ a lot.
-- **Antennas:** the planner applies each antenna's gain at the take-off angle. A low dipole radiates upwards and is good for NVIS; a vertical whip sends almost nothing straight up; tying a whip back helps (about 5 dB at high angles in the planner's estimate). The radio settings show each antenna's gain at 80°.
-- **Combined with the ground wave:** the two add together, so near the station the ground wave carries the signal and further out the skywave does. Where the skywave carries it, the chance of success uses VOACAP's spread, which is wider than the ground wave's.
-- **When:** Settings › **HF month**, **HF time of day (UT)** and **Sunspot number (SSN)**. By default the month comes from the plan's date (or this month if the plan has no date), and the hour from the phase start time, or the playback time while playback is open. Look up the predicted sunspot number for the month from a space-weather service; 100 is the default.
-- **Noise:** at HF the outside noise is far above any receiver's own, so the planner uses VOACAP's noise at the receiver and takes HF receivers to have a 15 dB noise figure. A 0.5 µV (−113 dBm) receiver then needs about 10 dB signal-to-noise in 3 kHz.
-- **Usable frequencies by hour:** Coverage for an HF radio adds a chart of the frequencies that give a link at a typical NVIS distance, hour by hour, with the MUF and the radio's own frequency marked red where it fails. The note under it suggests a frequency that works for most of the failing hours.
-- **Switch it off** with Settings › **HF skywave (NVIS)** to see the ground wave alone.
+**HF.** Radios below 30 MHz use the ground wave and VOACAP skywave (NVIS) when the model is Automatic. See [HF: ground wave and NVIS](#h-hf-ground-wave-and-nvis).
 
 The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.
 
@@ -643,6 +630,46 @@ When you pick Longley-Rice, four more settings appear under the model descriptio
 ITM works out terrain roughness (Δh) and effective antenna heights from the profile and decides whether each path is in its line-of-sight, diffraction or troposcatter range. Over flat ground with vertical whips at low VHF it can predict a few dB less loss than the standard model, because real ground helps vertically polarised signals; with horizontal polarisation the two agree closely. Frequencies below 20 MHz or above 20 GHz fall back to the standard model.
 
 **Planner σ or ITM's own variability.** By default the chance of success uses the same σ as every other model (ITU-R P.1406 by frequency, or the value you set), so results stay comparable when you switch models. With **Use ITM's own variability**, each path gets its spread from ITM: the location variability grows with terrain roughness and frequency, and the time variability with distance. Over flat, open ground σ can fall below 1 dB, so the map changes sharply from green to nothing; over hills it can reach 10 dB or more, so a large margin is needed for "good". Coverage maps then say the range of σ used, and the path report shows σ for that path with its location and time parts. The σ box in Settings is not used while this is on.
+
+## HF: ground wave and NVIS
+
+HF radios (below 30 MHz) reach in two ways: the **ground wave**, which follows the ground out to tens of kilometres, and the **skywave**, sent upwards and returned by the ionosphere. NVIS (near-vertical incidence skywave) uses the skywave to fill a circle out to a few hundred kilometres, including the dead ground behind hills. Which one carries a link depends on the antennas, the distance, the frequency, the month and the time of day, so an HF link that works at noon can fail before dawn.
+
+### Checking an HF link
+
+1. **Set up the radios.** In **Stations**, set each radio's band to HF and its frequency, and choose its **HF antenna** (see below). For NVIS, use a dipole or a tied-back whip, and set the dipole's height.
+2. **Open Analyse › HF link** and choose the two radios.
+3. **Set when.** Choose the **Month**, **Time of day (UT)** and **Sunspot number** in the tool. They are the same as the HF settings in Settings. By default the month comes from the plan date and the hour from the phase start time, so check them: a phase starting at 0600Z in December is before sunrise.
+4. **Read the result.** The tool shows:
+   - the chance of success, and whether the ground wave or the skywave carries the link;
+   - **why** it fails, in plain words: for example "5.2 MHz is above the MUF (2.4 MHz) on most days at 0600Z", a ground wave too weak for the distance, or an antenna that sends little upwards;
+   - a better frequency for that hour, and the hours your frequency works;
+   - a table of ground wave against skywave: path loss, margin on its own, take-off angle, each antenna's gain, the MUF and how often the frequency is below it, the spread and the noise;
+   - **Which frequencies work, by hour**: a grid of 24 hours across and frequencies up, each cell green (good), amber (possible) or pale (fails) for this path and these antennas, with the MUF as a dashed line. Your frequency and the hour in use are boxed. Tap a cell for its figure.
+5. **Plan the frequencies.** Pick a frequency for each part of the day from the grid, typically higher by day and lower at night, and put them in the net's frequency plan.
+
+The same figures go into every other tool: the link colours, Coverage, Net coverage, the Network tool and the path report.
+
+### HF antennas
+
+HF radios have an **HF antenna** choice in the station's radio settings: 2 m or 4 m vehicle whip (each can be **Tied back**), 12 ft remote whip with radials, ½-wave horizontal dipole, droopy dipole, an NVIS antenna, or custom. The planner sets the radio's gain from the antenna and frequency. Whip efficiencies are estimated from their length against the wavelength, with an assumed loss in the tuner and ground (10 Ω on a vehicle, 5 Ω with radials). Short whips are very inefficient at the low end of HF, for example about 1% for a 2 m whip at 2 MHz. These are estimates: enter your own **Efficiency** if you have a figure for your fit. Tying a whip back costs about 3 dB along the ground. Horizontal antennas such as dipoles give almost no ground wave beyond a few kilometres; they are for skywave. For NVIS and custom antennas, enter the gain along the ground, the gain at high angles and the polarisation. Dipoles take a height (6 m for a dipole and 8 m for a droopy dipole unless you set one).
+
+### Ground wave
+
+Radios below 30 MHz use the ground wave model when the model is Automatic. At HF the signal follows the ground, and how far it reaches depends mostly on the frequency and the ground under the path: much further over the sea than over dry land. The planner reads land and water along each path from the land cover, and combines them with Millington's method. Set the ground type in Settings (**HF ground (land)** and **HF ground (water)**). Outside noise usually limits HF links, so keep **Radio noise environment** set to suit the area.
+
+
+### Skywave (NVIS)
+
+Radios below 30 MHz also get the skywave: the signal sent upwards and returned by the ionosphere. Near-vertical incidence skywave (NVIS) fills a circle out to a few hundred kilometres, including the dead ground beyond the ground wave. The planner uses **VOACAP**, the U.S. Government's HF prediction program, running inside the browser with its monthly ionosphere maps, so it works offline and with **Use only my data**.
+
+- **What VOACAP gives:** the loss between isotropic antennas, the take-off angle, how often the frequency is below that day's maximum usable frequency (MUF), the day-to-day spread and the radio noise (atmospheric, man-made and galactic) at the receiver. These are monthly medians: on a given day the ionosphere can differ a lot.
+- **Antennas:** the planner applies each antenna's gain at the take-off angle. A low dipole radiates upwards and is good for NVIS; a vertical whip sends almost nothing straight up; tying a whip back helps (about 5 dB at high angles in the planner's estimate). The radio settings show each antenna's gain at 80°.
+- **Combined with the ground wave:** the two add together, so near the station the ground wave carries the signal and further out the skywave does. Where the skywave carries it, the chance of success uses VOACAP's spread, which is wider than the ground wave's.
+- **When:** Settings › **HF month**, **HF time of day (UT)** and **Sunspot number (SSN)**. By default the month comes from the plan's date (or this month if the plan has no date), and the hour from the phase start time, or the playback time while playback is open. Look up the predicted sunspot number for the month from a space-weather service; 100 is the default.
+- **Noise:** at HF the outside noise is far above any receiver's own, so the planner uses VOACAP's noise at the receiver and takes HF receivers to have a 15 dB noise figure. A 0.5 µV (−113 dBm) receiver then needs about 10 dB signal-to-noise in 3 kHz.
+- **Usable frequencies by hour:** the **HF link** tool shows this for one link (below), and Coverage for an HF radio adds a chart of the frequencies that give a link at a typical NVIS distance, hour by hour, with the MUF and the radio's own frequency marked red where it fails. The note under it suggests a frequency that works for most of the failing hours.
+- **Switch it off** with Settings › ### Skywave (NVIS) to see the ground wave alone.
 
 ## Settings reference
 
@@ -778,9 +805,9 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 
 - Woods or towns in the middle of a path: they count only at each end. Mid-path ridges are covered by the terrain. Individual buildings are not modelled.
 - Fast multipath fading on the move (raise the "good" threshold to allow for it).
-- HF skywave and NVIS.
+- Hills under an HF ground-wave path (the ground wave assumes smooth earth), and day-to-day changes in the ionosphere (HF skywave is a monthly median).
 - Rain, seasonal foliage, interference from other users, and atmospheric ducting.
-- Antenna patterns in the vertical plane.
+- Antenna patterns in the vertical plane, apart from HF antennas at the skywave take-off angle.
 
 ## Third-party software
 
