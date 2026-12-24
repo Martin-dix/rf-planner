@@ -579,13 +579,20 @@ Set the model in **Settings → Propagation model**. The description under the l
 
 | Model | Use it for | Frequencies | Strength | Weakness |
 | --- | --- | --- | --- | --- |
-| Automatic | Mixed networks | All | Standard terrain below 1 GHz, line-of-sight link from 1 GHz | As the two it picks |
+| Automatic | Mixed networks | All | Ground wave below 30 MHz, standard terrain from 30 MHz to 1 GHz, line-of-sight link from 1 GHz | As the models it picks |
+| Ground wave (HF) | HF nets out to tens of kilometres, and further over the sea | Below 30 MHz | ITU-R P.368 ground wave over the land and water under the path | Smooth earth: hills aren't modelled. No skywave (NVIS) yet |
 | Standard terrain | VHF/UHF ground nets | 30 MHz – 3 GHz | Real terrain, earth curvature, credits hilltops; fast | Can be optimistic behind several ridges |
 | Multi-ridge (Deygout) | Hilly, broken ground | 30 MHz – 3 GHz | Adds up to three separate ridges; more cautious | Can over-predict where ridges are close together |
 | Line-of-sight link | SHF trunk and radio relay | 1 – 15 GHz | Free space plus diffraction; standard for point-to-point links | Optimistic for low antennas at VHF/UHF |
 | Okumura-Hata / COST-231 | Vehicles and handhelds in and around towns | 150 – 2000 MHz (extended 30 MHz – 3 GHz) | Built from large measurement campaigns; urban, suburban or open from land cover | Ignores the terrain profile; calibrated for a 30–200 m mast to a 1–10 m antenna over 1–20 km |
 | Egli | Quick cross-check | 40 MHz upwards | Very simple; measured over irregular terrain | Ignores the terrain profile; tuned to gently rolling ground |
 | Longley-Rice (ITM) | VHF/UHF nets and trunk links over real terrain; a reference cross-check | 20 MHz – 20 GHz (best 40 MHz – 10 GHz) | The NTIA Irregular Terrain Model: blends two-ray line of sight, smooth-earth and knife-edge diffraction and troposcatter from the profile; can give its own spread for each path | Slower; designed for paths of 1 km or more; no buildings or trees beyond the clutter at each end |
+
+**HF ground wave**
+
+Radios below 30 MHz use the ground wave model when the model is Automatic. At HF the signal follows the ground, and how far it reaches depends mostly on the frequency and the ground under the path: much further over the sea than over dry land. The planner reads land and water along each path from the land cover, and combines them with Millington's method. Set the ground type in Settings (**HF ground (land)** and **HF ground (water)**). Outside noise usually limits HF links, so keep **Radio noise environment** set to suit the area.
+
+HF radios have an **HF antenna** choice in the station's radio settings: 2 m or 4 m vehicle whip (each can be **Tied back**), 12 ft remote whip with radials, ½-wave horizontal dipole, droopy dipole, an NVIS antenna, or custom. The planner sets the radio's gain from the antenna and frequency. Whip efficiencies are estimated from their length against the wavelength, with an assumed loss in the tuner and ground (10 Ω on a vehicle, 5 Ω with radials). Short whips are very inefficient at the low end of HF, for example about 1% for a 2 m whip at 2 MHz. These are estimates: enter your own **Efficiency** if you have a figure for your fit. Tying a whip back costs about 3 dB along the ground. Horizontal antennas such as dipoles give almost no ground wave beyond a few kilometres; they are for skywave, which isn't modelled yet. For NVIS and custom antennas, enter the gain along the ground and the polarisation.
 
 The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.
 
@@ -615,6 +622,7 @@ ITM works out terrain roughness (Δh) and effective antenna heights from the pro
 | "Good" needs success probability of | 90% | The green threshold everywhere |
 | "Possible" needs at least | 50% | The amber threshold, and the edge of dead ground |
 | Signal variability σ | 0 (automatic) | 0 uses ITU-R P.1406 by frequency; any other value overrides it. Not used when Longley-Rice is set to use its own variability |
+| HF ground (land), HF ground (water) | Land (average), sea | Ground under HF ground-wave paths: wet, average, medium dry or very dry land; sea or fresh water |
 | ITM radio climate, ground, polarisation, spread | Maritime temperate over land, average ground, vertical, planner σ | Only shown and used with the Longley-Rice model (see *Choosing a propagation model*) |
 | Receiver height for maps | 2 m | Height of the receiving antenna across coverage maps |
 | Enemy intercept sensitivity | −120 dBm | Used by the Intercept footprint |
@@ -721,6 +729,7 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 - **Radio noise:** a receiver can't hear signals below the background noise its antenna picks up from engines, power lines, buildings and the galaxy. The planner adds this to every receiver's sensitivity, friendly and enemy, using the ITU-R P.372 median noise for the chosen environment and a 6 dB receiver noise figure. In rural ground that is about +16 dB at 44 MHz, +9 dB at 88 MHz, about +1 dB at 225 MHz and nothing at SHF, so it mainly shortens low-VHF ranges. Use Residential or Town near built-up areas, vehicle parks or generators. The path report shows the allowance used.
 - **Probability** = Φ(margin ÷ σ), with σ from ITU-R P.1406 unless you set it, or ITM's own spread for each path when you choose that.
 - **Longley-Rice (ITM):** the NTIA Irregular Terrain Model, version 1.4, point-to-point mode, ported line by line from NTIA's reference code. It gives the median basic transmission loss (50% of time, locations and situations) with surface refractivity 301 N-units; land-cover clutter at each end and system loss are added as for the other models. The port reproduces NTIA's published test cases to 0.01 dB. ITM's own spread, when used, combines its location variability and its time variability above the median: σ = √(σL² + σT²).
+- **Ground wave (HF):** NTIA's LFMF smooth-earth method for ITU-R P.368, ported line by line and checked against NTIA's examples and the C++ code to within 0.000001 dB. Mixed land and water paths use Millington's method.
 - **DF fix** combines each hearing DF site's bearing error (your accuracy × range) into a 95% error ellipse.
 
 **Data**
@@ -740,6 +749,8 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 ## Third-party software
 
 The Longley-Rice model is a JavaScript port of the **Irregular Terrain Model (ITM)** reference implementation by the U.S. Department of Commerce, National Telecommunications and Information Administration (NTIA), Institute for Telecommunication Sciences (https://github.com/NTIA/itm). That software is a work of the U.S. Government and is not subject to copyright protection in the United States; in other countries NTIA grants a royalty-free, worldwide right to modify and distribute it. NTIA/ITS provides it "as is" and makes no warranty of any kind. This version was modified on 21 December 2026: it was translated from C++ to JavaScript, its functions renamed, its warnings and errors simplified, and a function added that returns ITM's own spread for a path; the model maths is unchanged. The notice is also at the top of js/itm.js.
+
+The HF ground-wave model is a JavaScript port of NTIA's **LFMF-SmoothEarth** reference implementation of ITU-R P.368 (https://github.com/NTIA/LFMF). It was developed by employees of the U.S. Department of Commerce, National Telecommunications and Information Administration (NTIA), and under Title 17 United States Code Section 105 is not subject to copyright protection within the United States. Outside the United States, NTIA grants a non-exclusive, irrevocable, royalty-free right to publish, prepare derivative works and distribute it worldwide. Changed 24 December 2026: translated from C++ to JavaScript, keeping only the Airy functions the method uses, and returning no result instead of raising errors. NTIA makes no warranty of any kind as to the software or its results.
 
 Military symbols are drawn with **milsymbol** by Måns Beckman (https://github.com/spatialillusions/milsymbol), used under the MIT licence: Copyright (c) 2017 Måns Beckman. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the software without restriction, subject to including the copyright and permission notice; the software is provided "as is", without warranty of any kind. The full licence text is in lib/milsymbol-LICENSE.txt and at the top of lib/milsymbol.js.
 

@@ -1,7 +1,9 @@
 // Propagation maths: free space, diffraction, clutter, empirical models and probability.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPlanner } from './load.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadPlanner, root } from './load.mjs';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} expected ${b} ± ${tol}, got ${a}`);
 const fspl = (fMHz, dKm) => 32.45 + 20 * Math.log10(fMHz * dKm);
@@ -126,15 +128,17 @@ test('coverage raster has one value per cell', () => {
 test('the engine still runs on its own, as it does inside a Web Worker', async () => {
   // Rebuild the worker source the same way js/workers.js does and run it in a clean sandbox.
   const vm = await import('node:vm');
-  const p = loadPlanner(['core', 'engine', 'itm', 'mydata', 'geo', 'terrain', 'state']); p.elev.fill(0); p.clut.fill(0);
-  const fns = [p.el, p.ct, p.endL, p.J, p.objAdd, p.ploss, p.deyg, p.hata, p.egli, p.raster, ...p.ITM_FNS].map(f => f.toString()).join('\n');
-  for (const M of ['std', 'itm']) {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), all = [...html.matchAll(/<script src="js\/([\w-]+)\.js"><\/script>/g)].map(m => m[1]).filter(f => f !== 'boot');
+  const p = loadPlanner(all); p.elev.fill(0); p.clut.fill(0); p.itmSync();
+  const fns = [p.el, p.ct, p.endL, p.J, p.objAdd, p.ploss, p.deyg, p.hata, p.egli, p.raster, ...p.ITM_FNS].map(f => f.toString()).join('\n') + '\n' + p.GW_SRC();
+  for (const M of ['std', 'itm', 'gw']) {
+    const f = M === 'gw' ? 5 : 50;
     p.MSET = M;
     const src = `let T=${p.T},CS=${p.CS},STEP=${p.STEP},R=${p.R},RCS=${p.RCS},elev,clut,OBJ=null,MSET='${M}',ITMO=${JSON.stringify(p.ITMO)},PSG=0;const buf=new Float64Array(8192),pfb=new Float64Array(8194);\n${fns}\n` +
-      `elev=new Float32Array(T*T);clut=new Uint8Array(T*T);globalThis.out=ploss(2000,25000,4,30000,25000,2,50,1.333);`;
-    const ctx = { Math, Float32Array, Float64Array, Uint8Array };
+      `elev=new Float32Array(T*T);clut=new Uint8Array(T*T);globalThis.out=ploss(2000,25000,4,30000,25000,2,${f},1.333);`;
+    const ctx = { Math, Float32Array, Float64Array, Uint8Array, Map, JSON };
     vm.createContext(ctx);
     vm.runInContext(src, ctx);
-    near(ctx.out, p.ploss(2000, 25000, 4, 30000, 25000, 2, 50, 1.333), 1e-9, `worker result, ${M}`);
+    near(ctx.out, p.ploss(2000, 25000, 4, 30000, 25000, 2, f, 1.333), 1e-9, `worker result, ${M}`);
   }
 });
