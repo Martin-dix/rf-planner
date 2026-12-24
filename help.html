@@ -480,6 +480,28 @@
 <li>HCDR, trunk and anything else not in the plan keep a typed net name (choose <strong>Other</strong> in the Net list).</li>
 <li>In the Network tool and the plan summary, planned nets show their sub-net, for example "Div comd · Alt". The plan summary's <strong>Radios and frequencies</strong> section starts with the frequency plan table.</li>
 </ol>
+<p><strong>Satcom bridges (Scytale and SVB)</strong></p>
+<p>A station with a satcom bearer (Scytale) and a strategic voice bridge (SVB) can extend its nets over satcom to other stations with one. Groups of stations on the same net that can't hear each other by radio (separate "puddles") then become one net.</p>
+<ol>
+<li>Open the station in <strong>Stations</strong> and tick <strong>Satcom bearer (Scytale) with SVB</strong> (below its radios).</li>
+<li>Under <strong>Nets on the SVB</strong>, tick the radios whose nets are connected to the SVB at that station. You can tick several.</li>
+<li>
+<p>Under <strong>Satcom links to</strong>, tick the other stations it links to. Only stations that also have the bearer ticked are listed. A link ticked at one end shows at the other end too. Each station shows which nets the link would carry.</p>
+</li>
+<li>
+<p><strong>The same net at both ends.</strong> A net is extended only where it is on the SVB at both ends of a satcom link (the same net and sub-net). A net on one end only isn't carried, and a warning says so. Different nets are never joined over satcom.</p>
+</li>
+<li><strong>Rebroadcast connected nets.</strong> By default the nets on one SVB are kept apart. Tick <strong>Rebroadcast connected nets</strong> to join them to each other at that station too, as a rebro would.</li>
+<li><strong>On the map</strong>, each satcom link is a purple dotted line labelled with the nets it carries.</li>
+<li><strong>At the halt only.</strong> In playback, a satcom link is shown grey ("Satcom down (moving)") while either station is on the move.</li>
+<li><strong>The planner takes the satcom link to work.</strong> It doesn't model the satellite, the look angle or the terminal.</li>
+<li><strong>In the Network tool</strong>, satcom links count as good links (shown ⇄):</li>
+<li><strong>All nets</strong> treats two stations linked by satcom and sharing a net on both SVBs as joined.</li>
+<li><strong>A sub-net</strong> counts a member as reaching control if it hears an SVB station on that net and control hears another SVB station linked to it, for example "3 Coy · via Bde HQ ⇄ Bn HQ by satcom". It also says how many puddles the net is in, how many satcom joins them into, and which stations are still cut off.</li>
+<li><strong>The whole net</strong> routes through SVBs as well as rebros, and through rebroadcast at stations that have it ticked.</li>
+<li><strong>Single points of failure</strong> include a station whose satcom bearer carries others, and critical links include satcom links.</li>
+<li>The plan summary has a <strong>Satcom bridges</strong> section listing each station's SVB nets and each satcom link.</li>
+</ol>
 <h2 id="h-the-analysis-tools">The analysis tools</h2>
 <p>Open <strong>Analyse</strong> and tap a tool. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.</p>
 <div class="scroll"><table>
@@ -826,6 +848,10 @@
 <tr>
 <td>Rebros</td>
 <td>Each rebro, its nets and how well it reaches each member</td>
+</tr>
+<tr>
+<td>Satcom bridges</td>
+<td>Each station with a satcom bearer and SVB, the nets on its SVB, and the nets each satcom link extends</td>
 </tr>
 <tr>
 <td>Alternate HQ sites</td>
