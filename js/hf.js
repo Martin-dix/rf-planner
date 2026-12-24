@@ -19,12 +19,19 @@ return(run(sec)+run(sec.slice().reverse()))/2}
 // Ground-wave loss between two points: land and water along the path from the land cover, at the antennas' heights (0–50 m).
 function gwLoss(ax,ay,ah,bx,by,bh,f,n,D,out){const O=ITMO||{},sec=[];let land=0,wat=0;
 for(let i=0;i<n;i++){const t=(i+.5)/n,w=ct(ax+(bx-ax)*t,ay+(by-ay)*t)===3,d=D/n/1000;if(w)wat+=d;else land+=d;const l=sec[sec.length-1];if(l&&l.w===w)l.d+=d;else sec.push({w,d})}
-const h1=Math.min(50,Math.max(0,ah)),h2=Math.min(50,Math.max(0,bh)),pol=O.hp===0?0:1,L=gwMill(sec,f,h1,h2,pol,O.gwL?O:{gwL:[22,0.003],gwW:[70,5]});
-if(out)out.gw={land,wat,pol,sec:sec.length};return L}
+const h1=Math.min(50,Math.max(0,ah)),h2=Math.min(50,Math.max(0,bh)),pol=O.hp===0?0:1,Lg=gwMill(sec,f,h1,h2,pol,O.gwL?O:{gwL:[22,0.003],gwW:[70,5]});
+if(out)out.gw={land,wat,pol,sec:sec.length,L:Lg};
+// skywave (NVIS and beyond): VOACAP's loss between isotropic antennas, corrected for each antenna's gain at the take-off angle
+const S=O.sky||(O.skyOn&&typeof nvSkyFor==='function'?nvSkyFor(null,f):null);if(!S||!S.d||!S.d.length)return Lg;
+const dk=Math.max(S.d[0],D/1000),n2=S.d.length;let i=0;while(i<n2-2&&S.d[i+1]<dk)i++;const t=n2<2||dk>=S.d[n2-1]?(n2<2?0:1):Math.log(dk/S.d[i])/Math.log(S.d[i+1]/S.d[i]),
+iv=v=>n2<2?v[0]:v[i]+(v[i+1]-v[i])*Math.min(1,Math.max(0,t)),Li=iv(S.L),ang=iv(S.a),sg=iv(S.sg);
+const tx=typeof hfAntAt==='function'?hfAntAt(ax,ay,f):O.at||null,rx=typeof hfAntAt==='function'?hfAntAt(bx,by,f):null,dG=x=>x?hfElevG(x,ang,f)-(isFinite(x.g)?+x.g:0):0;
+const Ls=Li-dG(tx)-dG(rx),L=-10*Math.log10(Math.pow(10,-Lg/10)+Math.pow(10,-Ls/10));if(Ls<Lg-3)PSG=sg;
+if(out)out.sky={Li,L:Ls,ang,sg,mday:iv(S.mday),muf:iv(S.muf)};return L}
 // Source for the propagation workers: everything ground wave needs.
 function GW_SRC(){const v=n=>`const ${n}=${JSON.stringify(globalThis[n]??eval(n))};`;
 return ['LF_NQTT','LF_ASV','LF_AV','LF_APV','LF_AKP','LF_AK'].map(v).join('\n')+`\nconst LF_PI=${LF_PI},LF_EPS0=${LF_EPS0},LF_A0=${LF_A0},LF_C=${LF_C},LF_ETA=${LF_ETA};\n`+
-['cx_','cA','cS','cM','cK','cD','cAbs','cArg','cExp','cSqrt','cPowN','cPowR','lfEq'].map(n=>`const ${n}=${eval(n).toString()};`).join('\n')+'\n'+
+['cx_','cA','cS','cM','cK','cD','cAbs','cArg','cExp','cSqrt','cPowN','cPowR','lfEq'].map(n=>`const ${n}=${eval(n).toString()};`).join('\n')+'\n'+(typeof hfElevG==='function'?`const HF_SKY_ANT=${JSON.stringify(HF_SKY_ANT)};\n${hfElevG.toString()}\n${hfWhipEff.toString()}\n`:'')+
 `const GW_D=${JSON.stringify(GW_D)},GW_CACHE=new Map();\n`+[lfWofz,lfAiry,lfRoot,lfFlat,lfResidue,lfmf,gwCurve,gwAt,gwMill,gwLoss].map(f=>f.toString()).join('\n')+'\n'}
 
 /* antennas for HF radios. L: length (m); rl: assumed loss resistance (Ω) of the tuner, coil and ground; pol 1 vertical, 0 horizontal */
@@ -56,19 +63,21 @@ function hfOpts(){const L=HF_LAND[+set.hfLand]||HF_LAND[1],W=HF_WATER[+set.hfWat
 /* radio editor: the antenna for HF radios */
 function hfRadioHtml(r){if(!(r.f<30))return '';const h=hfAnt(r),a=h&&h.a;
 const opts=['',...Object.keys(HF_ANT)].map(k=>`<option value="${k}"${(r.ha||'')===k?' selected':''}>${k?HF_ANT[k].n:'Not set (use the gain above)'}</option>`).join('');
-let more='';if(a){if(a.cust)more=`<label>Gain along the ground (dBi)<input type="number" step="0.5" data-hf="hg" data-rid="${r.id}" value="${isFinite(r.hg)?r.hg:''}"></label><label>Polarisation<select data-hf="hp" data-rid="${r.id}"><option value="1"${r.hp===1?' selected':''}>Vertical</option><option value="0"${r.hp!==1?' selected':''}>Horizontal</option></select></label>`;
+let more='';if(a){if(a.cust)more=`<label>Gain along the ground (dBi)<input type="number" step="0.5" data-hf="hg" data-rid="${r.id}" value="${isFinite(r.hg)?r.hg:''}"></label><label>Gain at high angles, for skywave (dBi)<input type="number" step="0.5" data-hf="hs" data-rid="${r.id}" value="${isFinite(r.hs)?r.hs:''}" placeholder="Same as along the ground"></label><label>Polarisation<select data-hf="hp" data-rid="${r.id}"><option value="1"${r.hp===1?' selected':''}>Vertical</option><option value="0"${r.hp!==1?' selected':''}>Horizontal</option></select></label>`;
+if(r.ha==='dip'||r.ha==='droop')more+=`<label>Height above ground (m)<input type="number" min="0.5" max="50" step="0.5" data-hf="hh" data-rid="${r.id}" value="${r.hh>0?r.hh:''}" placeholder="${r.ha==='dip'?6:8}"></label>`;
 if(a.tie)more+=`<label class="chk"><input type="checkbox" data-hf="ht" data-rid="${r.id}"${r.ht?' checked':''}> Tied back</label>`;
 more+=`<label>Efficiency (%)<input type="number" min="0.1" max="100" step="0.1" data-hf="he" data-rid="${r.id}" value="${r.he>0?r.he:''}" placeholder="${h.eff!=null&&!a.cust?(h.eff*100).toFixed(h.eff<.1?1:0)+' (estimate)':'Enter yours'}"></label>`}
-const note=a?(a.cust?`Gain ${r.g} dBi along the ground, as entered.`:`Gain along the ground ${h.g.toFixed(1)} dBi at ${r.f} MHz, efficiency ${(h.eff*100).toFixed(h.eff<.1?1:0)}%${h.est?' (estimated from its size; enter your own figure if you have one)':''}${h.tie?'; tied back: about 3 dB less along the ground':''}.`):'Choose the antenna so the gain follows the frequency.';
+const up=a&&typeof hfElevG==='function'?hfElevG(r,80,r.f):NaN,upT=isFinite(up)?` At 80° elevation (NVIS): ${up.toFixed(1)} dBi.`:'';
+const note=a?(a.cust?`Gain ${r.g} dBi along the ground, as entered.${upT}`:`Gain along the ground ${h.g.toFixed(1)} dBi at ${r.f} MHz, efficiency ${(h.eff*100).toFixed(h.eff<.1?1:0)}%${h.est?' (estimated from its size; enter your own figure if you have one)':''}${h.tie?'; tied back: about 3 dB less along the ground':''}.${upT}`):'Choose the antenna so the gain follows the frequency.';
 return `<div class="hfant"><label>HF antenna<select data-hf="ha" data-rid="${r.id}">${opts}</select></label>${more}<p class="note">${note}</p></div>`}
 {const e0=renderEdit;renderEdit=function(){const r=e0.apply(this,arguments);try{const s=stView==='edit'&&byId(editId),box=$('edit');if(!s||!box)return r;
 for(const d of box.querySelectorAll('details.radio[data-rd]')){const rr=s.radios.find(x=>x.id==d.dataset.rd),g=d.querySelector('.grid2');if(rr&&g&&rr.f<30)g.insertAdjacentHTML('beforeend',hfRadioHtml(rr))}}catch(e){console.warn(e)}return r}}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.hf)return;const s=byId(editId),r=s&&s.radios.find(x=>x.id==t.dataset.rid);if(!r)return;const k=t.dataset.hf;
 if(k==='ha'){if(t.value)r.ha=t.value;else{delete r.ha;delete r.ht;delete r.he}}else if(k==='ht'){if(t.checked)r.ht=1;else delete r.ht}else if(k==='he'){const v=+t.value;if(t.value===''||!(v>0))delete r.he;else r.he=Math.min(100,v)}
-else if(k==='hg'){const v=+t.value;if(t.value===''||!isFinite(v))delete r.hg;else r.hg=v}else if(k==='hp')r.hp=+t.value?1:0;
+else if(k==='hg'||k==='hs'){const v=+t.value;if(t.value===''||!isFinite(v))delete r[k];else r[k]=v}else if(k==='hh'){const v=+t.value;if(t.value===''||!(v>0))delete r.hh;else r.hh=Math.min(50,v)}else if(k==='hp')r.hp=+t.value?1:0;
 hfSync();save();renderEdit();analyse()});
 
 /* keep the antenna fields when a plan is loaded */
 {const a0=apply;apply=function(o){const res=a0.apply(this,arguments);try{for(const q of Array.isArray(o&&o.st)?o.st:[]){const s=st.find(x=>x.id===(q.id|0));if(!s)continue;
 for(const qr of Array.isArray(q.radios)?q.radios:[]){const r=s.radios.find(x=>x.id===(qr.id|0));if(!r||!HF_ANT[qr.ha])continue;r.ha=qr.ha;if(qr.ht)r.ht=1;
-if(qr.he>0&&qr.he<=100)r.he=+qr.he;if(isFinite(qr.hg)&&qr.hg!==null)r.hg=+qr.hg;if(qr.hp===1||qr.hp===0)r.hp=qr.hp}}}catch(e){console.warn('HF antennas not loaded',e)}return res}}
+if(qr.he>0&&qr.he<=100)r.he=+qr.he;if(isFinite(qr.hg)&&qr.hg!==null)r.hg=+qr.hg;if(isFinite(qr.hs)&&qr.hs!==null)r.hs=+qr.hs;if(qr.hh>0&&qr.hh<=50)r.hh=+qr.hh;if(qr.hp===1||qr.hp===0)r.hp=qr.hp}}}catch(e){console.warn('HF antennas not loaded',e)}return res}}

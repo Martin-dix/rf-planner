@@ -5,7 +5,7 @@
 const MYDATA_KEY='rfplanner.mydata';
 let MYDATA=(()=>{try{return localStorage.getItem(MYDATA_KEY)==='1'}catch(e){return false}})();
 function myDataSet(on){try{on?localStorage.setItem(MYDATA_KEY,'1'):localStorage.removeItem(MYDATA_KEY)}catch(e){}if(!on)return;MYDATA=true;
-const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="default-src 'self' blob: data: 'unsafe-inline'";document.head.appendChild(m)}
+const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="default-src 'self' blob: data: 'unsafe-inline' 'wasm-unsafe-eval'";document.head.appendChild(m)}
 // Can this base map be used? Online ones can't be while the switch is on.
 const layerOk=k=>!MYDATA||k==='imp'||k==='shade'||k==='lc';
 
