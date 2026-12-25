@@ -18,10 +18,10 @@ const wp=(s,pid,...uvs)=>{s.route[pid]=uvs.map(uv=>P(...uv))};
 // highest ground near a point, for rebros and HF masts, when the terrain is loaded
 const high=(u,v,r)=>{if(typeof terrainReady==='undefined'||!terrainReady)return[u,v];let b=[u,v],bh=-1e9;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const uu=u+i*r/4,vv=v+j*r/4,[x,y]=P(uu,vv),h=el(x,y);if(h>bh){bh=h;b=[uu,vv]}}return b};
 // net plan: brigade command, and a battalion command net per battlegroup with Main, Alt and two sub-nets
-const net=(name,f)=>{const n={id:nnid++,name,band:'vhf',f};netPlan.push(n);return n};
+const net=(name,f,band='vhf')=>{const n={id:nnid++,name,band,f};netPlan.push(n);return n};
 const BDE=net('Bde cmd',{main:46.25,alt:47.125});const BN=[];for(let i=0;i<nBG;i++)BN.push(net(`BG${i+1} cmd`,{main:50+i*4,alt:50.875+i*4,s1:53.125+i*4,s2:53.625+i*4}));
 const V_=(n,sn,o={})=>RB('vhf',{nid:n.id,sn,net:n.name,f:n.f[sn],...o});
-const HF=(o)=>RB('hf',{net:'Bde HF',f:5.2,...o});
+const HFN=net('Bde HF',{main:5.2,alt:3.4},'hf'),HF=(o)=>RB('hf',{nid:HFN.id,sn:'main',net:HFN.name,f:HFN.f.main,...o});
 // brigade HQ just behind the centre, with its alternate (rear) HQ further back
 const bde=S('Bde HQ','hq',[0,-.08],[V_(BDE,'main',{h:10}),RB('hcdr',{net:'Bde recce',f:310,h:8}),RB('tb4',{net:'Trunk',f:4500,h:15,bw:20}),HF({ha:'dip',hh:10,h:10,p:100}),RB('tb3',{net:'Trunk rear',f:2050,h:15,bw:20})],{rings:[...new Set([5,10,20].map(r=>Math.max(1,Math.round(r*km/50))))],sym:{c:'10031002181100000000',dz:'',hf:''}});
 const rear=S('Bde Rear','hq',[-.18,-.34],[V_(BDE,'main',{h:8}),RB('tb4',{net:'Trunk',f:4590,h:15,bw:20}),HF({ha:'w37',h:12,p:100}),RB('tb3',{net:'Trunk rear',f:2150,h:15,bw:20}),...(big?[RB('tb1',{net:'Trunk rear',f:320,h:15,bw:30})]:[])],{up:0});

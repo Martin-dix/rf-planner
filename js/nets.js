@@ -1,24 +1,26 @@
-/* RF coverage planner: Nets tab. A VHF frequency plan: nets, each with Main, Alt and sub-nets 1 to 6 on their own frequencies.
+/* RF coverage planner: Nets tab. A VHF and HF frequency plan: VHF nets each with Main, Alt and sub-nets 1 to 6, HF nets with Main and Alt.
    Radios pick a net and sub-net in the Stations tab and take their frequency from here (see syncNets in state.js). */
 let netMsg='',netDel=0,netView='vhf',trMsg='',trFail=new Map();
 const SPACING=.025; // closer than one 25 kHz VHF channel counts as a clash
-function netClashes(){const L=[];for(const n of netPlan)for(const k of SNK)if(n.f[k]!=null)L.push({n,k,f:n.f[k]});
+const HF_SPACING=.003; // HF: closer than one 3 kHz channel
+const netSp=n=>n.band==='hf'?HF_SPACING:SPACING;
+function netClashes(){const L=[];for(const n of netPlan)for(const k of netKeys(n))if(n.f[k]!=null)L.push({n,k,f:n.f[k]});
 const out=new Map();const add=(id,t)=>{if(!out.has(id))out.set(id,[]);out.get(id).push(t)};
-for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],d=Math.abs(a.f-b.f);if(d>=SPACING-1e-9)continue;
+for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j],d=Math.abs(a.f-b.f);if(a.n.band!==b.n.band||d>=netSp(a.n)-1e-9)continue;
 const t=(x,y)=>d<1e-6?`${SNL[x.k]} ${x.f} is also ${y.n===x.n?'':esc(y.n.name)+' '}${SNL[y.k]}.`:`${SNL[x.k]} ${x.f} is only ${(d*1000).toFixed(1)} kHz from ${y.n===x.n?'':esc(y.n.name)+' '}${SNL[y.k]} ${y.f}.`;
 add(a.n.id,t(a,b));if(b.n!==a.n)add(b.n.id,t(b,a))}
 for(const n of netPlan){if(netPlan.some(q=>q!==n&&q.name===n.name))add(n.id,'Another net has the same name.');if(n.f.main==null&&Object.keys(n.f).length)add(n.id,'No Main frequency set.')}
 return out}
 const netToggle=()=>'';
-function renderNets(){const tb=$('trunkbody');if(tb){renderTrunkF(tb);tb.insertAdjacentHTML('beforeend','<h2>Checking the links</h2><p class="note"><b>Link check</b> at the top shows every link on the map with its margin, path and mast heights.</p><div class="row"><button class="btn" id="trcheck">Check the trunk links</button></div>')}const box=$('netsbody');if(!box)return;const B=BANDS.vhf,cl=netClashes();
+function renderNets(){const tb=$('trunkbody');if(tb){renderTrunkF(tb);tb.insertAdjacentHTML('beforeend','<h2>Checking the links</h2><p class="note"><b>Link check</b> at the top shows every link on the map with its margin, path and mast heights.</p><div class="row"><button class="btn" id="trcheck">Check the trunk links</button></div>')}const box=$('netsbody');if(!box)return;const cl=netClashes();
 const rad=n=>st.flatMap(s=>s.radios.filter(r=>r.nid===n.id).map(r=>({s,r})));
-box.innerHTML=netToggle()+`<p class="note">Build your VHF frequency plan here. In the Stations tab, pick a net and sub-net for each radio and its frequency is filled in from this plan; change a frequency here and every radio on it follows. HCDR, trunk and anything else not in the plan keep a typed net name.</p>
+box.innerHTML=netToggle()+`<p class="note">Build your VHF and HF frequency plan here. VHF nets have Main, Alt and up to six sub-nets; HF nets have Main and Alt. In the Stations tab, pick a net and sub-net for each radio and its frequency is filled in from this plan; change a frequency here and every radio on it follows. HCDR, trunk and anything else not in the plan keep a typed net name.</p>
 <div class="row"><button class="btn pri" id="netadd">New net</button><button class="btn" id="netbuild">Build from my stations</button></div>
 ${netMsg?`<p class="note" aria-live="polite">${esc(netMsg)}</p>`:''}
-${netPlan.length?'':'<p class="note">No nets yet. <b>Build from my stations</b> makes a net for each VHF net name already in your plan, using the frequencies its radios are on.</p>'}
-${netPlan.map(n=>{const R=rad(n),by=SNK.filter(k=>R.some(x=>x.r.sn===k)).map(k=>`${SNL[k]} ${R.filter(x=>x.r.sn===k).length}`).join(' · '),w=cl.get(n.id)||[];
-return `<fieldset class="netcard"><legend>${esc(n.name)}</legend><div class="grid2"><label>Net name<input data-nf="name" data-nid="${n.id}" value="${esc(n.name)}" maxlength="30"></label><label>Band<input value="${B.n} (${B.lo}–${B.hi} MHz)" disabled></label></div>
-<div class="snf">${SNK.map(k=>`<label>${SNL[k]}<input type="number" step="${SPACING}" min="${B.lo}" max="${B.hi}" data-nf="f" data-sn="${k}" data-nid="${n.id}" value="${n.f[k]??''}" placeholder="—" inputmode="decimal"></label>`).join('')}</div>
+${netPlan.length?'':'<p class="note">No nets yet. <b>Build from my stations</b> makes a net for each VHF or HF net name already in your plan, using the frequencies its radios are on.</p>'}
+${netPlan.map(n=>{const B=BANDS[n.band],K=netKeys(n),R=rad(n),by=K.filter(k=>R.some(x=>x.r.sn===k)).map(k=>`${SNL[k]} ${R.filter(x=>x.r.sn===k).length}`).join(' · '),w=cl.get(n.id)||[];
+return `<fieldset class="netcard"><legend>${esc(n.name)}</legend><div class="grid2"><label>Net name<input data-nf="name" data-nid="${n.id}" value="${esc(n.name)}" maxlength="30"></label><label>Band<select data-nf="band" data-nid="${n.id}">${NET_BANDS.map(b=>`<option value="${b}"${b===n.band?' selected':''}>${BANDS[b].n} (${BANDS[b].lo}–${BANDS[b].hi} MHz)</option>`).join('')}</select></label></div>
+<div class="snf">${K.map(k=>`<label>${SNL[k]}<input type="number" step="${n.band==='hf'?0.0005:SPACING}" min="${B.lo}" max="${B.hi}" data-nf="f" data-sn="${k}" data-nid="${n.id}" value="${n.f[k]??''}" placeholder="—" inputmode="decimal"></label>`).join('')}</div>
 <p class="note">${R.length?`${R.length} radio${R.length>1?'s':''}${by?` (${by})`:''}: ${R.map(x=>esc(x.s.name)).join(', ')}`:'No radios on this net yet. Pick it in the Net list of a radio in the Stations tab.'}</p>
 ${w.length?`<ul class="netwarn">${w.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
 <div class="row">${n.f.alt!=null&&R.some(x=>x.r.sn==='main')?`<button class="btn" data-nmv="${n.id}" data-to="alt">Move whole net to Alt</button>`:''}${n.f.main!=null&&R.some(x=>x.r.sn==='alt')?`<button class="btn" data-nmv="${n.id}" data-to="main">Move whole net to Main</button>`:''}<button class="btn warn" data-ndel="${n.id}">${netDel===n.id?'Confirm: delete this net':'Delete net'}</button></div></fieldset>`}).join('')}`}
@@ -30,15 +32,16 @@ if(t.dataset.nmv){const id=+t.dataset.nmv,to=t.dataset.to,from=to==='alt'?'main'
 if(t.dataset.ndel){const id=+t.dataset.ndel;if(netDel!==id){netDel=id;renderNets();return}netDel=0;const n=netPlan.find(q=>q.id===id);netPlan=netPlan.filter(q=>q.id!==id);let c=0;for(const s of st)for(const r of s.radios)if(r.nid===id){delete r.nid;delete r.sn;c++}netMsg=`Deleted ${n?n.name:'the net'}. ${c?`Its ${c} radio${c===1?' keeps its':'s keep their'} net name and frequency, typed in.`:''}`;netChanged()}});
 $('netsbody').addEventListener('change',e=>{if(netView==='trunk')return trChange(e.target);const t=e.target.closest('[data-nf]');if(!t)return;const n=netPlan.find(q=>q.id==t.dataset.nid);if(!n)return;netMsg='';netDel=0;
 if(t.dataset.nf==='name'){n.name=t.value.trim().slice(0,30)||n.name}
+else if(t.dataset.nf==='band'){const d=netSetBand(n,t.value);netMsg=`${n.name} is now ${BANDS[n.band].n}.${d?` ${d} frequenc${d===1?'y was':'ies were'} dropped: ${n.band==='hf'?`HF nets have only Main and Alt, in ${BANDS.hf.lo}–${BANDS.hf.hi} MHz`:`they were outside ${BANDS.vhf.lo}–${BANDS.vhf.hi} MHz`}.`:''}`}
 else{const k=t.dataset.sn,B=BANDS[n.band];if(t.value.trim()===''){delete n.f[k]}else{let v=+t.value;if(!isFinite(v))return;v=Math.round(Math.min(B.hi,Math.max(B.lo,v))*10000)/10000;n.f[k]=v}}
 netChanged()});
 // Makes a net for each VHF net name in the plan (or fills in one that exists), taking the most-used frequency as Main and the rest as Alt and sub-nets.
-function netBuild(){const g=new Map();for(const s of st){if(ROLES[s.role].e)continue;for(const r of s.radios){if(r.nid||r.band!=='vhf')continue;if(!g.has(r.net))g.set(r.net,[]);g.get(r.net).push(r)}}
-if(!g.size)return st.some(s=>!ROLES[s.role].e&&s.radios.some(r=>r.band==='vhf'))?'Every VHF radio is already on a net in the plan.':'There are no VHF radios in the plan yet.';let made=0,linked=0,left=0;
-for(const[name,rs]of g){let n=netPlan.find(q=>q.name===name&&q.band==='vhf');if(!n){n={id:nnid++,name:name.slice(0,30),band:'vhf',f:{}};netPlan.push(n);made++}
+function netBuild(){const g=new Map();for(const s of st){if(ROLES[s.role].e)continue;for(const r of s.radios){if(r.nid||!NET_BANDS.includes(r.band))continue;const key=r.band+'|'+r.net;if(!g.has(key))g.set(key,[]);g.get(key).push(r)}}
+if(!g.size)return st.some(s=>!ROLES[s.role].e&&s.radios.some(r=>NET_BANDS.includes(r.band)))?'Every VHF and HF radio is already on a net in the plan.':'There are no VHF or HF radios in the plan yet.';let made=0,linked=0,left=0;
+for(const[key,rs]of g){const band=key.slice(0,key.indexOf('|')),name=key.slice(key.indexOf('|')+1),K=netKeys({band});let n=netPlan.find(q=>q.name===name&&q.band===band);if(!n){n={id:nnid++,name:name.slice(0,30),band,f:{}};netPlan.push(n);made++}
 const fq=[...rs.reduce((m,r)=>m.set(r.f,(m.get(r.f)||0)+1),new Map())].sort((a,b)=>b[1]-a[1]||a[0]-b[0]).map(a=>a[0]);
-for(const f of fq){let k=SNK.find(k=>n.f[k]!=null&&Math.abs(n.f[k]-f)<1e-6);if(!k){k=SNK.find(k=>n.f[k]==null);if(k)n.f[k]=f}for(const r of rs)if(Math.abs(r.f-f)<1e-6){if(k){r.nid=n.id;r.sn=k;linked++}else left++}}}
-return `Made ${made} net${made===1?'':'s'} and linked ${linked} radio${linked===1?'':'s'}.${left?` ${left} radio${left===1?' is':'s are'} on a ninth frequency and kept ${left===1?'its':'their'} typed net.`:''}`}
+for(const f of fq){let k=K.find(k=>n.f[k]!=null&&Math.abs(n.f[k]-f)<1e-6);if(!k){k=K.find(k=>n.f[k]==null);if(k)n.f[k]=f}for(const r of rs)if(Math.abs(r.f-f)<1e-6){if(k){r.nid=n.id;r.sn=k;linked++}else left++}}}
+return `Made ${made} net${made===1?'':'s'} and linked ${linked} radio${linked===1?'':'s'}.${left?` ${left} radio${left===1?' is':'s are'} on more frequencies than the net has slots for (eight on VHF, two on HF) and kept ${left===1?'its':'their'} typed net.`:''}`}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t==='nets'){netMsg='';netDel=0;renderNets()}if(b&&b.dataset.t==='trunk'){trMsg='';renderNets()}});
 // Trunk section: the frequency lists, Assign frequencies and the links table.
 $('trunkbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='trcheck'){trView='check';trShow();return}trClick(t)});

@@ -43,3 +43,18 @@ test('the plan survives a save and load, and a radio on a deleted net keeps its 
   const b = p.byId(2).radios[0];
   assert.equal(b.nid, undefined); assert.equal(b.net, 'Div comd'); assert.equal(b.f, 46.25);
 });
+
+test('HF nets: Main and Alt only; changing a net to HF drops its sub-nets and moves their radios', () => {
+  const p = loadPlanner(F);
+  p.apply({ ...plan(), netPlan: [{ id: 3, name: 'Div comd', band: 'vhf', f: { main: 44.15, alt: 46.25, s1: 41.875 } }, { id: 4, name: 'Bde HF', band: 'hf', f: { main: 5.2, alt: 3.4, s1: 7.1 } }], nnid: 5 });
+  assert.deepEqual(Object.keys(p.netPlan[1].f), ['main', 'alt'], 'loading an HF net keeps only Main and Alt');
+  const r = p.byId(2).radios[0]; r.sn = 's1';
+  p.netPlan[0].f.s1 = 41.875;
+  const d = p.netSetBand(p.netPlan[0], 'hf');
+  assert.equal(d, 3, 'the VHF frequencies are outside HF, and SN 1 is not an HF slot');
+  assert.equal(p.netPlan[0].band, 'hf');
+  assert.ok(['main', 'alt'].includes(r.sn));
+  p.netPlan[0].f.main = 6.5; p.syncNets();
+  assert.equal(r.band, 'hf'); assert.equal(r.f, 6.5);
+  assert.deepEqual([...p.netKeys({ band: 'vhf' })], ['main', 'alt', 's1', 's2', 's3', 's4', 's5', 's6']);
+});

@@ -46,7 +46,7 @@
 </tr>
 <tr>
 <td>Nets</td>
-<td>Your VHF frequency plan: nets with Main, Alt and sub-net frequencies</td>
+<td>Your VHF and HF frequency plan: VHF nets with Main, Alt and sub-net frequencies, HF nets with Main and Alt</td>
 </tr>
 <tr>
 <td>Trunk</td>
@@ -463,19 +463,20 @@
 </tr>
 </tbody>
 </table></div>
-<p><strong>The VHF frequency plan (Nets tab)</strong></p>
-<p>Set up each VHF net once, then pick it for each radio.</p>
+<p><strong>The VHF and HF frequency plan (Nets tab)</strong></p>
+<p>Set up each VHF or HF net once, then pick it for each radio.</p>
 <ol>
-<li>In <strong>Nets</strong>, tap <strong>New net</strong>, name it, and enter a frequency for <strong>Main</strong> and any of <strong>Alt</strong> and <strong>SN 1</strong> to <strong>SN 6</strong>. Leave unused sub-nets empty.</li>
-<li>In <strong>Stations</strong>, set each radio's <strong>Net</strong> to the net and choose its <strong>Sub-net</strong>. The frequency is filled in from the plan and can't be typed over (it shows 🔗).</li>
+<li>In <strong>Nets</strong>, tap <strong>New net</strong>, name it and choose its <strong>Band</strong>: VHF CNR or HF. Enter a frequency for <strong>Main</strong> and, if you have them, <strong>Alt</strong> and (VHF only) <strong>SN 1</strong> to <strong>SN 6</strong>. Leave unused ones empty. HF nets have only Main and Alt.</li>
+<li>In <strong>Stations</strong>, set each radio's <strong>Net</strong> to the net (HF nets are marked "(HF)") and choose its <strong>Sub-net</strong>, or for an HF net its <strong>Frequency</strong>. A radio on an HF net becomes an HF radio. The frequency is filled in from the plan and can't be typed over (it shows 🔗).</li>
 <li>
 <p>Change a frequency in <strong>Nets</strong> and every radio on that sub-net follows straight away.</p>
 </li>
 <li>
-<p><strong>Build from my stations</strong> makes a net for each VHF net name already in your plan. The most-used frequency becomes Main and the others Alt and the sub-nets, and the radios are linked to them. Use it once to convert an existing plan.</p>
+<p><strong>Build from my stations</strong> makes a net for each VHF or HF net name already in your plan. The most-used frequency becomes Main and the others Alt and the sub-nets, and the radios are linked to them. Use it once to convert an existing plan.</p>
 </li>
 <li><strong>Move whole net to Alt</strong> (or back to Main) moves every radio on the net in one go, for example to see the effect of going to Alt when jammed.</li>
-<li>Each net lists its radios and how many are on each sub-net, and warns about a frequency used twice or less than 25 kHz from another in the plan.</li>
+<li>Each net lists its radios and how many are on each sub-net, and warns about a frequency used twice, or closer than one channel to another net on the same band: 25 kHz on VHF, 3 kHz on HF.</li>
+<li><strong>Changing a net's band</strong> drops the frequencies the new band can't have, such as sub-nets when a VHF net becomes HF, and says how many. Radios that were on a dropped sub-net move to one that is left.</li>
 <li><strong>Delete net</strong> asks you to confirm. Its radios keep their last net name and frequency, typed in.</li>
 <li>HCDR, trunk and anything else not in the plan keep a typed net name (choose <strong>Other</strong> in the Net list).</li>
 <li>In the Network tool and the plan summary, planned nets show their sub-net, for example "Div comd · Alt". The plan summary's <strong>Radios and frequencies</strong> section starts with the frequency plan table.</li>

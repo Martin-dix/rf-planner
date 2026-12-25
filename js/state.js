@@ -13,9 +13,16 @@ function plan(){syncPos();return{v:4,name:planName,ipb,st,set,mode,pick,sel,phas
 /* VHF net plan (Nets tab): each net has up to eight sub-nets, each with its own frequency. A radio linked to a net (r.nid, r.sn)
    takes its net name, band and frequency from the plan, so every tool keeps working on r.net and r.f as before. */
 const SNK=['main','alt','s1','s2','s3','s4','s5','s6'],SNL={main:'Main',alt:'Alt',s1:'SN 1',s2:'SN 2',s3:'SN 3',s4:'SN 4',s5:'SN 5',s6:'SN 6'};
+// The frequencies a net can have: VHF nets have Main, Alt and six sub-nets; HF nets only Main and Alt.
+const NET_BANDS=['vhf','hf'],netKeys=n=>n&&n.band==='hf'?['main','alt']:SNK;
+/* Changes a net's band: drops the frequencies the new band can't have (sub-nets on HF, and any outside its range) and moves radios on a
+   dropped sub-net to one that is left. Returns how many frequencies were dropped. */
+function netSetBand(n,band){if(!NET_BANDS.includes(band)||n.band===band)return 0;const B=BANDS[band],K=netKeys({band});let dropped=0;
+for(const k of Object.keys(n.f))if(!K.includes(k)||n.f[k]<B.lo||n.f[k]>B.hi){delete n.f[k];dropped++}n.band=band;
+for(const s of st)for(const r of s.radios)if(r.nid===n.id&&!K.includes(r.sn))r.sn=K.find(k=>n.f[k]!=null)||'main';return dropped}
 let netPlan=[],nnid=1;
 function syncNets(){for(const s of st)for(const r of s.radios){if(!r.nid)continue;const n=netPlan.find(q=>q.id===r.nid);if(!n){delete r.nid;delete r.sn;continue}
-if(n.f[r.sn]==null)r.sn=SNK.find(k=>n.f[k]!=null)||r.sn||'main';r.net=n.name;r.band=n.band;if(n.f[r.sn]!=null)r.f=n.f[r.sn]}}
+if(n.f[r.sn]==null||!netKeys(n).includes(r.sn))r.sn=netKeys(n).find(k=>n.f[k]!=null)||'main';r.net=n.name;r.band=n.band;if(n.f[r.sn]!=null)r.f=n.f[r.sn]}}
 // A radio's net as shown in lists: "Div comd · Alt" for a linked radio, otherwise its typed net name.
 const rk=r=>r.nid&&r.sn?`${r.net} · ${SNL[r.sn]}`:r.net;
 function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
@@ -26,7 +33,7 @@ set={...S0,...(o.set||{})};if(!LAYERS[set.layer])set.layer='topo';AO=o.AO&&isFin
 phases=Array.isArray(o.phases)&&o.phases.length?o.phases.map(p=>({id:p.id|0,name:String(p.name||'Phase')})):[{id:1,name:'Phase 1'}];pnid=Math.max(o.pnid|0,...phases.map(p=>p.id+1));
 ph=phases.some(p=>p.id===o.ph)?o.ph:phases[0].id;nid=Math.max(0,...st.map(s=>s.id))+1;rnid=Math.max(0,...st.flatMap(s=>s.radios.map(r=>r.id)))+1;
 for(const s of st){const p=s.pos[ph];if(p){s.x=+p[0];s.y=+p[1]}}
-netPlan=Array.isArray(o.netPlan)?o.netPlan.filter(n=>n&&BANDS[n.band]).map(n=>({id:n.id|0,name:String(n.name||'Net').slice(0,30),band:n.band,f:Object.fromEntries(SNK.filter(k=>n.f&&isFinite(n.f[k])&&n.f[k]!==null&&n.f[k]!=='').map(k=>[k,+n.f[k]]))})):[];
+netPlan=Array.isArray(o.netPlan)?o.netPlan.filter(n=>n&&BANDS[n.band]).map(n=>({id:n.id|0,name:String(n.name||'Net').slice(0,30),band:n.band,f:Object.fromEntries(netKeys(n).filter(k=>n.f&&isFinite(n.f[k])&&n.f[k]!==null&&n.f[k]!=='').map(k=>[k,+n.f[k]]))})):[];
 planName=String(o.name||'').slice(0,60);{const q=o.ipb&&typeof o.ipb==='object'?o.ipb:{},d=IPB0(),sh=q.shape&&Array.isArray(q.shape.pts)&&q.shape.pts.length>2?{t:String(q.shape.t||'free'),pts:q.shape.pts.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>[+p[0],+p[1]]),...(isFinite(q.shape.r)?{r:+q.shape.r}:{})}:null;ipb={...d,shape:sh,thr:['none','N','NE','E','SE','S','SW','W','NW'].includes(q.thr)?q.thr:'none',fromMap:!!q.fromMap,thrB:isFinite(q.thrB)&&q.thrB!==null?+q.thrB:null,band:BANDS[q.band]?q.band:'vhf',mast:Math.min(30,Math.max(1,+q.mast||10)),show:['plan','ipb','both'].includes(q.show)?q.show:'plan',ran:!!q.ran,ao:String(q.ao||''),clut:q.clut!==false,osm:q.osm!==false}}nnid=Math.max(o.nnid|0,1,...netPlan.map(n=>n.id+1));syncNets();pairOld();syncLinks()}
 const byId=id=>st.find(s=>s.id==id);
 // Hidden stations (unticked in the Stations list) are left off the map and out of every tool.
