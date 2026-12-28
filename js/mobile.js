@@ -5,7 +5,7 @@
 const mob={on:false,tab:'an',size:'peek',moved:[],drag:null};
 const MOB_Q=window.matchMedia('(max-width: 700px)');
 // The tab bar holds four sections chosen in Settings (kept on this device), then More, which lists the rest.
-const MOB_TABS={tools:['Map','Measure, range rings, line of sight, go to, convert'],stn:['Stations','Add, edit and move stations'],nets:['Nets','Who can talk on each net, and the VHF and HF frequencies'],trunk:['Trunk','Trunk frequencies and links'],an:['Analyse','Coverage, network and the other analyses'],ipb:['EM IPB','Electromagnetic reading of the ground'],ter:['Area','Choose and load the area of operations'],data:['Data','Offline areas, your own map data, installing the app'],set:['Settings','Planning assumptions, grids, saving the plan'],help:['Help','The user guide']};
+const MOB_TABS={tools:['Map','Measure, range rings, line of sight, go to, convert'],stn:['Stations','Add, edit and move stations'],nets:['Nets','Who can talk on each net, and the VHF and HF frequencies'],trunk:['Trunk','Trunk frequencies and links'],an:['Analyse','Coverage, network and the other analyses'],prob:['Problems','Where and when comms are weak or lost'],ipb:['EM IPB','Electromagnetic reading of the ground'],ter:['Area','Choose and load the area of operations'],data:['Data','Offline areas, your own map data, installing the app'],set:['Settings','Planning assumptions, grids, saving the plan'],help:['Help','The user guide']};
 const MOB_DEF=['tools','stn','nets','an'];
 const MOB_ICON={tools:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',more:($('mnav').querySelector('[data-mt2=more] svg')||{}).outerHTML||''};
 function mobChosen(){try{const a=JSON.parse(localStorage.getItem('rfplanner.tabs'));if(Array.isArray(a)&&a.length===4&&a.every(k=>MOB_TABS[k])&&new Set(a).size===4)return a}catch(e){}return MOB_DEF.slice()}
@@ -41,7 +41,7 @@ function mobPeek(){if(!mob.on)return;let t='',h='';const st0=$('status').textCon
 if(mob.tab==='an'){t=(MODES[mode]&&MODES[mode].n)||'Analyse';const big=$('out').querySelector('.big'),p=big&&big.nextElementSibling;h=big?`<b>${esc(big.textContent)}</b> ${esc(p&&p.tagName==='P'?p.textContent.split(/(?<=\.)\s/)[0]:'')}`:esc(($('out').querySelector('.lead')||{}).textContent||st0)}
 else if(mob.tab==='stn'){t='Stations';const s=byId(sel);h=addRole?'<b>Tap the map</b> to place the new station':s?`<b>${esc(s.name)}</b> selected · tap it on the map to move`:`${st.length} station${st.length===1?'':'s'}`}
 else if(mob.tab==='tools'){t='Map tools';const b=$('mtp').querySelector('.big');h=mt.tool?`<b>${esc((MT_TOOLS.find(q=>q[0]===mt.tool)||[])[1]||'')}</b> ${b?esc(b.textContent):'· tap the map'}`:'Measure, range rings, line of sight, go to, convert'}
-else{t=(MOB_TABS[mob.tab]||['More'])[0];h=mob.tab==='nets'&&typeof ngHead==='function'&&ngOpen()?esc(ngHead()):''}
+else{t=(MOB_TABS[mob.tab]||['More'])[0];h=mob.tab==='nets'&&typeof ngHead==='function'&&ngOpen()?esc(ngHead()):mob.tab==='prob'&&typeof prPeek==='function'?prPeek():''}
 if(!terrainReady)h=esc(terrErr?'The terrain could not be loaded':st0);
 $('mpeek').innerHTML=`<span class="mpt">${esc(t)}</span><span class="mph">${h}</span>`}
 // Dragging the top strip resizes the sheet; a tap toggles between peek and half.

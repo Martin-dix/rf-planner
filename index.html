@@ -42,6 +42,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <button role="tab" data-t="nets" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-4M8.3 13l7.4 4"/></svg><span>Nets</span></button>
 <button role="tab" data-t="trunk" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21V9"/><path d="M8 21l4-12 4 12"/><path d="M9.5 16h5"/><path d="M7.5 6.5a6 6 0 0 1 9 0"/><path d="M5 4a9.5 9.5 0 0 1 14 0"/></svg><span>Trunk</span></button>
 <button role="tab" data-t="an" aria-selected="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16l4-6 4 3 5-8"/></svg><span>Analyse</span></button>
+<button role="tab" data-t="prob" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.5v.01"/></svg><span>Problems</span><b id="prbadge" hidden></b></button>
 <button role="tab" data-t="ipb" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>EM IPB</span></button>
 <button role="tab" data-t="ter" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.5"/></svg><span>Area</span></button>
 <button role="tab" data-t="data" aria-selected="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Data</span></button>
@@ -153,6 +154,8 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 
 </div>
 
+<div class="pane" id="p-prob" hidden><div id="prbody"></div></div>
+
 <div class="pane" id="p-trunk" hidden><div id="trseg" class="segrow" role="group" aria-label="Trunk view"></div><div id="trunkbody"></div><div id="trhost" hidden></div></div>
 
 <div class="pane" id="p-data" hidden>
@@ -230,6 +233,12 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 
 <aside id="insp" aria-label="Selected station" hidden></aside>
 </main>
+<section id="tl" aria-label="Timeline">
+<div class="tlgrid"><div class="tlnow"><button id="tlplay" aria-label="Play the plan"></button><div><b id="tltime"></b><span id="tlname"></span></div></div>
+<div class="tltrack"><div id="tlph" aria-hidden="true"></div><div id="tlgap" aria-hidden="true"></div><i class="tlcur" aria-hidden="true"></i><input type="range" id="tlslide" step="60000" aria-label="Time shown on the map"></div>
+<div class="tlend"><button id="tlsum"></button><button id="tltog" class="btn"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12 9 6 15 12"/></svg></button></div></div>
+<div id="tlbody" hidden><div class="tlgrid tlhd"><div id="tlseg" class="segrow" role="group" aria-label="Timeline rows"><button class="mb" data-tlv="nets">Nets</button><button class="mb" data-tlv="moves">Moves</button></div><div id="tlaxis" aria-hidden="true"></div><label class="tlspd">Speed<select id="tlx"></select></label></div><div id="tlrows"></div></div>
+</section>
 <footer id="foot">
 <div id="bar"><span id="status">Starting…</span><span id="legend"></span></div>
 <div id="probe"></div>
@@ -287,6 +296,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/hflink.js"></script>
 <script src="js/pbcomms.js"></script>
 <script src="js/netgrid.js"></script>
+<script src="js/timeline.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>
