@@ -41,7 +41,7 @@ The planner fills the window. It is dark by default; **Settings › Display › 
 | Section | What it is for |
 | --- | --- |
 | Stations | Add, edit and delete stations and their radios |
-| Nets | Your VHF and HF frequency plan: VHF nets with Main, Alt and sub-net frequencies, HF nets with Main and Alt |
+| Nets | A grid of who is on which net and whether it works, and your VHF and HF frequency plan |
 | Trunk | Trunk frequency lists for Bands I, III and IV, automatic assignment to every trunk link, and the links table |
 | Analyse | The twelve planning tools and their results |
 | EM IPB | Electromagnetic reading of the ground: commanding, screened and built-up areas, masts and power lines |
@@ -298,11 +298,38 @@ The band presets are generic planning figures, not the specification of any fiel
 | Trunk Band III | 1350–2690 MHz | 2000 MHz | 5 W | 18 dBi | −90 dBm | 15 m |
 | Trunk Band IV | 4400–5000 MHz | 4700 MHz | 1 W | 20 dBi | −85 dBm | 15 m |
 
-**The VHF and HF frequency plan (Nets tab)**
+### The stations and nets grid
+
+Open **Nets** to see who is on what, and whether it works. There is a row for each friendly station, under the station it reports to, and a column for each net. **Grid** and **Map** at the top switch between the grid and the map with the frequency plan beside it.
+
+**Reading it**
+
+- **Each figure** is the station's chance of reaching the net's **Control**, the highest HQ on that net, in the phase shown at the top, with everyone halted. Change the phase to see the next one.
+- **Green** is good, **▲** is weak and **✕** fails, using the same limits as the rest of the planner (Settings).
+- **Via rebro** or **via satcom** under a figure means there is no good direct link, so it depends on that relay. The figure is then for the whole route. Tap it to see the route.
+- **SN 1**, **Alt** and so on under a figure is the channel that station is on, when it isn't Main.
+- **Trunk** and **Satcom** show whether each station's links are up. A trunk link is up when it is good with 60% of the Fresnel zone clear, as in **Trunk › Link check**. Satcom is taken to work wherever a link carries a net.
+- The panel on the right lists the links to look at first, worst first.
+
+A figure can differ from the **Network** tool. The grid shows a good direct link as direct, where the Network tool always takes the route with the best chance, even over satcom.
+
+**Changing the plan from it**
+
+- **Tap a figure** to change that radio: its channel, power, mast height, gain and sensitivity. The figures update straight away. **Take off this net** removes the radio.
+- **Tap an empty square** (**+**) to add that station to that net. The new radio has the band's generic power, gain and sensitivity, so set your own.
+- **Tap a net's name** to change its name and frequencies, move the whole net to Alt or back to Main, or set the power of every radio on it.
+- **Tap a station's name** to see all its nets and links together, open its full page or show it on the map.
+- **Undo** steps back through changes made in the grid, up to 20. Changing the plan anywhere else clears it.
+
+With a keyboard, Tab moves into the grid, the arrow keys move around it, Enter opens a square and Esc closes the panel.
+
+**On a phone**, Nets shows one net at a time under **Who can talk**. Pick the net at the top and tap a station to change its radio. **Frequencies** is the frequency plan.
+
+### The VHF and HF frequency plan
 
 Set up each VHF or HF net once, then pick it for each radio.
 
-1. In **Nets**, tap **New net**, name it and choose its **Band**: VHF CNR or HF. Enter a frequency for **Main** and, if you have them, **Alt** and (VHF only) **SN 1** to **SN 6**. Leave unused ones empty. HF nets have only Main and Alt.
+1. In **Nets**, choose **Map** (**Frequencies** on a phone), tap **New net**, name it and choose its **Band**: VHF CNR or HF. Enter a frequency for **Main** and, if you have them, **Alt** and (VHF only) **SN 1** to **SN 6**. Leave unused ones empty. HF nets have only Main and Alt.
 2. In **Stations**, set each radio's **Net** to the net (HF nets are marked "(HF)") and choose its **Sub-net**, or for an HF net its **Frequency**. A radio on an HF net becomes an HF radio. The frequency is filled in from the plan and can't be typed over (it shows 🔗).
 3. Change a frequency in **Nets** and every radio on that sub-net follows straight away.
 
