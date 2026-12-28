@@ -58,7 +58,7 @@
 </tr>
 <tr>
 <td>Problems</td>
-<td>Where and when comms are weak or lost, worst first. See <a href="#h-problems">Problems</a></td>
+<td>Where and when comms are weak or lost, frequency clashes and weak points, worst first. See <a href="#h-problems">Problems</a></td>
 </tr>
 <tr>
 <td>EM IPB</td>
@@ -684,13 +684,32 @@
 </ul>
 <p>With the <strong>Nets</strong> grid open, playing or choosing a time opens <strong>Problems</strong>, so you can see the map.</p>
 <h3 id="h-problems">Problems</h3>
-<p><strong>Problems</strong> lists every gap in comms, worst first: <strong>Lost</strong> before <strong>Weak</strong>, then the longest. The number on its icon is how many are lost, or how many are weak if none are lost. Each entry says who loses which net, when, for how long, and why.</p>
+<p><strong>Problems</strong> lists everything the planner finds wrong with your comms plan, worst first. Each entry says what is wrong, when, and why. Clashes and weak points also say how to fix them.</p>
 <ul>
-<li><strong>Tap one</strong> to go to it on the map, at the time it is at its worst. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.</li>
+<li><strong>Lost</strong> ✕ and <strong>Weak</strong> ▲ are gaps in comms: a station that can't reach its net's control, or has only a possible route, and trunk links that fail. The longest come first.</li>
+<li><strong>Frequency clashes</strong> ≈ are radios or nets that would interfere with each other. See <a href="#h-frequency-clashes">Frequency clashes</a>.</li>
+<li><strong>Weak points</strong> ◆ are stations that others depend on. See <a href="#h-weak-points">Weak points</a>.</li>
+</ul>
+<p>The buttons at the top jump to each group. The number on the Problems icon is how many are lost, in red. If none are lost, it is how many other problems there are, in amber. The timeline shows only lost and weak comms.</p>
+<ul>
+<li><strong>Tap one</strong> to go to it on the map, at the time it is at its worst. A clash between radios at one station doesn't depend on the time, so the map only moves to that station. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.</li>
 <li><strong>Open</strong> goes to the station's page so you can change it.</li>
 <li>The list updates by itself about a second after you change the plan, longer for a large plan.</li>
 <li>On a phone, Problems is under <strong>More</strong>. To put it on the tab bar, use <strong>Settings › Phone tab bar</strong>.</li>
 </ul>
+<h3 id="h-weak-points">Weak points</h3>
+<p>A weak point is a rebro or a station with a satcom bridge that other stations have no good way round. The planner takes each one away in turn and checks who loses their net, or is left with only a weak route. An example is "3 stations depend on BG1 Rebro for BG1 cmd". The one most stations depend on comes first. To clear it, give those stations another way to control, usually a second rebro.</p>
+<p>The control station of a net is not listed, and neither are trunk nodes. The <a href="#h-the-analysis-tools">Network tool</a> also lists single points of failure, but for the phase in view, and it lets every station relay. Problems lets only rebros and satcom bridges relay, so the two can differ.</p>
+<h3 id="h-frequency-clashes">Frequency clashes</h3>
+<p>These are the checks in the <strong>Frequencies</strong> tool, made through the whole plan:</p>
+<ul>
+<li><strong>Two nets on one frequency</strong>, where a station on one can be heard by a station on the other.</li>
+<li><strong>A rebro with two radios on the same frequency</strong>, which can't retransmit.</li>
+<li><strong>Trunk links</strong> that break the trunk frequency rules.</li>
+<li><strong>Two nets too close</strong> at one station. The separation needed is set in the Frequencies tool.</li>
+<li><strong>Harmonics and intermodulation</strong> at one station that land on another of its nets.</li>
+</ul>
+<p>A clash between the same two nets at several stations is one entry that names the stations. Two radios on the same net at one station are not a clash, because one is taken to be a spare.</p>
 <h3 id="h-how-gaps-are-worked-out">How gaps are worked out</h3>
 <p>The planner works through the whole timeline every few minutes (every 5 minutes for a short plan, longer for a long one). At each step it takes every station's position and each radio's antenna, using the on-the-move antenna while moving, and checks whether each member of each net reaches the net's control station. Control is the HQ highest in the chain of command on that net. Routes can go through rebros and satcom bridges in any order and any number of times, for example over satcom then through a rebro, or through a rebro then over satcom. A satcom bridge is down while either end moves. The progress shows on the timeline. Large plans take a few seconds.</p>
 <ul>

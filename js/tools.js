@@ -193,14 +193,12 @@ for(const b of $('out').querySelectorAll('[data-tlrelay]'))b.onclick=()=>{const 
 for(const b of $('out').querySelectorAll('[data-tlprof]'))b.onclick=()=>{const r=R[+b.dataset.tlprof];pick.pa=r.A.rid;pick.pb=r.B.rid;mode=anMode='prof';save();if($('ctl').parentNode.id==='trhost')openTab('an');else analyse()};}},
 freq:{n:'Frequencies',ctl(){return `<div class="grid2">${nIn('coSep','Co-site separation needed (%)',.5)}${nIn('chW','Channel width (kHz)',.5)}</div>`},
 async run(g){ovOn=false;ovVal=null;legend();const iss=[...rebroDup()],ok=[],cw=set.chW/1000;
-for(const s of st.filter(fr)){const R0=s.radios;if(R0.length<2)continue;let bad=0;
-for(let a=0;a<R0.length;a++)for(let b=a+1;b<R0.length;b++){const A=R0[a],B=R0[b],sep=Math.abs(A.f-B.f)/Math.min(A.f,B.f)*100;
-if(sep<set.coSep){iss.push(`<b>${esc(s.name)}</b>: ${esc(A.net)} ${A.f} and ${esc(B.net)} ${B.f} MHz are only ${sep.toFixed(1)}% apart (need ${set.coSep}%).`);bad++}
-for(const[X,Y]of[[A,B],[B,A]])for(let n=2;n<=5;n++)if(Math.abs(n*X.f-Y.f)<=cw*n){iss.push(`<b>${esc(s.name)}</b>: harmonic ${n}× of ${esc(X.net)} (${(n*X.f).toFixed(3)} MHz) lands on ${esc(Y.net)} ${Y.f} MHz.`);bad++}}
-for(let a=0;a<R0.length;a++)for(let b=0;b<R0.length;b++){if(a===b)continue;const im=2*R0[a].f-R0[b].f;for(let c=0;c<R0.length;c++){if(c===a||c===b)continue;if(Math.abs(im-R0[c].f)<=cw){iss.push(`<b>${esc(s.name)}</b>: intermod 2×${R0[a].f} − ${R0[b].f} = ${im.toFixed(3)} MHz lands on ${esc(R0[c].net)} ${R0[c].f} MHz.`);bad++}}}
-if(!bad)ok.push(esc(s.name))}
+for(const s of st.filter(fr)){if(s.radios.length<2)continue;const F=fqSite(s);
+for(const{k,A,B,C,sep,n,im}of F)iss.push(`<b>${esc(s.name)}</b>: `+(k==='sep'?`${esc(A.net)} ${A.f} and ${esc(B.net)} ${B.f} MHz are only ${sep.toFixed(1)}% apart (need ${set.coSep}%).`
+:k==='har'?`harmonic ${n}× of ${esc(A.net)} (${(n*A.f).toFixed(3)} MHz) lands on ${esc(B.net)} ${B.f} MHz.`:`intermod 2×${A.f} − ${B.f} = ${im.toFixed(3)} MHz lands on ${esc(C.net)} ${C.f} MHz.`));
+if(!F.length)ok.push(esc(s.name))}
 const nets={};for(const e of ents(fr)){(nets[e.net]=nets[e.net]||[]).push(e)}const nn=Object.keys(nets);
-for(let a=0;a<nn.length;a++)for(let b=a+1;b<nn.length;b++){const A=nets[nn[a]],B=nets[nn[b]];if(!A.some(x=>B.some(y=>Math.abs(x.f-y.f)<cw)))continue;let reach=null;for(const x of A)for(const y of B)if(x.site!==y.site&&Math.abs(x.f-y.f)<cw){const L=ploss(x.x,x.y,x.h,y.x,y.y,y.h,x.f,set.k);if(dirM(x,y,L)>=0&&!reach)reach=[x,y]}
+for(let a=0;a<nn.length;a++)for(let b=a+1;b<nn.length;b++){const A=nets[nn[a]],B=nets[nn[b]];if(!A.some(x=>B.some(y=>Math.abs(x.f-y.f)<cw)))continue;let reach=null;for(const x of A)for(const y of B)if(!reach&&x.site!==y.site&&Math.abs(x.f-y.f)<cw){const[m,p,q]=fqHear(x,y);if(m>=0)reach=[p,q]}
 iss.push(reach?`<b>${esc(nn[a])}</b> and <b>${esc(nn[b])}</b> share a frequency and overlap: ${esc(reach[0].site.name)} reaches ${esc(reach[1].site.name)}.`:`${esc(nn[a])} and ${esc(nn[b])} share a frequency but don't reach each other, so reuse looks safe.`)}
 for(const n of nn){const fs=new Set(nets[n].map(e=>e.f));if(fs.size>1&&!nets[n].every(e=>isTr(e.band)))iss.push(`<b>${esc(n)}</b> net has radios on different frequencies (${[...fs].join(', ')} MHz).`)}
 out(`<p class="lead">${iss.length?iss.length+' thing'+(iss.length>1?'s':'')+' to check':'No frequency conflicts found'}</p>${iss.length?'<ul class="res">'+iss.map(t=>`<li><span>${t}</span></li>`).join('')+'</ul>':''}${ok.length?`<p class="good">Co-site clear: ${ok.join(', ')}</p>`:''}<p class="note">Checks: co-site separation between radios at the same station, harmonics 2–5×, third-order intermod (2f₁ − f₂) within one channel, and nets sharing a frequency within radio range. The separation figure is a planning rule of thumb: set it from your equipment's co-siting guidance.</p>`)}},
@@ -237,8 +235,9 @@ for(const n of [...new Set(V.map(e=>e.net))].sort()){const m=V.filter(e=>e.net==
 for(const k of [...new Set(E.filter(e=>isTr(e.band)).map(rk))].sort())O.push([k,k]);return O}
 const warnList=W=>W.length?`<ul class="netwarn">${W.map(w=>`<li>${w}</li>`).join('')}</ul>`:'';
 // A rebro with two radios on the same band and frequency can't retransmit: it would be sending on the frequency it is listening to.
-function rebroDup(name){const W=[];for(const s of st){if(s.role!=='rebro'||s.off)continue;const g=new Map();for(const r of s.radios){if(isTr(r.band))continue;const k=r.band+'|'+Math.round(r.f*1e4);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
-for(const rs of g.values())if(rs.length>1&&(!name||rs.some(r=>r.net===name||rk(r)===name)))W.push(`<b>${esc(s.name)}</b> has ${rs.length} radios on ${esc(rk(rs[0]))} (${rs[0].f} MHz). A rebro can't retransmit on the frequency it receives: put them on different sub-nets or nets.`)}return W}
+const rebroDup=name=>rebroSame(name).map(({s,rs})=>`<b>${esc(s.name)}</b> has ${rs.length} radios on ${esc(rk(rs[0]))} (${rs[0].f} MHz). A rebro can't retransmit on the frequency it receives: put them on different sub-nets or nets.`);
+function rebroSame(name){const W=[];for(const s of st){if(s.role!=='rebro'||s.off)continue;const g=new Map();for(const r of s.radios){if(isTr(r.band))continue;const k=r.band+'|'+Math.round(r.f*1e4);if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+for(const rs of g.values())if(rs.length>1&&(!name||rs.some(r=>r.net===name||rk(r)===name)))W.push({s,rs})}return W}
 /* Network tool, a whole net: the best route from each member to the net's control station. Routes run over any radio links,
    and relay only at rebro stations, from the radio that received to a different radio there (another sub-net or another net). */
 /* Routes on one net from its control station to every member, at the radio level. A radio that receives can pass the signal on
