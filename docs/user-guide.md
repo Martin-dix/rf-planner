@@ -228,7 +228,7 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 
 **Hiding a station.** Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap **Show all** above the list. A hidden station applies in every phase.
 
-**Reports to** builds the chain of command. HQ siting uses it to decide which stations each HQ must reach, and the Route tool uses it as the default station to keep comms with.
+**Reports to** builds the chain of command. Station siting uses it to decide which stations an HQ or sub-unit must reach, and the Route tool uses it as the default station to keep comms with.
 
 **Radio fields**
 
@@ -370,8 +370,8 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 | Coverage | Which stations on its net hear this radio, and where can it be received? | A radio; receiver height |
 | Net coverage | Where is the dead ground for a whole net, which member covers each area, and does each pair of members link directly? | A net; overall coverage, best station or rebros only |
 | Intercept | Where can the enemy detect this station, which DF sites hear it, and how accurately can they fix it? | A friendly station; enemy receiver sensitivity; DF bearing accuracy |
-| HQ siting | Where in this area should this HQ go? | An HQ; a search area and radius; keep-away distance; DF accuracy; score weights |
-| Rebro | Do two radios need a rebro, and where is the best site? | Two radios; rebro mast height |
+| Station siting | Where should this station go to keep its links and avoid enemy DF? | An HQ, sub-unit, rebro or trunk node; a search area and radius; DF accuracy; score weights; keep-away distance (HQs only) |
+| Rebro | Do two radios need a new rebro, and where would it best join them? (Links only, not DF) | Two radios; rebro mast height |
 | Jamming | How much of a transmitter's coverage does a jammer deny, and which net members still hold? | A transmitter; a jammer; J/S threshold |
 | Route | Does a moving station keep comms along its route, and where are the dead stretches? | A moving station; who it must stay in touch with |
 | Power advisor | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
@@ -389,11 +389,23 @@ Open **Analyse** and tap a tool. Each one redraws the map and lists its results 
 
 **Intercept.** The red area is where an enemy receiver at your chosen sensitivity could detect at least one of the station's radios. If two or more DF sites hear it, the map draws the 95% fix ellipse and the results say whether it is precise enough to target (under 500 m), good enough to cue a search (under 2 km), or too coarse.
 
-**HQ siting.** Start by setting a **search area**: tap **Pick on map** and tap where the HQ should roughly go, or **Around the HQ now** to search around its current position, and set the **search radius** (default 5 km). Sites are then ranked only inside that circle (drawn as a black dashed ring), with up to eight options spaced apart. **Whole map** searches everywhere again. Each HQ keeps its own search area.
+**Station siting.** Advises where a friendly station should go so that it keeps its links and enemy DF can't hear it, or can't fix it closely. Choose any HQ, sub-unit, rebro or trunk node under **Station to site**.
 
-Under **Links that matter**, tick the stations this HQ must reach directly. Its chain of command is ticked to start with; untick any you will reach through a rebro or another station, and tick others that matter (for example a trunk node). Only ticked stations count towards the score, the links figure and "misses". Within the area, the heat map shows the best ground for the HQ, scored on two things you weight with the sliders: how many of its stations it reaches with good probability, and how hard it is for enemy DF to fix. The top five sites are numbered, each with its links, fix accuracy and any stations it misses. Tap **Move … here** to move the HQ. Water, slopes steeper than 25% and ground inside other HQs' keep-away rings are excluded. Site the higher HQ first, because each HQ must also reach the HQ above it.
+Start by setting a **search area**: tap **Pick on map** and tap where the station should roughly go, or **Around where it is now** to search around its current position, and set the **search radius** (default 5 km). Sites are then ranked only inside that circle (drawn as a black dashed ring), with up to eight options spaced apart. **Whole map** searches everywhere again. Each station keeps its own search area.
 
-**Rebro.** Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap **Add rebro here** to place one with a radio on each net.
+Under **Links that matter**, tick the stations this one must reach directly. What is ticked to start with depends on the station:
+
+- **HQ:** its chain of command (the HQ it reports to and the stations that report to it).
+- **Sub-unit or trunk node:** its chain of command and its trunk links. If the HQ it reports to is on another frequency, the rebros on its own frequency are ticked instead. If it has none of these, every station on its frequencies is ticked.
+- **Rebro:** every station on its nets. A site has to reach stations on at least two of its nets, or it is left out.
+
+An HQ can be matched with any station that has a radio on the same band. Other stations are only matched with stations on the same frequency, or at the far end of a trunk link.
+
+Untick any you will reach through a rebro or another station, and tick others that matter (for example a trunk node). Only ticked stations count towards the score, the links figure and "misses". Within the area, the heat map shows the best ground for the station, scored on three things you weight with the sliders: how many of its stations it reaches with good probability, how hard it is for enemy DF to fix, and cover (woods and built-up areas). To put avoiding DF first, raise **Hard for enemy DF to fix**. The results say how much of the ground searched no enemy DF site can hear the station from, and how the station does where it is now. The best sites are numbered, each with its links, fix accuracy and any stations it misses. Tap **Move … here** to move the station in the current phase. Water and slopes steeper than 25% are excluded, and for an HQ so is ground inside other HQs' keep-away rings. Site the higher HQ first, then the stations below it, because each must reach the one above.
+
+The ranking needs enemy DF stations in the plan. Without any, it uses links and cover only, and says so.
+
+**Rebro.** Green ground is where a rebro on the chosen mast closes both legs with good probability; amber is possible. Tap **Add rebro here** to place one with a radio on each net. This tool finds a place for a **new** rebro between two radios and looks only at those two links. **Station siting** moves a rebro you **already have**, and weighs every link it must keep against enemy DF. Use Rebro first, then Station siting to refine it.
 
 **Jamming.** Red ground is where the jammer's signal beats the wanted signal by more than the J/S threshold you set (0 dB by default). The list shows which net members still hold.
 
@@ -623,7 +635,7 @@ The plan summary prints the whole plan as one document, like a signals annex. Op
 | Jamming vulnerability | Each jammer against the friendly net nearest its frequency |
 | Rebros | Each rebro, its nets and how well it reaches each member |
 | Satcom bridges | Each station with a satcom bearer and SVB, the nets on its SVB, and the nets each satcom link extends |
-| Alternate HQ sites | The HQ siting results for each HQ |
+| Alternate HQ sites | The Station siting results for each HQ |
 | EM IPB | The analysis area, threat, commanding ground, screened or low-signature areas, built-up areas and civilian infrastructure, with grid references, if EM IPB has been run |
 | Issues | Failed links, masts over the limit, and the frequency check |
 | Assumptions and limits | The model, settings, data sources and what is not modelled |
@@ -751,7 +763,7 @@ Radios below 30 MHz also get the skywave: the signal sent upwards and returned b
 | Colours | Dark | Dark, Light or match this device. Kept on this device, not in the plan |
 | Phone tab bar | Map, Stations, Nets, Analyse | The four sections along the bottom on a phone. Only shown on a phone; kept on that phone |
 
-The HQ siting weights, rebro mast height and keep-away distance are set inside their tools.
+The Station siting weights, rebro mast height and keep-away distance are set inside their tools.
 
 ## Saving, sharing and security
 
@@ -851,7 +863,7 @@ The planner gives planning estimates, not guarantees. Confirm critical links on 
 **Data**
 
 - **Terrain:** AWS Terrain Tiles (mostly SRTM-derived), on a 1000 × 1000 grid over the area (50 m at 50 km, 300 m at 300 km). Coverage maps use 250 × 250 cells.
-- **Land cover:** ESA WorldCover 2021, a 10 m map of tree cover, built-up areas, shrubland, water and open ground, read from the Terrascope map service or ESA's files; if neither is reachable, OpenStreetMap woods, built-up areas, scrub and water are used instead (areas up to 100 × 100 km). The Area tab says which source loaded. At each end of every path the planner adds loss for the land cover there: built-up 8/14/20 dB and shrubland 2/4/6 dB at VHF/UHF/SHF. In woodland it uses 6 dB below 230 MHz, and from 230 MHz Weissberger's foliage model over the depth of wood the path crosses from that end, up to 400 m. HQ siting scores woods and built-up ground as cover.
+- **Land cover:** ESA WorldCover 2021, a 10 m map of tree cover, built-up areas, shrubland, water and open ground, read from the Terrascope map service or ESA's files; if neither is reachable, OpenStreetMap woods, built-up areas, scrub and water are used instead (areas up to 100 × 100 km). The Area tab says which source loaded. At each end of every path the planner adds loss for the land cover there: built-up 8/14/20 dB and shrubland 2/4/6 dB at VHF/UHF/SHF. In woodland it uses 6 dB below 230 MHz, and from 230 MHz Weissberger's foliage model over the depth of wood the path crosses from that end, up to 400 m. Station siting scores woods and built-up ground as cover.
 - **Base maps:** OpenTopoMap, OpenStreetMap, and Sentinel-2 cloudless satellite imagery by EOX. The 2024 satellite layer is licensed for non-commercial use only.
 
 **Not modelled**
@@ -885,7 +897,7 @@ Military symbols are drawn with **milsymbol** by Måns Beckman (https://github.c
 | A tool says "no radio in common" | Give both stations a radio on the same band, ideally the same net name |
 | Stations disappeared after changing the area | They are outside the new area. Move the area back, or tick **Bring the plan with the area** and set it again |
 | Everything is green | Check the sensitivity and power figures; the generic presets may be too optimistic for your mode |
-| "Computing…" takes a long time on a phone | HQ siting with many radios is the heaviest tool; wait, or use a laptop |
+| "Computing…" takes a long time on a phone | Station siting with many radios is the heaviest tool; wait, or use a laptop |
 | A station is missing from the map and the results | It may be hidden. Tick its box in the **Stations** list, or tap **Show all** |
 | Plan missing on another device | Plans live in one browser. **Save to file**, then **Open file** on the other device |
 | Lost changes after opening a file or clearing | **Settings › Plan › Backups in this browser**: restore the copy made just before |
