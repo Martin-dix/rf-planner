@@ -35,3 +35,27 @@ test('help.html is up to date with docs/user-guide.md', () => {
     assert.ok(help.includes(plain), `"${h}" is in the guide but not in help.html. Run python3 scripts/build-help.py`);
   }
 });
+
+// Gives the page's own code real objects to write into, so a test can read back what it drew.
+function withPage(p) {
+  const els = {};
+  p.sandbox.document = { getElementById: id => (els[id] ??= { innerHTML: '' }) };
+  return els;
+}
+
+test('Analyse groups Intercept, Jamming and Reduce power under a Threat heading', () => {
+  const p = loadPlanner(scripts), els = withPage(p);
+  p.renderModes();
+  const html = els.modes.innerHTML, at = html.indexOf('>Threat<');
+  assert.ok(at > 0, 'no Threat heading');
+  const keys = h => [...h.matchAll(/data-m="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(keys(html.slice(at)), ['int', 'jam', 'emcon']);
+  assert.deepEqual(keys(html).sort(), Object.keys(p.MODES).filter(k => k !== 'tlink').sort());
+  assert.equal(p.MODES.emcon.n, 'Reduce power');
+});
+
+test('the Reduce power map key says what each colour means', () => {
+  const p = loadPlanner(scripts), els = withPage(p);
+  p.legend('emc');
+  assert.match(els.legend.innerHTML, /Detectable at lower power.*No longer detectable/);
+});

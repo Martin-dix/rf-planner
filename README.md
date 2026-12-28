@@ -1,6 +1,6 @@
 # RF Coverage Planner
 
-A free, browser-only tool for planning military radio communications: coverage, net coverage, station siting, rebro placement, intercept and DF exposure, jamming, power (EMCON) advice, network resilience, frequency conflicts and path profiles.
+A free, browser-only tool for planning military radio communications: coverage, net coverage, station siting, rebro placement, intercept and DF exposure, jamming, reducing transmit power (EMCON), network resilience, frequency conflicts and path profiles.
 
 **Live site:** https://rfplanner.uk/
 
