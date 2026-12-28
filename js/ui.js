@@ -1,14 +1,14 @@
 /* RF coverage planner: User interface: tabs, phases, station and radio editor, map interaction and plan copy/load. */
 /* ---------- UI ---------- */
 let tmr=0,siteEdit=false;
-/* Station siting: the two radios that would carry the link between station H and station s. An HQ is matched on band, as it can retune;
-   any other station only on a frequency (or trunk pair) both really have, so a company on SN 1 is not told it reaches an HQ on Main. */
-function sitePair(H,s){if(H.role==='hq')return pair(H,s);let best=null;for(const a of H.radios)for(const b of s.radios)if(lnk(a,b)&&(!best||(a.net===b.net&&best.a.net!==best.b.net)))best={a,b};return best}
-/* The stations H could link to (c) and the ones ticked (sel). To start with: for an HQ, its chain of command; for a rebro, every station
-   on its nets; for others, their chain of command and trunk links, or the rebros they can hear if the HQ they report to is on another frequency. */
-function siteDef(H,c){const ch=c.filter(s=>s.up===H.id||s.id===H.up);if(H.role==='hq')return ch;if(H.role==='rebro')return c;
-const tr=c.filter(s=>!ch.includes(s)&&H.radios.some(a=>a.lk&&s.radios.some(b=>lnk(a,b)))),rb=ch.some(s=>s.id===H.up)?[]:c.filter(s=>s.role==='rebro'&&!ch.includes(s)&&!tr.includes(s)),d=[...ch,...tr,...rb];return d.length?d:c}
-function siteCand(H){const c=st.filter(s=>fr(s)&&s!==H&&sitePair(H,s)),def=siteDef(H,c).map(s=>s.id),sel=(pick.req&&pick.req[H.id])||def;return{c,sel}}
+/* Station siting: the two radios that would carry the direct link between station H and station s: ones on the same frequency, or the two
+   ends of a trunk link. A company on SN 1 has no direct link to an HQ on Main, however close it is. */
+function sitePair(H,s){let best=null;for(const a of H.radios)for(const b of s.radios)if(lnk(a,b)&&(!best||(a.net===b.net&&best.a.net!==best.b.net)))best={a,b};return best}
+/* The stations H can link to (c), those in its chain of command that it can't (far), and the ones ticked (sel). To start with: for a rebro,
+   every station on its nets; for others, their chain of command and trunk links, and the rebros they can hear if any of the chain is in far. */
+function siteDef(H,c,far){if(H.role==='rebro')return c;const ch=c.filter(s=>s.up===H.id||s.id===H.up);
+const tr=c.filter(s=>!ch.includes(s)&&H.radios.some(a=>a.lk&&s.radios.some(b=>lnk(a,b)))),rb=far.length?c.filter(s=>s.role==='rebro'&&!ch.includes(s)&&!tr.includes(s)):[],d=[...ch,...tr,...rb];return d.length?d:c}
+function siteCand(H){const o=st.filter(s=>fr(s)&&s!==H),c=o.filter(s=>sitePair(H,s)),far=o.filter(s=>(s.up===H.id||s.id===H.up)&&!c.includes(s)),def=siteDef(H,c,far).map(s=>s.id),sel=(pick.req&&pick.req[H.id])||def;return{c,far,sel}}
 function schedule(){clearTimeout(tmr);tmr=setTimeout(analyse,250)}
 async function analyse(){aimAll();if(!MODELS[set.model])set.model='auto';MSET=set.model;itmSync();itmShow();if($('modelsel').value!==set.model){$('modelsel').value=set.model;$('modeldesc').innerHTML=modelDesc(set.model)}if(!terrainReady){renderModes();$('ctl').innerHTML='';out(terrErr?`<p class="lead">The terrain could not be loaded.</p><p>${esc(terrErr)}</p><p>The tools need terrain heights to work.</p><p><button class="btn" id="retryterr">Try again</button></p>`:'<p class="lead">Loading terrain…</p><p>The tools will appear here as soon as the terrain heights for the area have downloaded. A 200 or 300 km area can take a minute on a slow connection.</p>');showStatus(terrErr?'Could not load terrain':'Loading terrain…');return}const g=++gen;lines=[];picks=[];tags=[];rings=[];ells=[];halos=[];showStatus.m='Ready';ovIdx=null;
 if(!st.some(s=>!s.off)){renderModes();$('ctl').innerHTML='';ovOn=false;ovVal=null;legend();out('<p class="lead">No stations yet.</p><p>Open the <b>Stations</b> tab, choose a type (HQ, sub-unit, rebro, enemy DF or jammer), tap <b>Add, then tap map</b>, and tap where it goes. You can also set the area first in the <b>Area</b> tab.</p>');showStatus();draw();showProbe();return}
