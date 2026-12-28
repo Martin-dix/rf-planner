@@ -363,23 +363,23 @@ A station with a satcom bearer (Scytale) and a strategic voice bridge (SVB) can 
 
 ## The analysis tools
 
-Open **Analyse** and tap a tool. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.
+Open **Analyse** and tap a tool. Intercept, Jamming and Reduce power are together under **Threat**. Each one redraws the map and lists its results below the buttons. Results update automatically when you move a station or change a setting.
 
 | Tool | Question it answers | You choose |
 | --- | --- | --- |
 | Coverage | Which stations on its net hear this radio, and where can it be received? | A radio; receiver height |
 | Net coverage | Where is the dead ground for a whole net, which member covers each area, and does each pair of members link directly? | A net; overall coverage, best station or rebros only |
-| Intercept | Where can the enemy detect this station, which DF sites hear it, and how accurately can they fix it? | A friendly station; enemy receiver sensitivity; DF bearing accuracy |
 | HQ siting | Where in this area should this HQ go? | An HQ; a search area and radius; keep-away distance; DF accuracy; score weights |
 | Rebro | Do two radios need a rebro, and where is the best site? | Two radios; rebro mast height |
-| Jamming | How much of a transmitter's coverage does a jammer deny, and which net members still hold? | A transmitter; a jammer; J/S threshold |
 | Route | Does a moving station keep comms along its route, and where are the dead stretches? | A moving station; who it must stay in touch with |
-| Power advisor | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
 | Network | Does the whole network hold together? Who reaches the top HQ, by how many hops, and what are the single points of failure? | The top HQ |
 | Trunk links | (In Trunk › Link check, not Analyse.) Does every trunk link work, what are the bearings at each end, and what are the lowest masts that make it work? | Highest mast allowed (18 m by default) |
 | Frequencies | Are there co-site, harmonic, intermodulation or frequency-reuse clashes? | Co-site separation; channel width |
 | Path profile | Exactly how does one link perform, point to point? | Transmitting and receiving radios |
 | HF link | Does this HF link work by ground wave or skywave (NVIS), why not, and which frequency works at each hour? | Two HF radios; month, time of day and sunspot number |
+| Intercept | Where can the enemy detect this station, which DF sites hear it, and how accurately can they fix it? | A friendly station; enemy receiver sensitivity; DF bearing accuracy |
+| Jamming | How much of a transmitter's coverage does a jammer deny, and which net members still hold? | A transmitter; a jammer; J/S threshold |
+| Reduce power | What is the lowest power each radio can use and still keep good links, and how much does that cut its signature? | A station, or all stations; which links must stay good; your radios' power settings |
 
 **Coverage.** For a friendly radio, the results list every other station with a radio on the same net and frequency, strongest first, with its chance of a good link (using each station's real mast and antenna) and distance, headed by how many hear it well and naming any that only possibly or unlikely do. The map shows where else the radio can be received. For enemy DF sites, coverage shows where a friendly emitter at the reference power would be heard. For jammers, it shows where the jammer arrives above a receiver's sensitivity.
 
@@ -397,7 +397,7 @@ Under **Links that matter**, tick the stations this HQ must reach directly. Its 
 
 **Jamming.** Red ground is where the jammer's signal beats the wanted signal by more than the J/S threshold you set (0 dB by default). The list shows which net members still hold.
 
-**Power advisor.** For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows the intercept footprint after the cut in red and the ground the cut removes in pink, with the DF picture before and after. Tap **Set** for one radio or **Apply all** to change the power settings in the plan. Choose **All friendly stations** for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.
+**Reduce power.** Leaves the station where it is and turns its transmit power down, so the enemy can hear it over less ground. It doesn't suggest where to move: use **HQ siting** for that. For each radio at a station, finds the lowest of your power settings (Settings in the tool, e.g. 0.25, 0.5, 1, 2, 5, 10, 20, 50 W) that still keeps every required link at "good". By default the required links are the radio's chain of command on that net (the HQ it reports to and the stations that report to it); you can require every station on the net instead. It also offers a lower mast that works at the current power. For one station, the map shows where the enemy could still detect it in red ("Detectable at lower power") and where they no longer could in pink ("No longer detectable"), with the DF picture before and after. Tap **Set** for one radio or **Turn down all** to change the power settings in the plan. Choose **All friendly stations** for a power table across the whole plan. Radios that cannot reach "good" even at full power are flagged.
 
 **Network.** Builds every usable link between stations that share a net (same band and frequency), and assumes each station can relay between its own radios. For each station it shows whether it reaches the top HQ over good links, the number of hops, the route, and the end-to-end probability (the link probabilities multiplied along the best route). It then lists **single points of failure** (stations whose loss cuts others off, ringed red on the map) and **critical links** (links whose failure cuts others off). Stations with no usable link at all get a grey ring. Fix a single point of failure with a second path: a rebro, a radio on another net, or a station moved to better ground.
 
@@ -619,7 +619,7 @@ The plan summary prints the whole plan as one document, like a signals annex. Op
 | Trunk links and profiles | The Trunk links results, with a terrain profile for each link |
 | Network resilience | The Network results: routes to the top HQ, single points of failure and critical links |
 | Phase and move plan | Each station's grid reference in every phase, and how far it moves |
-| Signature and DF exposure | Intercept results for each HQ, and the Power advisor table for all stations |
+| Signature and DF exposure | Intercept results for each HQ, and the Reduce power table for all stations |
 | Jamming vulnerability | Each jammer against the friendly net nearest its frequency |
 | Rebros | Each rebro, its nets and how well it reaches each member |
 | Satcom bridges | Each station with a satcom bearer and SVB, the nets on its SVB, and the nets each satcom link extends |
