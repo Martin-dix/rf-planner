@@ -21,7 +21,7 @@
 <li><strong>Look at the result.</strong> Open <strong>Analyse</strong> and tap <strong>Coverage</strong>. Green ground is good, amber is possible, uncoloured is unlikely to work.</li>
 <li><strong>Check the net.</strong> Tap <strong>Net coverage</strong> to see dead ground for the whole net and the probability of each direct link.</li>
 </ol>
-<p>Tap <strong>Settings → Save to file</strong> when you are done if you want a copy of the plan to keep or share.</p>
+<p>Tap <strong>Settings › Plan › Save to file</strong> when you are done if you want a copy of the plan to keep or share.</p>
 <h2 id="h-the-screen">The screen</h2>
 <p>The planner fills the window. It is dark by default; <strong>Settings › Display › Colours</strong> switches to Light (easier in bright daylight or on a projector) or to match your device. On a phone the layout is different: see <a href="#h-on-a-phone">On a phone</a> below.</p>
 <p><strong>Top bar</strong></p>
@@ -74,7 +74,7 @@
 </tr>
 <tr>
 <td>Settings</td>
-<td>Planning assumptions, grid style, colours, and saving or clearing the plan (on a phone, also the tab bar)</td>
+<td>Saving, opening or clearing the plan, colours and grid style (on a phone, also the tab bar), and planning assumptions</td>
 </tr>
 <tr>
 <td>Help</td>
@@ -177,7 +177,7 @@
 <li><strong>Not used:</strong> keeps the file but ignores it.</li>
 <li><strong>The list</strong> shows each file's coordinate system, pixel size, and whether it covers all, part or none of the current area. The bar along the bottom says when elevation comes from your data, and the map credits say "your data".</li>
 <li><strong>Where several files overlap,</strong> the finer one wins.</li>
-<li><strong>Object heights in EM IPB:</strong> where your surface or object-height files cover the area, EM IPB uses the measured heights of buildings and trees instead of its fixed guesses (woods 15 m, built-up 12 m, shrubland 3 m). Objects under 2 m count as none. Where they don't cover, the fixed guesses are used, and the EM IPB notes say which was used. Settings › <strong>Buildings and trees on paths</strong> (off by default) also adds these heights to the path profile wherever they cover it, so the path models see buildings and trees between the two antennas. The planner doesn't use them within 30 m of either antenna, where the end clutter applies.</li>
+<li><strong>Object heights in EM IPB:</strong> where your surface or object-height files cover the area, EM IPB uses the measured heights of buildings and trees instead of its fixed guesses (woods 15 m, built-up 12 m, shrubland 3 m). Objects under 2 m count as none. Where they don't cover, the fixed guesses are used, and the EM IPB notes say which was used. Settings › Link standards › <strong>Buildings and trees on paths</strong> (off by default) also adds these heights to the path profile wherever they cover it, so the path models see buildings and trees between the two antennas. The planner doesn't use them within 30 m of either antenna, where the end clutter applies.</li>
 </ul>
 <p><strong>Feature data: masts, power lines, airfields, radars and place names.</strong> The same buttons read vector files, so EM IPB and place search can use your geographic team's data in place of OpenStreetMap.</p>
 <ul>
@@ -664,13 +664,13 @@
 <h3 id="h-timings-and-playback">Timings and playback</h3>
 <p>Playback shows the stations moving between phases over time, so you can see who is moving when.</p>
 <ul>
-<li><strong>D-day:</strong> times start relative to D-day, such as <code>D-4 1430Z</code> or <code>D+1 0600Z</code>. When the real date is known, enter it in Settings › <strong>D-day date</strong>, and set <strong>Show times as</strong> to <strong>Actual dates</strong> to see DTGs such as <code>230600Z DEC 26</code>. Every time keeps its place relative to D-day, so setting or changing the date moves the whole plan with it.</li>
+<li><strong>D-day:</strong> times start relative to D-day, such as <code>D-4 1430Z</code> or <code>D+1 0600Z</code>. When the real date is known, enter it in Settings › Plan › <strong>D-day date</strong>, and set <strong>Show times as</strong> (Settings › Display) to <strong>Actual dates</strong> to see DTGs such as <code>230600Z DEC 26</code>. Every time keeps its place relative to D-day, so setting or changing the date moves the whole plan with it.</li>
 <li><strong>Phase start times:</strong> type a time in <strong>Starts</strong> above the map, for example <code>D+1 0600Z</code>, or a DTG once D-day's date is set. You can also type just <code>0600Z</code>, or <code>07:30</code> in the zone set in Settings, for the same day. A phase with no start time starts an hour after the one before; the first starts at D 0600Z.</li>
-<li><strong>Move times:</strong> open a station in the phase it moves into. <strong>Move into this phase</strong> shows its route length and arrival time. Set <strong>Depart</strong> (it can be before the phase starts), and either <strong>Arrive</strong> or an <strong>Average speed</strong> in mph or km/h. With neither, it uses the default speed in Settings (40 mph).</li>
+<li><strong>Move times:</strong> open a station in the phase it moves into. <strong>Move into this phase</strong> shows its route length and arrival time. Set <strong>Depart</strong> (it can be before the phase starts), and either <strong>Arrive</strong> or an <strong>Average speed</strong> in mph or km/h. With neither, it uses the default speed in Settings › Advanced (40 mph).</li>
 <li><strong>Halts:</strong> each waypoint on the route can be a halt, either for a number of minutes or until a leave time. Add waypoints with <strong>Analyse → Route</strong> first.</li>
-<li><strong>Antenna on the move:</strong> tick <strong>Different antenna on the move</strong> on a radio to give it a height and gain for when it is moving. Halts can then be set to <strong>Mast up</strong>, and the station takes the mast set-up time (Settings) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.</li>
+<li><strong>Antenna on the move:</strong> tick <strong>Different antenna on the move</strong> on a radio to give it a height and gain for when it is moving. Halts can then be set to <strong>Mast up</strong>, and the station takes the mast set-up time (Settings › Advanced) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.</li>
 <li><strong>Playing it:</strong> on a computer, tap play on the timeline, or click or drag along it (see below). On a phone, open <strong>More</strong>, tap <strong>Playback</strong>, then drag the time slider or tap play. While the map shows a time, it can be panned and zoomed, but tapping it doesn't change the plan. <strong>Back to planning</strong> below the map (× on a phone) returns to the phase you were planning; Esc does the same.</li>
-<li><strong>Time zone:</strong> Settings › <strong>Time zone suffix</strong> chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.</li>
+<li><strong>Time zone:</strong> Settings › Display › <strong>Time zone suffix</strong> chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.</li>
 </ul>
 <h3 id="h-the-timeline">The timeline</h3>
 <p>The timeline runs along the bottom of the screen on a computer or tablet. The top bar is your phases. The strip under it is <strong>red</strong> where any station loses a net or a trunk link is down, and thinner and <strong>amber</strong> where the worst is a weak link. The line across it is the start of the phase you are planning, or the time shown on the map.</p>
@@ -696,7 +696,7 @@
 <li><strong>Fix buttons</strong> appear under it when the planner can make the fix itself. See <a href="#h-fixing-a-problem">Fixing a problem</a>.</li>
 <li><strong>Open</strong> goes to the station's page so you can change it.</li>
 <li>The list updates by itself about a second after you change the plan, longer for a large plan.</li>
-<li>On a phone, Problems is under <strong>More</strong>. To put it on the tab bar, use <strong>Settings › Phone tab bar</strong>.</li>
+<li>On a phone, Problems is under <strong>More</strong>. To put it on the tab bar, use <strong>Settings › Display › Phone tab bar</strong>.</li>
 </ul>
 <h3 id="h-fixing-a-problem">Fixing a problem</h3>
 <p>When you tap a problem, the planner looks for a change that would clear it. It tries each one on a copy of your plan, through the whole timeline. A button appears only if the change clears the problem, or at least halves how long it lasts, without causing another. The text under the button says which, and what will change.</p>
@@ -821,7 +821,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Change both thresholds in <strong>Settings</strong>. For on-the-move nets, raise "good" to 95% or set σ to about 8 dB, because the default σ covers shadowing but not the fast multipath fading a moving vehicle sees.</p>
+<p>Change both thresholds in <strong>Settings › Link standards</strong>. For on-the-move nets, raise "good" to 95% or set σ to about 8 dB, because the default σ covers shadowing but not the fast multipath fading a moving vehicle sees.</p>
 <p><strong>Other results</strong></p>
 <ul>
 <li><strong>J/S</strong> (jamming): jammer power minus wanted signal at the receiver. Above your threshold, the receiver is jammed.</li>
@@ -865,7 +865,7 @@
 </ol>
 <p>The map page has the grid with two-figure references in the margin (1 km squares at 1:25,000 and 1:50,000, 2 km at 1:100,000), a scale bar, a north arrow, the grid's name and the data credits. On a phone, <strong>Options</strong> opens and closes the settings so the frame stays in view. <strong>×</strong> or <strong>Cancel</strong> closes the frame. If a map server does not allow its tiles in files, the page uses shaded relief instead and says so.</p>
 <h2 id="h-exporting-to-google-earth-atak-and-gis">Exporting to Google Earth, ATAK and GIS</h2>
-<p><strong>Export</strong> at the top of the page (or <strong>Settings → Export KMZ</strong>) saves the plan as a <strong>KMZ</strong> file that opens in Google Earth, ATAK, QGIS, ArcGIS and most mapping tools that accept KML. Each item arrives as a layer you can switch on and off.</p>
+<p><strong>Export</strong> at the top of the page (or <strong>Settings › Plan › Export KMZ</strong>) saves the plan as a <strong>KMZ</strong> file that opens in Google Earth, ATAK, QGIS, ArcGIS and most mapping tools that accept KML. Each item arrives as a layer you can switch on and off.</p>
 <p><strong>Plan.</strong> Tick what to include:</p>
 <ul>
 <li><strong>Stations</strong>, with the same symbols as the map. Tapping one shows its type, grid reference, ground and radios.</li>
@@ -906,7 +906,7 @@
 <p><strong>Convert.</strong> Tap the map, or type a reference, to see it as an OS grid reference (in Great Britain), OS easting and northing, MGRS, decimal lat/long, and degrees/minutes/seconds. The panel also shows ground height and type. Each line has a <strong>Copy</strong> button.</p>
 <p>Magnetic bearings are not shown yet: they need the official World Magnetic Model coefficient file.</p>
 <h2 id="h-the-plan-summary">The plan summary</h2>
-<p>The plan summary prints the whole plan as one document, like a signals annex. Open it with <strong>Plan summary</strong> at the top of the page (or in <strong>Settings</strong>).</p>
+<p>The plan summary prints the whole plan as one document, like a signals annex. Open it with <strong>Plan summary</strong> at the top of the page (or in <strong>Settings › Plan</strong>).</p>
 <p><strong>Options.</strong> Set a title, who prepared it, and a protective marking (such as OFFICIAL-SENSITIVE), which prints at the top and bottom of every page. Choose this phase only or all phases, and whether to include enemy positions: untick that to produce a copy safe to hand out more widely, which also leaves out the two enemy-based sections. Then tick the sections you want this time. Your choices are kept with the plan, and <strong>Change sections</strong> at the top of the summary takes you back to them.</p>
 <div class="scroll"><table>
 <thead>
@@ -992,7 +992,7 @@
 </table></div>
 <p>The results are produced by the same tools as the Analyse tab, so the figures match what you see on screen. With all sections ticked, building takes up to a minute while the maps download. Tap <strong>Print / save as PDF</strong> to print it or save it as a PDF. Hidden stations are left out.</p>
 <h2 id="h-choosing-a-propagation-model">Choosing a propagation model</h2>
-<p>Set the model in <strong>Settings → Propagation model</strong>. The description under the list says what each is for. Automatic suits most plans.</p>
+<p>Set the model in <strong>Settings › Advanced › Propagation model</strong>. <strong>About this model</strong> under the list says what each is for. Automatic suits most plans.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1065,7 +1065,7 @@
 <p><strong>HF.</strong> Radios below 30 MHz use the ground wave and VOACAP skywave (NVIS) when the model is Automatic. See <a href="#h-hf-ground-wave-and-nvis">HF: ground wave and NVIS</a>.</p>
 <p>The empirical models (Hata and Egli) never predict less loss than free space. Run the same plan under two models when a decision is close: if they disagree, treat the result as marginal.</p>
 <p><strong>Longley-Rice (ITM)</strong></p>
-<p>When you pick Longley-Rice, four more settings appear under the model description:</p>
+<p>When you pick Longley-Rice, four more settings appear under the model:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1176,19 +1176,165 @@
 <li><strong>Tying a whip back over the vehicle gives little skywave.</strong> Lying close to the metal body, it sends only a little upwards, and it loses some ground wave. Use a dipole or end-fed for NVIS.</li>
 </ul>
 <h3 id="h-ground-wave">Ground wave</h3>
-<p>Radios below 30 MHz use the ground wave model when the model is Automatic. At HF the signal follows the ground, and how far it reaches depends mostly on the frequency and the ground under the path: much further over the sea than over dry land. The planner reads land and water along each path from the land cover, and combines them with Millington's method. Set the ground type in Settings (<strong>HF ground (land)</strong> and <strong>HF ground (water)</strong>). Outside noise usually limits HF links, so keep <strong>Radio noise environment</strong> set to suit the area.</p>
+<p>Radios below 30 MHz use the ground wave model when the model is Automatic. At HF the signal follows the ground, and how far it reaches depends mostly on the frequency and the ground under the path: much further over the sea than over dry land. The planner reads land and water along each path from the land cover, and combines them with Millington's method. Set the ground type in Settings › Advanced (<strong>HF ground (land)</strong> and <strong>HF ground (water)</strong>). Outside noise usually limits HF links, so keep <strong>Radio noise environment</strong> set to suit the area.</p>
 <h3 id="h-skywave-nvis">Skywave (NVIS)</h3>
 <p>Radios below 30 MHz also get the skywave: the signal sent upwards and returned by the ionosphere. Near-vertical incidence skywave (NVIS) fills a circle out to a few hundred kilometres, including the dead ground beyond the ground wave. The planner uses <strong>VOACAP</strong>, the U.S. Government's HF prediction program, running inside the browser with its monthly ionosphere maps, so it works offline and with <strong>Use only my data</strong>.</p>
 <ul>
 <li><strong>What VOACAP gives:</strong> the loss between isotropic antennas, the take-off angle, how often the frequency is below that day's maximum usable frequency (MUF), the day-to-day spread and the radio noise (atmospheric, man-made and galactic) at the receiver. These are monthly medians: on a given day the ionosphere can differ a lot.</li>
 <li><strong>Antennas:</strong> the planner applies each antenna's gain at the take-off angle. A low dipole radiates upwards and is good for NVIS; a vertical whip sends almost nothing straight up; tying a whip back helps (about 5 dB at high angles in the planner's estimate). The radio settings show each antenna's gain at 80°.</li>
 <li><strong>Combined with the ground wave:</strong> the two add together, so near the station the ground wave carries the signal and further out the skywave does. Where the skywave carries it, the chance of success uses VOACAP's spread, which is wider than the ground wave's.</li>
-<li><strong>When:</strong> Settings › <strong>HF month</strong>, <strong>HF time of day (UT)</strong> and <strong>Sunspot number (SSN)</strong>. By default the month comes from the plan's date (or this month if the plan has no date), and the hour from the phase start time, or the playback time while playback is open. Look up the predicted sunspot number for the month from a space-weather service; 100 is the default.</li>
+<li><strong>When:</strong> Settings › Advanced › <strong>HF month</strong>, <strong>HF time of day (UT)</strong> and <strong>Sunspot number (SSN)</strong>. By default the month comes from the plan's date (or this month if the plan has no date), and the hour from the phase start time, or the playback time while playback is open. Look up the predicted sunspot number for the month from a space-weather service; 100 is the default.</li>
 <li><strong>Noise:</strong> at HF the outside noise is far above any receiver's own, so the planner uses VOACAP's noise at the receiver and takes HF receivers to have a 15 dB noise figure. A 0.5 µV (−113 dBm) receiver then needs about 10 dB signal-to-noise in 3 kHz.</li>
 <li><strong>Usable frequencies by hour:</strong> the <strong>HF link</strong> tool shows this for one link (below), and Coverage for an HF radio adds a chart of the frequencies that give a link at a typical NVIS distance, hour by hour, with the MUF and the radio's own frequency marked red where it fails. The note under it suggests a frequency that works for most of the failing hours.</li>
-<li><strong>Switch it off</strong> with Settings › ### Skywave (NVIS) to see the ground wave alone.</li>
+<li><strong>Switch it off</strong> with Settings › Advanced › <strong>HF skywave (NVIS)</strong> to see the ground wave alone.</li>
 </ul>
 <h2 id="h-settings-reference">Settings reference</h2>
+<p>Settings has five sections. Tap one to open it; opening another closes it. Under each name is a one-line summary, such as "Good 90%, possible 50%", so you can check it without opening it.</p>
+<ul>
+<li><strong>Changed settings:</strong> anything that differs from its default is marked <strong>Changed</strong>, with the default and a <strong>Reset</strong> button. The section's name shows how many are changed.</li>
+<li><strong>Where they are kept:</strong> Colours and the phone tab bar stay on this device. Everything else is saved with the plan, so anyone you send the plan to gets the same settings.</li>
+</ul>
+<h3 id="h-plan">Plan</h3>
+<p>The plan's name, <strong>Save to file</strong>, <strong>Open file</strong>, Plan summary, Export KMZ, the example plan, <strong>Clear all</strong>, backups, and copying the plan as text (see <em>Saving, sharing and security</em>).</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-day date</td>
+<td>Empty</td>
+<td>Turns D-day times into real dates</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-display">Display</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colours</td>
+<td>Dark</td>
+<td>Dark, Light or match this device. Kept on this device, not in the plan</td>
+</tr>
+<tr>
+<td>Phone tab bar</td>
+<td>Map, Stations, Nets, Analyse</td>
+<td>The four sections along the bottom on a phone. Only shown on a phone; kept on that phone</td>
+</tr>
+<tr>
+<td>Grid references</td>
+<td>Automatic</td>
+<td>OS grid in Great Britain, MGRS elsewhere, or lat/long</td>
+</tr>
+<tr>
+<td>Station symbols</td>
+<td>Simple boxes</td>
+<td>Simple boxes or APP-6 D military symbols, on the map, in lists and in exports</td>
+</tr>
+<tr>
+<td>Show times as</td>
+<td>Relative to D-day</td>
+<td>Times as D-4 or D+1, or as actual dates once D-day has a date</td>
+</tr>
+<tr>
+<td>Time zone suffix</td>
+<td>Automatic</td>
+<td>The letter times are shown in. Changing it does not move any times</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-link-standards">Link standards</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Good" needs a success chance of</td>
+<td>90%</td>
+<td>The green threshold everywhere</td>
+</tr>
+<tr>
+<td>"Possible" needs at least</td>
+<td>50%</td>
+<td>The amber threshold, and the edge of dead ground</td>
+</tr>
+<tr>
+<td>System loss</td>
+<td>3 dB</td>
+<td>Cables, connectors and other fixed losses on each link</td>
+</tr>
+<tr>
+<td>Radio noise environment</td>
+<td>Rural</td>
+<td>Background radio noise that raises each receiver's real threshold above its quoted sensitivity (see below). Off, Quiet rural, Rural, Residential or Town</td>
+</tr>
+<tr>
+<td>Receiver height for maps</td>
+<td>2 m</td>
+<td>Height of the receiving antenna across coverage maps</td>
+</tr>
+<tr>
+<td>Clutter at each end</td>
+<td>From ESA WorldCover</td>
+<td>Land-cover loss at each end, from the real land-cover map; or fix it everywhere to open, woods or town</td>
+</tr>
+<tr>
+<td>Buildings and trees on paths</td>
+<td>Off</td>
+<td>Adds measured heights along the whole path, where your surface or object-height files cover it</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-enemy">Enemy</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enemy intercept sensitivity</td>
+<td>−120 dBm</td>
+<td>Used by the Intercept footprint</td>
+</tr>
+<tr>
+<td>DF bearing accuracy</td>
+<td>±2°</td>
+<td>Size of the enemy's fix ellipse</td>
+</tr>
+<tr>
+<td>Jamming threshold J/S</td>
+<td>0 dB</td>
+<td>Above this, a receiver counts as jammed</td>
+</tr>
+<tr>
+<td>Reference emitter for DF maps</td>
+<td>50 W</td>
+<td>Used when you run Coverage on an enemy DF site</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h-advanced">Advanced</h3>
+<p>Most plans can leave these alone.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -1204,39 +1350,19 @@
 <td>Which path-loss model every tool uses</td>
 </tr>
 <tr>
+<td>ITM radio climate, ground, polarisation, spread</td>
+<td>Maritime temperate over land, average ground, vertical, planner σ</td>
+<td>Only shown and used with the Longley-Rice model (see <em>Choosing a propagation model</em>)</td>
+</tr>
+<tr>
 <td>Earth curvature k</td>
 <td>4/3 (standard)</td>
 <td>Radio horizon. Use 1.0 for a cautious, sub-refractive case</td>
 </tr>
 <tr>
-<td>System loss</td>
-<td>3 dB</td>
-<td>Cables, connectors and other fixed losses on each link</td>
-</tr>
-<tr>
-<td>Radio noise environment</td>
-<td>Rural</td>
-<td>Background radio noise that raises each receiver's real threshold above its quoted sensitivity (see below). Off, Quiet rural, Rural, Residential or Town</td>
-</tr>
-<tr>
-<td>"Good" needs success probability of</td>
-<td>90%</td>
-<td>The green threshold everywhere</td>
-</tr>
-<tr>
-<td>"Possible" needs at least</td>
-<td>50%</td>
-<td>The amber threshold, and the edge of dead ground</td>
-</tr>
-<tr>
 <td>Signal variability σ</td>
 <td>0 (automatic)</td>
 <td>0 uses ITU-R P.1406 by frequency; any other value overrides it. Not used when Longley-Rice is set to use its own variability</td>
-</tr>
-<tr>
-<td>HF ground (land), HF ground (water)</td>
-<td>Land (average), sea</td>
-<td>Ground under HF ground-wave paths: wet, average, medium dry or very dry land; sea or fresh water</td>
 </tr>
 <tr>
 <td>HF skywave (NVIS)</td>
@@ -1249,34 +1375,9 @@
 <td>The month, UT hour and sunspot number for HF skywave</td>
 </tr>
 <tr>
-<td>ITM radio climate, ground, polarisation, spread</td>
-<td>Maritime temperate over land, average ground, vertical, planner σ</td>
-<td>Only shown and used with the Longley-Rice model (see <em>Choosing a propagation model</em>)</td>
-</tr>
-<tr>
-<td>Receiver height for maps</td>
-<td>2 m</td>
-<td>Height of the receiving antenna across coverage maps</td>
-</tr>
-<tr>
-<td>Enemy intercept sensitivity</td>
-<td>−120 dBm</td>
-<td>Used by the Intercept footprint</td>
-</tr>
-<tr>
-<td>Jamming threshold J/S</td>
-<td>0 dB</td>
-<td>Above this, a receiver counts as jammed</td>
-</tr>
-<tr>
-<td>DF bearing accuracy</td>
-<td>±2°</td>
-<td>Size of the enemy's fix ellipse</td>
-</tr>
-<tr>
-<td>Reference emitter for DF maps</td>
-<td>50 W</td>
-<td>Used when you run Coverage on an enemy DF site</td>
+<td>HF ground (land), HF ground (water)</td>
+<td>Land (average), sea</td>
+<td>Ground under HF ground-wave paths: wet, average, medium dry or very dry land; sea or fresh water</td>
 </tr>
 <tr>
 <td>Co-site separation</td>
@@ -1289,24 +1390,19 @@
 <td>Tolerance for harmonic and intermodulation hits</td>
 </tr>
 <tr>
-<td>Clutter at each end</td>
-<td>From ESA WorldCover</td>
-<td>Land-cover loss at each end, from the real land-cover map; or fix it everywhere to open, woods or town</td>
+<td>Default vehicle speed, speed unit</td>
+<td>40 mph</td>
+<td>Used for moves with no speed or arrival time of their own</td>
 </tr>
 <tr>
-<td>Grid references</td>
-<td>Automatic</td>
-<td>OS grid in Great Britain, MGRS elsewhere, or lat/long</td>
+<td>Time to put a mast up</td>
+<td>15 min</td>
+<td>Added after arriving, or at a halt with the mast up, for radios with an on-the-move antenna</td>
 </tr>
 <tr>
-<td>Colours</td>
-<td>Dark</td>
-<td>Dark, Light or match this device. Kept on this device, not in the plan</td>
-</tr>
-<tr>
-<td>Phone tab bar</td>
-<td>Map, Stations, Nets, Analyse</td>
-<td>The four sections along the bottom on a phone. Only shown on a phone; kept on that phone</td>
+<td>On-the-move antenna height, gain</td>
+<td>2 m, 0 dBi</td>
+<td>Filled in when you give a radio a different antenna on the move</td>
 </tr>
 </tbody>
 </table></div>
