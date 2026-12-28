@@ -277,7 +277,7 @@
 <p><strong>The station list.</strong> Tapping a row only selects the station: it is highlighted in the list and on the map, and it becomes the station tools like Coverage start from. Nothing opens until you tap <strong>Edit ›</strong>. Type in the box above the list to filter it by name, type or net.</p>
 <p><strong>Radios on a station's page</strong> each show as one line (net, frequency, link ID for trunk, power, mast and beam). Tap a line to open its fields, or <strong>Open all radios</strong>. A station with one radio shows it open.</p>
 <p><strong>Hiding a station.</strong> Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap <strong>Show all</strong> above the list. A hidden station applies in every phase.</p>
-<p><strong>Reports to</strong> builds the chain of command. Station siting uses it to decide which stations an HQ or sub-unit must reach, and the Route tool uses it as the default station to keep comms with.</p>
+<p><strong>Reports to</strong> builds the chain of command. Station siting uses it to decide which stations an HQ or sub-unit must reach, and the Route tool starts with that HQ as the station to keep comms with, or a rebro if the HQ is on another frequency.</p>
 <p><strong>Radio fields</strong></p>
 <div class="scroll"><table>
 <thead>
@@ -652,7 +652,7 @@
 <p><strong>Routes</strong> show whether comms hold while a station moves into a phase.</p>
 <ol>
 <li>Select the phase the station is moving into, and move the station to where it ends up.</li>
-<li>In <strong>Analyse → Route</strong>, choose the moving station and who it must keep comms with (its Reports to HQ by default).</li>
+<li>In <strong>Analyse → Route</strong>, choose the moving station and who it must keep comms with: by default the HQ it reports to, or a rebro if that HQ is on another frequency. The two need a radio on the same frequency, or a trunk link.</li>
 <li>Tap <strong>Draw route on map</strong>, tap waypoints in order, then <strong>Done drawing</strong>. While drawing, drag to move the map; only a tap adds a waypoint. <strong>Remove last waypoint</strong> takes off the most recent one, and <strong>Clear route</strong> removes them all.</li>
 </ol>
 <p>The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use <strong>Rebro</strong> to find a relay site or plan a step-up.</p>
@@ -1388,8 +1388,8 @@
 <td>Add stations in the <strong>Stations</strong> tab</td>
 </tr>
 <tr>
-<td>A tool says "no radio in common"</td>
-<td>Give both stations a radio on the same band, ideally the same net name</td>
+<td>Route says two stations have no radio on the same frequency</td>
+<td>Under <strong>Keep comms with</strong>, choose a station the moving one can talk to, such as a rebro, or give both a radio on the same net and sub-net</td>
 </tr>
 <tr>
 <td>Stations disappeared after changing the area</td>

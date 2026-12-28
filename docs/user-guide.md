@@ -228,7 +228,7 @@ A **station** is a place on the map. Each station holds one or more **radios**. 
 
 **Hiding a station.** Untick the box beside a station in the list to take it off the map and out of every tool, for example a unit that is not deployed or an enemy site you want to discount. It keeps its radios and settings, stays in the list greyed out, and is saved as hidden with the plan. Tick it again to bring it back, or tap **Show all** above the list. A hidden station applies in every phase.
 
-**Reports to** builds the chain of command. Station siting uses it to decide which stations an HQ or sub-unit must reach, and the Route tool uses it as the default station to keep comms with.
+**Reports to** builds the chain of command. Station siting uses it to decide which stations an HQ or sub-unit must reach, and the Route tool starts with that HQ as the station to keep comms with, or a rebro if the HQ is on another frequency.
 
 **Radio fields**
 
@@ -452,7 +452,7 @@ Tap **Add relay node here** to build it: a trunk node with two trunk radios at t
 **Routes** show whether comms hold while a station moves into a phase.
 
 1. Select the phase the station is moving into, and move the station to where it ends up.
-2. In **Analyse → Route**, choose the moving station and who it must keep comms with (its Reports to HQ by default).
+2. In **Analyse → Route**, choose the moving station and who it must keep comms with: by default the HQ it reports to, or a rebro if that HQ is on another frequency. The two need a radio on the same frequency, or a trunk link.
 3. Tap **Draw route on map**, tap waypoints in order, then **Done drawing**. While drawing, drag to move the map; only a tap adds a waypoint. **Remove last waypoint** takes off the most recent one, and **Clear route** removes them all.
 
 The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use **Rebro** to find a relay site or plan a step-up.
@@ -893,7 +893,7 @@ Military symbols are drawn with **milsymbol** by Måns Beckman (https://github.c
 | Analyse says the terrain could not be loaded | Check the connection, then tap **Try again** (or **Area → Reload terrain**) |
 | Map background is blank but stations show | The base-map server is slow or blocked. Pick another base map, or **Terrain shading only** |
 | Analyse says "No stations yet" | Add stations in the **Stations** tab |
-| A tool says "no radio in common" | Give both stations a radio on the same band, ideally the same net name |
+| Route says two stations have no radio on the same frequency | Under **Keep comms with**, choose a station the moving one can talk to, such as a rebro, or give both a radio on the same net and sub-net |
 | Stations disappeared after changing the area | They are outside the new area. Move the area back, or tick **Bring the plan with the area** and set it again |
 | Everything is green | Check the sensitivity and power figures; the generic presets may be too optimistic for your mode |
 | "Computing…" takes a long time on a phone | Station siting with many radios is the heaviest tool; wait, or use a laptop |
