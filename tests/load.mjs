@@ -37,7 +37,7 @@ export function loadPlanner(files = ['core', 'engine', 'mydata', 'geo', 'terrain
   // let/const at the top level are not properties of the sandbox, so expose the ones tests need.
   // Getters are lazy, so a name picked up by mistake here only matters if a test reads it.
   const names = new Set();
-  for (const m of src.matchAll(/^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm)) names.add(m[1]);
+  for (const m of src.matchAll(/^(?:async\s+)?function\*?\s*([A-Za-z_$][\w$]*)/gm)) names.add(m[1]);
   for (const m of src.matchAll(/(?:^|;)\s*(?:const|let)\s+([^;\n]*)/gm))
     for (const n of m[1].matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*=/g)) names.add(n[1]);
   src += '\n;globalThis.__api={' + [...names].map(n => `get ${n}(){return ${n}},set ${n}(v){${n}=v}`).join(',') + '};';

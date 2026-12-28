@@ -497,9 +497,25 @@ The buttons at the top jump to each group. The number on the Problems icon is ho
 
 
 - **Tap one** to go to it on the map, at the time it is at its worst. A clash between radios at one station doesn't depend on the time, so the map only moves to that station. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.
+- **Fix buttons** appear under it when the planner can make the fix itself. See [Fixing a problem](#h-fixing-a-problem).
 - **Open** goes to the station's page so you can change it.
 - The list updates by itself about a second after you change the plan, longer for a large plan.
 - On a phone, Problems is under **More**. To put it on the tab bar, use **Settings › Phone tab bar**.
+
+### Fixing a problem
+
+When you tap a problem, the planner looks for a change that would clear it. It tries each one on a copy of your plan, through the whole timeline. A button appears only if the change clears the problem, or at least halves how long it lasts, without causing another. The text under the button says which, and what will change.
+
+| Problem | What the planner tries |
+| --- | --- |
+| A station loses a net or is weak on it | Raising power to your highest power step, first at the station, then at control and the net's rebros. If the station and control are on different frequencies, adding a rebro. |
+| Nets that clash | Moving one of the nets from Main to Alt, or back. |
+| A trunk frequency clash | Assigning the trunk frequencies from your lists. Locked links keep theirs. |
+| Stations that depend on one rebro | Adding a second rebro with the same radios. |
+
+- **A new rebro** goes on the best high ground found near the stations it serves. It stays there in later phases while that works, and moves if not. Check the site before you rely on it: the planner looks at links, not access, cover or the enemy.
+- **Undo** appears at the top of Problems after a fix, until you change the plan another way.
+- If there is no button, the planner found no single change that works, and says what to try instead. It doesn't fix trunk links that are down, or stations that depend on a satcom bridge.
 
 ### Weak points
 

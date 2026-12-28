@@ -380,7 +380,7 @@ body:not(.mob) #pbbtn:not(.pri){display:none}
 body:not(.mob) .pane .prh{font-size:20px;line-height:1.2;margin-bottom:10px}#p-prob h3{margin:16px 0 4px;font-size:14px}
 .prl{list-style:none;margin:0;padding:0}.prl li{border-bottom:1px solid var(--line)}.prl li.on{border:2px solid var(--acc);border-radius:6px;background:var(--bar)}
 .prb{width:100%;display:flex;gap:10px;align-items:baseline;border:0;background:none;text-align:left;padding:10px 6px;cursor:pointer;min-height:52px}.prb:hover{background:var(--chip)}.prb>i{flex:none;width:16px}.prb span{display:block}.prb b{font-size:15px;line-height:1.3}.prb small{display:block;font-size:13px;color:var(--mute);line-height:1.4}
-.prb small b{font-size:inherit}.prj{gap:6px;margin:0 0 4px}#p-prob h3:focus{outline:none}body.mob .prj .btn{min-height:40px}.prd{padding:0 10px 12px 32px}.prd .row{margin-top:6px;gap:6px}body:not(.mob) .btn.sm{min-height:30px;font-size:13px;padding:0 10px}
+.prb small b{font-size:inherit}.prj{gap:6px;margin:0 0 4px}#p-prob h3:focus{outline:none}body.mob .prj .btn{min-height:40px}.prfix{margin:0 0 8px;padding-top:10px}.prfix .note{margin:4px 0 0}.prdone{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--chip);border-radius:6px;padding:8px 10px;margin:0 0 10px;font-size:14px}.prd{padding:0 10px 12px 32px}.prd .row{margin-top:6px;gap:6px}body:not(.mob) .btn.sm{min-height:30px;font-size:13px;padding:0 10px}
 body.mob #pbbar{bottom:calc(var(--sh,118px) + 8px);max-height:36%}
 @media (max-height:820px){body:not(.mob) #tabs button{min-height:50px;padding:6px 0;gap:2px}}
 body:not(.mob):has(#tl.open) #tabs button{min-height:46px;padding:4px 0;gap:1px}
