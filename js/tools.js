@@ -1,5 +1,7 @@
 /* RF coverage planner: The analysis tools (Analyse tab): each entry has ctl() for its controls and run() for its results. */
 /* ---------- modes ---------- */
+// Route: the stations s can talk to directly, best first: the HQ it reports to, then rebros, then the rest.
+const routeTo=s=>{const k=q=>q.id===s.up?0:q.role==='rebro'?1:2;return st.filter(q=>q!==s&&fr(q)&&pair(s,q)).sort((a,b)=>k(a)-k(b))};
 const MODES={
 cov:{n:'Coverage',ctl(){const E=ents();ensureE('r',E[0]);return `<div class="grid2">${eSel('r','Radio',E)}${nIn('rxh','Receiver height (m)',.5)}</div>`},
 async run(g){const e=byR(pick.r);if(!e)return none('Add a station first.');
@@ -51,7 +53,7 @@ if(!H||!fr(H))return none('Add a friendly station in the Stations tab to site it
 const up=H.up&&byId(H.up)&&!byId(H.up).off?byId(H.up):null,{c:cand,sel:selIds}=siteCand(H);let ms=cand.filter(s=>selIds.includes(s.id)),fb=false;const isHq=H.role==='hq';
 if(!cand.length)return none(`No station shares a frequency with ${esc(H.name)}, so there are no links to site it for.`);
 if(!ms.length)return none(`Tick at least one station ${esc(H.name)} must reach, under "Links that matter".`);
-const mem=ms.map(M=>{const p=sitePair(H,M);return{M,hr:p.a,mE:ent(M,p.b)}});
+const mem=ms.map(M=>{const p=pair(H,M);return{M,hr:p.a,mE:ent(M,p.b)}});
 const oth=!isHq?[]:st.filter(s=>s.role==='hq'&&s!==H&&!s.off),sep=Math.max(0,+set.hqSep)*1000;
 const Ls=await Promise.all(mem.map(m=>getR(m.mE,m.hr.h,m.mE.f))),Ld=await Promise.all(H.radios.map(r=>Promise.all(dfs.map(d=>getR(d,r.h,r.f)))));if(g!==gen)return;
 const n=mem.length,sc=new Float32Array(R*R).fill(NaN),okA=new Uint8Array(R*R),wt=(+set.wL)+(+set.wS)+(+set.wC)||1;let lo=1e9,hi=-1e9;
@@ -146,12 +148,12 @@ ${typeof scLinks==='function'?warnList(scWarn()):''}<h2>Each station</h2><ul cla
 ${spof.length?`<h2>Single points of failure</h2><ul class="res">${spof.map(x=>`<li><span>Lose <b>${esc(x.X.name)}</b></span><span class="bad">cuts off ${x.lost.map(q=>esc(q.name)).join(', ')}</span></li>`).join('')}</ul>`:''}
 ${brid.length?`<h2>Critical links</h2><ul class="res">${brid.map(x=>`<li><span>${esc(x.e.a.name)} ${x.e.sat?'⇄':'↔'} ${esc(x.e.b.name)} (${esc(x.e.net)})</span><span class="bad">if it fails, cuts off ${x.lost.map(q=>esc(q.name)).join(', ')}</span></li>`).join('')}</ul>`:''}
 <p class="note">${E.some(e=>e.sat)?'⇄ is a satcom link between SVBs carrying a shared net, taken to work. ':''}End-to-end figures multiply the link probabilities along the best route, treating links as independent. Fix a single point of failure with a second path: a rebro, a radio on another net, or moving a station (use the Rebro tool).</p>`)}},
-route:{n:'Route',ctl(){const f=st.filter(fr),pi=phases.findIndex(q=>q.id===ph),wr=f.find(s=>(s.route[ph]&&s.route[ph].length)||(pi>0&&s.pos[phases[pi-1].id]&&Math.hypot(s.pos[phases[pi-1].id][0]-s.x,s.pos[phases[pi-1].id][1]-s.y)>50&&s.route[ph]));ensureS('rs',wr||f[0],fr);if(wr&&!routeEdit&&!pick.rsUser&&!(byId(pick.rs).route[ph]||[]).length)pick.rs=wr.id;const s=byId(pick.rs);ensureS('rt',s&&s.up?byId(s.up):f.find(q=>q!==s),q=>fr(q)&&q!==s);
+route:{n:'Route',ctl(){const f=st.filter(fr),pi=phases.findIndex(q=>q.id===ph),wr=f.find(s=>(s.route[ph]&&s.route[ph].length)||(pi>0&&s.pos[phases[pi-1].id]&&Math.hypot(s.pos[phases[pi-1].id][0]-s.x,s.pos[phases[pi-1].id][1]-s.y)>50&&s.route[ph]));ensureS('rs',wr||f[0],fr);if(wr&&!routeEdit&&!pick.rsUser&&!(byId(pick.rs).route[ph]||[]).length)pick.rs=wr.id;const s=byId(pick.rs);ensureS('rt',s&&(routeTo(s)[0]||byId(s.up)||f.find(q=>q!==s)),q=>fr(q)&&q!==s);
 return `<div class="grid2">${sSel('rs','Moving station',f)}${sSel('rt','Keep comms with',f.filter(q=>q!==s))}</div><div class="row"><button class="btn ${routeEdit?'pri':''}" id="redit">${routeEdit?'Done drawing':'Draw route on map'}</button>${s&&(s.route[ph]||[]).length?'<button class="btn" id="rundo">Remove last waypoint</button>':''}<button class="btn warn" id="rclear">Clear route</button></div><p class="note">The route runs from where the station was in the previous phase, through your waypoints, to where it is in this phase. ${routeEdit?'<b>Tap the map to add waypoints. Drag to move the map.</b>':''}</p>`},
 async run(g){const s=byId(pick.rs),t=byId(pick.rt);$('redit')&&($('redit').onclick=()=>{routeEdit=!routeEdit;analyse()});$('rclear')&&($('rclear').onclick=()=>{if(s){delete s.route[ph];save();analyse()}});$('rundo')&&($('rundo').onclick=()=>{const w=s&&s.route[ph];if(w&&w.length){w.pop();if(!w.length)delete s.route[ph];save();analyse()}});
 if(!s||!t||s===t)return none('Pick a moving station and one to keep comms with.');ovOn=false;ovVal=null;legend('route');
 syncPos();const wp=(s.route[ph]||[]),pi=phases.findIndex(q=>q.id===ph),pv=pi>0?s.pos[phases[pi-1].id]:null,moved=pv&&Math.hypot(pv[0]-s.x,pv[1]-s.y)>50;if(!wp.length&&!moved){return out(`<p class="lead">${esc(s.name)} doesn't move into ${esc(phName())}.</p><p>Move it in this phase, or tap "Draw route on map" and tap waypoints.</p>`)}
-const p=pair(s,t);if(!p)return none(`${esc(s.name)} and ${esc(t.name)} have no radio in common.`);
+const p=pair(s,t);if(!p){const c=routeTo(s);return none(`${esc(s.name)} and ${esc(t.name)} have no radio on the same frequency, so there is no direct link to check.${c.length?` Under "Keep comms with", choose a station ${esc(s.name)} can talk to: ${c.slice(0,4).map(q=>esc(q.name)).join(', ')}.`:''}`)}
 const alts=st.filter(q=>fr(q)&&q!==s&&q!==t).map(q=>{const r=q.radios.find(r=>!isTr(r.band)&&r.net===p.a.net&&Math.abs(r.f-p.a.f)<.0125);return r?ent(q,r):null}).filter(Boolean);
 const pts=pv?[pv,...wp,[s.x,s.y]]:[[s.x,s.y],...wp];const sm=[];let tot=0;
 for(let k=1;k<pts.length;k++){const[a0,a1]=pts[k-1],[b0,b1]=pts[k],d=Math.hypot(b0-a0,b1-a1),n=Math.max(1,Math.ceil(d/250));for(let j=(k===1?0:1);j<=n;j++){const u=j/n;sm.push({x:a0+(b0-a0)*u,y:a1+(b1-a1)*u,d:tot+d*u})}tot+=d}
