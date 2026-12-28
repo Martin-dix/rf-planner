@@ -82,8 +82,8 @@ for(const[m,a]of asg){if(m===l||m.A.band!==l.A.band)continue;const near=[fa,fb].
 return null}
 const trWhy=(w,R,b)=>!w?'':w.k==='list'?`no two frequencies in the ${BANDS[b].n} list are ${R.rx} MHz apart`:w.k==='pair'?`Tx and Rx are only ${+w.d.toFixed(3)} MHz apart (needs ${R.rx})`:w.k==='hcdr'?`clashes with HCDR at ${w.at} (needs ${R.rx} MHz from it)`:w.k==='tx'?`needs ${R.tx} MHz from ${tlId(w.m)}'s frequencies at ${w.at} (co-site Tx/Tx)`:w.k==='rx'?`needs ${R.rx} MHz between Tx and Rx at ${w.at} (with ${tlId(w.m)})`:`would share a frequency with ${tlId(w.m)}, which it points at`;
 // Current frequencies, checked against the rules: one row per link.
-function trCheck(skip){const L=trunkLinks(),asg=new Map(L.filter(l=>!(skip&&skip.has(tlId(l)))).map(l=>[l,{fa:l.A.f,fb:l.B.f}]));return L.map(l=>{const R=trRule(l.A.band),w=trFits(l,l.A.f,l.B.f,asg,R),reuse=L.filter(m=>m!==l&&m.A.band===l.A.band&&[l.A.f,l.B.f].some(f=>[m.A.f,m.B.f].some(g=>Math.abs(f-g)<.001)));
-return{l,id:tlId(l),band:l.A.band,fa:l.A.f,fb:l.B.f,lock:trLocked(l),why:trWhy(w,R,l.A.band),reuse}})}
+function trCheck(skip,L=trunkLinks()){const asg=new Map(L.filter(l=>!(skip&&skip.has(tlId(l)))).map(l=>[l,{fa:l.A.f,fb:l.B.f}]));return L.map(l=>{const R=trRule(l.A.band),w=trFits(l,l.A.f,l.B.f,asg,R),reuse=L.filter(m=>m!==l&&m.A.band===l.A.band&&[l.A.f,l.B.f].some(f=>[m.A.f,m.B.f].some(g=>Math.abs(f-g)<.001)));
+return{l,id:tlId(l),band:l.A.band,fa:l.A.f,fb:l.B.f,lock:trLocked(l),why:trWhy(w,R,l.A.band),w,reuse}})}
 // Assign every unlocked link a pair, most constrained links first, reusing pairs where the rules allow. Writes the radios' Tx.
 function trAssign(){const L=trunkLinks(),res=new Map(),deg=s=>L.filter(m=>m.A.site===s||m.B.site===s).length,hAll=st.flatMap(hcdrAt);
 for(const b of TRB){const Ls=L.filter(l=>l.A.band===b);if(!Ls.length)continue;const R=trRule(b),F=trList(b).filter(f=>b!=='tb1'||!hAll.some(h=>Math.abs(f-h)<Math.max(R.tx,.5))),asg=new Map();

@@ -2,11 +2,12 @@
    The timeline sits along the bottom on a computer, whichever section is open: the phases, with a strip under them marked where any net
    or trunk link is weak or lost. Expanded, it has a row for each net (who loses it and when) or for each station (its moves). Dragging
    along it or pressing play shows the plan at that time on the map (playback, js/playback.js).
-   Problems lists the same gaps as a to-do list, worst first. Both read the results worked out in js/pbcomms.js. */
+   Problems lists the same gaps as a to-do list, worst first, then frequency clashes and weak points (js/problems.js). Both read the
+   results worked out in js/pbcomms.js. */
 const TL={open:false,view:'nets',sel:'',raf:0};
 try{TL.open=localStorage.getItem('rfplanner.timeline')==='open'}catch(e){}
 
-/* ---------- the problems ---------- */
+/* ---------- the gaps ---------- */
 // A gap split into the stretches where comms are lost (q 0) and only weak (q 1): [{q, t0, t1}].
 function tlRuns(g){const S=PC.steps,R=[];for(let i=g.i0;i<=g.i1&&i<S.length;i++){const x=S[i],r=g.trunk?x.trunk.find(l=>l.a===g.id&&l.b===g.id2):x.nets[g.net]&&x.nets[g.net].rows.find(r=>r.id===g.id);if(!r||r.q>1)continue;
 const l=R[R.length-1],t1=(S[i+1]||x).t;if(l&&l.q===r.q&&l.t1===x.t)l.t1=t1;else R.push({q:r.q,t0:x.t,t1})}return R}
@@ -25,33 +26,38 @@ function tlSpan(a,b){const A=pbFmt(a),B=pbFmt(b),day=s=>pbRelOn()?s.split(' ')[0
 function tlDur(ms){const m=Math.round(ms/60e3),h=Math.floor(m/60);return h?`${h} h${m%60?` ${m%60} min`:''}`:`${m} min`}
 function tlWhen(p){if(p.all)return'The whole plan';const r=p.W.reduce((a,b)=>b.t1-b.t0>a.t1-a.t0?b:a),n=p.W.length-1;return`${tlSpan(r.t0,r.t1)} (${tlDur(r.t1-r.t0)})${n?`, and ${n} other time${n===1?'':'s'}`:''}`}
 const tlCap=s=>s?s[0].toUpperCase()+s.slice(1)+'.':'';
-const tlCount=P=>[P.filter(p=>!p.q).length,P.filter(p=>p.q).length];
+const tlCount=P=>[P.filter(p=>!p.q).length,P.filter(p=>p.q===1).length];
 // Is there anything to check: a net with two stations, or a trunk link.
 const tlAny=()=>{const S=pcFS();return pcNets(S).length>0||S.some(s=>s.radios.some(r=>isTr(r.band)&&r.lk))};
-const tlLab=n=>`<i class="${n?'weak':'lost'}" aria-hidden="true">${n?'▲':'✕'}</i>`;
+const tlLab=n=>`<i class="${['lost','weak','clash','point'][n]}" aria-hidden="true">${'✕▲≈◆'[n]}</i>`;
 
 /* ---------- the Problems section ---------- */
+/* Everything in the list, in order: gaps (as tlProblems gives them), then frequency clashes (q 2) and weak points (q 3). */
+const prAll=(P=tlProblems())=>PC.steps.length?[...P,...pkClashList(),...pkWeakList()]:P;
+const PR_H=['Lost','Weak','Frequency clashes','Weak points'],prTitle=p=>p.title||tlTitle(p);
 function prHead(P){if(!terrainReady)return terrErr?'The terrain could not be loaded':'Loading terrain…';if(PC.err)return 'Could not check the plan';if(!tlAny())return 'Nothing to check yet';
-if(!PC.sig||PC.busy&&!PC.gaps.length)return `Checking the plan… ${PC.pct}%`;const[l,w]=tlCount(P);return l?`Comms are lost in ${l} place${l===1?'':'s'}`:w?`Comms are weak in ${w} place${w===1?'':'s'}`:'No gaps in comms'}
+if(!PC.sig||PC.busy&&!PC.gaps.length)return `Checking the plan… ${PC.pct}%`;const[l,w]=tlCount(P);return l?`Comms are lost in ${l} place${l===1?'':'s'}`:w?`Comms are weak in ${w} place${w===1?'':'s'}`:P.length?`No gaps in comms, but ${P.length} thing${P.length===1?'':'s'} to check`:'No problems found'}
 function prHtml(P){const h=`<h2 class="prh">${esc(prHead(P))}</h2>`;if(!terrainReady)return h;
 if(PC.err)return h+`<p class="note bad">${esc(PC.err)}</p>`;
 if(!tlAny())return h+'<p class="note">Problems appear here once two stations share a net, or a trunk link is made.</p>';
-const mins=Math.round(PC.dt/60e3),foot=PC.steps.length?`<p class="note">Checks whether every station can reach its net's control, and every trunk link, every ${mins} min through the plan, moves included. It updates as you change the plan.${PC.busy?` <b>Updating… ${PC.pct}%</b>`:''}</p>`:'';
-if(!P.length)return h+(PC.busy?foot:`<p>Every station keeps a good route to its control on every net, for the whole plan.</p>${foot}`);
-const item=p=>{const on=TL.sel===p.k,s=byId(p.id),R=p.G.flatMap(g=>g.R);return `<li class="${on?'on':''}"><button class="prb" data-pr="${esc(p.k)}" data-k="${esc(p.k)}" aria-expanded="${on}">${tlLab(p.q)}<span><b>${esc(tlTitle(p))}</b><small>${esc(tlWhen(p))}</small><small>${esc(tlCap(p.g.why))}</small></span></button>
-${on?`<div class="prd">${R.length>1?`<p class="note">Every time it happens:</p><div class="row">${R.map(r=>`<button class="btn sm" data-prt="${r.t0}" data-k="t${esc(p.k)}${r.t0}">${tlLab(r.q)} ${esc(tlSpan(r.t0,r.t1))}</button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-pro="${p.id}" data-k="o${esc(p.k)}">Open ${esc(s.name)}</button></div></div>`:''}</li>`},L=P.filter(p=>!p.q),K=P.filter(p=>p.q);
-return h+`${L.length?`<h3>Lost</h3><ul class="prl">${L.map(item).join('')}</ul>`:''}${K.length?`<h3>Weak</h3><ul class="prl">${K.map(item).join('')}</ul>`:''}${foot}`}
-function prRender(P){const[l,w]=tlCount(P),b=$('prbadge');b.textContent=l||w||'';b.hidden=!(l||w);b.className=l?'lost':'weak';b.parentNode.setAttribute('aria-label',`Problems${l?`, ${l} lost`:''}${w?`, ${w} weak`:''}`);
+const mins=Math.round(PC.dt/60e3),foot=PC.steps.length?`<p class="note">Checks whether every station can reach its net's control, every trunk link, frequencies, and what each net depends on, every ${mins} min through the plan, moves included. It updates as you change the plan.${PC.busy?` <b>Updating… ${PC.pct}%</b>`:''}</p>`:'';
+if(!P.length)return h+(PC.busy?foot:`<p>Every station keeps a good route to its control on every net, for the whole plan, with a way round if any one rebro or satcom bridge goes down, and no frequencies clash.</p>${foot}`);
+const item=p=>{const on=TL.sel===p.k,s=byId(p.id),R=p.G.flatMap(g=>g.R);return `<li class="${on?'on':''}"><button class="prb" data-pr="${esc(p.k)}" data-k="${esc(p.k)}" aria-expanded="${on}">${tlLab(p.q)}<span><b>${esc(prTitle(p))}</b><small>${esc(tlWhen(p))}</small><small>${esc(tlCap(p.why||p.g.why))}</small>${p.fix?`<small><b>Fix:</b> ${esc(p.fix)}.</small>`:''}</span></button>
+${on?`<div class="prd">${R.length>1?`<p class="note">Every time it happens:</p><div class="row">${R.map(r=>`<button class="btn sm" data-prt="${r.t0}" data-k="t${esc(p.k)}${r.t0}">${tlLab(r.q)} ${esc(tlSpan(r.t0,r.t1))}</button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-pro="${p.id}" data-k="o${esc(p.k)}">Open ${esc(s.name)}</button></div></div>`:''}</li>`},Q=PR_H.map((n,q)=>[n,q,P.filter(p=>p.q===q)]).filter(x=>x[2].length);
+return h+`${Q.length>1?`<div class="row prj">${Q.map(([n,q,L])=>`<button class="btn sm" data-prj="${q}" data-k="j${q}">${tlLab(q)} ${n} ${L.length}</button>`).join('')}</div>`:''}${Q.map(([n,q,L])=>`<h3 id="prh${q}" tabindex="-1">${n}</h3><ul class="prl">${L.map(item).join('')}</ul>`).join('')}${foot}`}
+function prRender(P){const N=[0,0,0,0],b=$('prbadge');for(const p of P)N[p.q]++;b.textContent=N[0]||P.length||'';b.hidden=!P.length;b.className=N[0]?'lost':'weak';b.parentNode.setAttribute('aria-label','Problems'+PR_H.map((n,q)=>N[q]?`, ${N[q]} ${n.toLowerCase()}`:'').join(''));
 if(!$('p-prob').hidden)ngSwap($('prbody'),prHtml(P));if(pbMob()&&mob.tab==='prob')mobPeek()}
 // The headline on a phone: the chosen problem, else how many there are.
-function prPeek(){const P=tlProblems(),p=PB.on&&P.find(p=>p.k===TL.sel);return p?`${tlLab(p.q)} ${esc(tlTitle(p))}, ${esc(tlWhen(p).toLowerCase().replace(/\b(d[+-]?\d*|\d{4}[a-z])\b/g,m=>m.toUpperCase()))}`:esc(prHead(P))}
+function prPeek(){const P=prAll(),p=P.find(p=>p.k===TL.sel&&(PB.on||p.t===null));return p?`${tlLab(p.q)} ${esc(prTitle(p))}, ${esc(tlWhen(p).toLowerCase().replace(/\b(d[+-]?\d*|\d{4}[a-z])\b/g,m=>m.toUpperCase()))}`:esc(prHead(P))}
 // Choose a problem: the map goes to the time it is at its worst, and to the stations concerned.
-function prPick(k,keep){const p=tlProblems().find(p=>p.k===k);if(!p)return;if(TL.sel===k&&!keep){TL.sel='';tlRender();return}TL.sel=k;prGo(p,PC.steps[p.g.wi].t)}
-function prGo(p,t){if($('p-prob').hidden)openTab('prob');tlSeek(t);const x=pcStep(t),far=byId(p.trunk?p.id2:x&&x.nets[p.net]?x.nets[p.net].ctl:0),A=pbAt(byId(p.id),t),B=far?pbAt(far,t):A;
-sel=p.id;size();zoomTo((A.x+B.x)/2,(A.y+B.y)/2,Math.max(2500,Math.hypot(A.x-B.x,A.y-B.y)*.75));if(pbMob()){VY+=H/VS*.2;clampView();mobTab('prob','peek')}tlRender();draw();
+function prPick(k,keep){const p=prAll().find(p=>p.k===k);if(!p)return;if(TL.sel===k&&!keep){TL.sel='';tlRender();return}TL.sel=k;prGo(p,p.g?PC.steps[p.g.wi].t:p.t)}
+// A clash at one station is there all the time (t is null), so the map stays at the time it shows.
+function prGo(p,t){if($('p-prob').hidden)openTab('prob');if(t===null)pbPlay(false);else tlSeek(t);const at=t===null&&PB.on?PB.t:t,x=at===null?null:pcStep(at),ids=p.ids||[p.id,p.trunk?p.id2:x&&x.nets[p.net]?x.nets[p.net].ctl:0],L=(t===null?[p.id]:ids).map(byId).filter(Boolean).map(s=>at===null?s:pbAt(s,at)),X=L.map(a=>a.x),Y=L.map(a=>a.y),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+sel=p.id;size();zoomTo((x0+x1)/2,(y0+y1)/2,Math.max(2500,Math.hypot(x1-x0,y1-y0)*.75));if(pbMob()){VY+=H/VS*.2;clampView();mobTab('prob','peek')}tlRender();draw();
 const li=$('prbody').querySelector('li.on');if(li)li.scrollIntoView({block:'nearest'})}
 $('p-prob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.pr)prPick(D.pr);
-else if(D.prt){const p=tlProblems().find(p=>p.k===TL.sel);if(p)prGo(p,+D.prt)}
+else if(D.prj){const h=$('prh'+D.prj);h.scrollIntoView({block:'start'});h.focus({preventScroll:true})}
+else if(D.prt){const p=prAll().find(p=>p.k===TL.sel);if(p)prGo(p,+D.prt)}
 else if(D.pro){pbOpen(false);if(pbMob())mobTab('stn','full');else if(!inspWide())openTab('stn');stOpen(+D.pro)}});
 
 /* ---------- the timeline ---------- */
@@ -75,7 +81,7 @@ return `<div class="tlrow"><div class="tlname"><b>${esc(s.name)}</b></div><div c
 function tlSum(P){if(!terrainReady||!tlAny())return '';if(PC.err)return 'Check failed';if(PC.busy||!PC.sig)return `Checking ${PC.pct}%`;const[l,w]=tlCount(P);return l||w?`${l?`<span class="n">${tlLab(0)} ${l}</span>`:''}${w?`<span class="n">${tlLab(1)} ${w}</span>`:''}`:'No gaps'}
 // Draw the timeline and Problems. Called often, so it waits for the next frame and only replaces what has changed.
 function tlRender(){if(TL.raf)return;TL.raf=requestAnimationFrame(()=>{TL.raf=0;tlPaint()})}
-function tlPaint(){const P=tlProblems();prRender(P);if(pbMob())return;const[a,z]=pbRange(),pc=tlPc(a,z),n=phases.length;
+function tlPaint(){const P=tlProblems();prRender(prAll(P));if(pbMob())return;const[a,z]=pbRange(),pc=tlPc(a,z),n=phases.length;
 $('tl').classList.toggle('open',TL.open);$('tl').classList.toggle('stale',PC.busy);
 ngSwap($('tlph'),phases.map((p,i)=>{const t0=i?Math.max(a,phT(i)):a,t1=i<n-1?Math.max(t0,phT(i+1)):z;return `<span class="tlp" style="left:${pc(t0)};width:calc(${pc(t1)} - ${pc(t0)} - 3px)" title="${esc(p.name)}, from ${esc(pbFmt(phT(i)))}">${esc(p.name)}</span>`}).join(''));
 ngSwap($('tlgap'),[1,0].flatMap(q=>tlOf(P,q).map(r=>`<i class="${q?'weak':'lost'}" style="${tlBox(r,pc)}"></i>`)).join(''));

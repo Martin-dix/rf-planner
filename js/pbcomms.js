@@ -5,7 +5,7 @@
    From that it draws the links at the time shown in green or amber, rings stations that have lost a net, marks the gaps on each
    station's row of the timeline, and lists every gap: who loses which net, from when to when, and why.
    The work is done in slices so the page stays responsive; links between stations that haven't moved are reused. */
-const PC={sig:'',run:0,busy:false,pct:0,a:0,z:0,dt:0,steps:[],gaps:[],cache:new Map(),err:'',csig:'',rk:new Map(),hold:0};
+const PC={sig:'',run:0,busy:false,pct:0,a:0,z:0,dt:0,steps:[],gaps:[],cache:new Map(),err:'',csig:'',rk:new Map(),memo:new Map(),hold:0};
 // The net's control station: the HQ highest up the chain of command among its members.
 function pcCtl(M){const lvl=s=>{let k=0,u=s;while(u&&u.up&&k<30){u=byId(u.up);k++}return k};return[...M].sort((a,b)=>((a.role==='hq'?0:1)-(b.role==='hq'?0:1))||(lvl(a)-lvl(b))||(a.id-b.id))[0]}
 const pcFS=()=>st.filter(s=>fr(s)&&!s.off);
@@ -28,7 +28,7 @@ let v=PC.cache.get(k);if(v)return v;const P=E(x.s,x.r),Q=E(y.s,y.r),m=linkM(P,Q)
 const nets={};for(const name of pcNets(S)){const M=S.filter(s=>s.radios.some(r=>r.net===name&&!isTr(r.band))),ctl=pcCtl(M),R=netReach(name,ctl,S,linkOf,t);
 nets[name]={ctl:ctl.id,rows:R.rows.map(r=>({id:r.s.id,q:r.ok?(r.good?2:1):0,p:r.ok?r.p:0,via:r.ok?r.E.flatMap(e=>[e.a.s.id,e.b.s.id]):[],sat:!!(r.ok&&r.hops.some(h=>/satcom|SVB/.test(h))),E:r.ok?r.E.map(e=>[e.a.s.id,e.b.s.id,e.good?1:0]):[]}))}}
 const trunk=[];for(const s of S)for(const r of s.radios){if(!isTr(r.band)||!r.lk||!r.lo)continue;const q=radioOf(r.lk);if(!q||!S.includes(q.s))continue;const v=linkOf({s,r},{s:q.s,r:q.r});trunk.push({a:s.id,b:q.s.id,net:r.net,q:v.p*100>=set.pGood?2:v.p*100>=set.pMin?1:0})}
-const state={};S.forEach((s,i)=>{state[s.id]=A[i].state});return{t,nets,trunk,state}}
+const state={};S.forEach((s,i)=>{state[s.id]=A[i].state});return{t,nets,trunk,state,...pkEval(t,S,nets,linkOf,E,hr)}}
 finally{S.forEach((s,i)=>{s.x=keep[i][0];s.y=keep[i][1]});PB.on=sv.on;PB.t=sv.t;if(typeof NV_AT!=='undefined')NV_AT=null}}
 /* Run the whole timeline, a slice at a time, giving way to any analysis under way. The last result stays until the new one is ready. */
 const pcClear=()=>{PC.sig='';PC.run++;PC.busy=false;PC.steps=[];PC.gaps=[];PC.err=''};
@@ -36,6 +36,7 @@ async function pcStart(){if(!terrainReady){pcClear();pcShow();return}const sig=p
 try{if(+set.hfSky!==0&&st.some(s=>!s.off&&s.radios.some(r=>r.f<30))&&typeof nvLoad==='function'&&!NV.mod){await nvLoad();if(run!==PC.run)return;PC.sig=pcSigNow()}
 while(PC.hold){await wait(50);if(run!==PC.run)return}
 if(typeof nvSync==='function')nvSync();itmSync();const base=JSON.stringify(pcBase());if(base!==PC.csig||PC.cache.size>60000){PC.cache.clear();PC.rk.clear();PC.csig=base}
+PC.memo.clear();
 const[a,z]=pbRange(),span=z-a,dt=Math.max(5,Math.ceil(span/240/60e3/5)*5)*60e3,n=Math.floor(span/dt)+1,S=[],show=()=>{PC.a=a;PC.z=z;PC.dt=dt;PC.steps=S};if(first)show();
 for(let i=0;i<n;){const t0=performance.now(),slice=PB.on?30:12;while(i<n&&performance.now()-t0<slice){S.push(pcEval(a+i*dt));i++}PC.pct=Math.round(100*i/n);pcShow();await wait(PB.on?0:8);if(run!==PC.run)return;while(PC.hold){await wait(50);if(run!==PC.run)return}}
 show();PC.gaps=pcGaps();PC.busy=false;pcShow();if(PB.on){pbRender();draw()}}

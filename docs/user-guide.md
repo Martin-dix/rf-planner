@@ -44,7 +44,7 @@ The planner fills the window. It is dark by default; **Settings › Display › 
 | Nets | A grid of who is on which net and whether it works, and your VHF and HF frequency plan |
 | Trunk | Trunk frequency lists for Bands I, III and IV, automatic assignment to every trunk link, and the links table |
 | Analyse | The twelve planning tools and their results |
-| Problems | Where and when comms are weak or lost, worst first. See [Problems](#h-problems) |
+| Problems | Where and when comms are weak or lost, frequency clashes and weak points, worst first. See [Problems](#h-problems) |
 | EM IPB | Electromagnetic reading of the ground: commanding, screened and built-up areas, masts and power lines |
 | Area | Choose the area and its size, and load its terrain and land cover |
 | Data | Install the app, offline areas and area packs, and your own map data (GeoTIFF) |
@@ -487,12 +487,37 @@ With the **Nets** grid open, playing or choosing a time opens **Problems**, so y
 
 ### Problems
 
-**Problems** lists every gap in comms, worst first: **Lost** before **Weak**, then the longest. The number on its icon is how many are lost, or how many are weak if none are lost. Each entry says who loses which net, when, for how long, and why.
+**Problems** lists everything the planner finds wrong with your comms plan, worst first. Each entry says what is wrong, when, and why. Clashes and weak points also say how to fix them.
 
-- **Tap one** to go to it on the map, at the time it is at its worst. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.
+- **Lost** ✕ and **Weak** ▲ are gaps in comms: a station that can't reach its net's control, or has only a possible route, and trunk links that fail. The longest come first.
+- **Frequency clashes** ≈ are radios or nets that would interfere with each other. See [Frequency clashes](#h-frequency-clashes).
+- **Weak points** ◆ are stations that others depend on. See [Weak points](#h-weak-points).
+
+The buttons at the top jump to each group. The number on the Problems icon is how many are lost, in red. If none are lost, it is how many other problems there are, in amber. The timeline shows only lost and weak comms.
+
+
+- **Tap one** to go to it on the map, at the time it is at its worst. A clash between radios at one station doesn't depend on the time, so the map only moves to that station. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.
 - **Open** goes to the station's page so you can change it.
 - The list updates by itself about a second after you change the plan, longer for a large plan.
 - On a phone, Problems is under **More**. To put it on the tab bar, use **Settings › Phone tab bar**.
+
+### Weak points
+
+A weak point is a rebro or a station with a satcom bridge that other stations have no good way round. The planner takes each one away in turn and checks who loses their net, or is left with only a weak route. An example is "3 stations depend on BG1 Rebro for BG1 cmd". The one most stations depend on comes first. To clear it, give those stations another way to control, usually a second rebro.
+
+The control station of a net is not listed, and neither are trunk nodes. The [Network tool](#h-the-analysis-tools) also lists single points of failure, but for the phase in view, and it lets every station relay. Problems lets only rebros and satcom bridges relay, so the two can differ.
+
+### Frequency clashes
+
+These are the checks in the **Frequencies** tool, made through the whole plan:
+
+- **Two nets on one frequency**, where a station on one can be heard by a station on the other.
+- **A rebro with two radios on the same frequency**, which can't retransmit.
+- **Trunk links** that break the trunk frequency rules.
+- **Two nets too close** at one station. The separation needed is set in the Frequencies tool.
+- **Harmonics and intermodulation** at one station that land on another of its nets.
+
+A clash between the same two nets at several stations is one entry that names the stations. Two radios on the same net at one station are not a clash, because one is taken to be a spare.
 
 ### How gaps are worked out
 
