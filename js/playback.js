@@ -1,7 +1,7 @@
 /* RF coverage planner: Playback of station moves between phases. Each phase has a start time, and each station's move into a
    phase has a depart time, an arrive time or a speed, and halts at its route's waypoints. Times are kept in UTC and shown as
    date-time groups (DTG) in the time zone chosen in Settings. Radios can have a different antenna on the move. */
-const PB={on:false,t:0,play:false,x:60,raf:0,last:0,err:''};
+const PB={on:false,t:0,play:false,x:60,raf:0,last:0,err:'',xs:0};
 /* All stored times are offsets (ms) from 0000Z on D-day. Without a D-day date they are shown as D-4, D+1 and so on; with one,
    as DTGs, or still relative if Settings says so. Setting or changing the date moves everything with it. */
 const PB_ANCHOR=Date.UTC(2000,0,1),PB_DAY=86400e3;
@@ -142,32 +142,42 @@ function pbBar(){let b=$('pbbar');if(!b){b=document.createElement('div');b.id='p
 b.addEventListener('click',e=>{const q=e.target.closest('[data-pbb]');if(q){const k=q.dataset.pbb;if(k==='play')pbPlay(!PB.play);else if(k==='close')pbOpen(false);else if(k==='go'){pbSeek(+q.dataset.t)}return}
 const tr=e.target.closest('.pbtrack');if(tr){const[a,z]=pbRange(),r=tr.getBoundingClientRect();pbSeek(a+(z-a)*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)))}});
 b.addEventListener('input',e=>{if(e.target.id==='pbslide'){pbPlay(false);pbSeek(+e.target.value)}});
-b.addEventListener('change',e=>{if(e.target.id==='pbx')PB.x=+e.target.value||60})}return b}
-function pbRender(){const b=pbBar();if(!PB.on){b.hidden=true;return}b.hidden=false;const[a,z]=pbRange(),pc=t=>((t-a)/(z-a)*100).toFixed(2)+'%';
-const rows=st.filter(s=>!s.off).map(s=>{const segs=[];for(let i=1;i<phases.length;i++){const c=pbSched(s,i);if(!c)continue;for(const g of c.seg){if(g.k==='halt'&&g.mast&&g.su>g.t0)segs.push({k:'setup',t0:g.t0,t1:g.su},{k:'halt',t0:g.su,t1:g.t1});else segs.push(g)}}
+b.addEventListener('change',e=>{if(e.target.id==='pbx'){PB.x=+e.target.value||60;PB.xs=1}})}return b}
+// What a station does and when: its moves, halts and mast set-ups, in time order.
+function pbSegs(s){const segs=[];for(let i=1;i<phases.length;i++){const c=pbSched(s,i);if(!c)continue;for(const g of c.seg){if(g.k==='halt'&&g.mast&&g.su>g.t0)segs.push({k:'setup',t0:g.t0,t1:g.su},{k:'halt',t0:g.su,t1:g.t1});else segs.push(g)}}return segs}
+// Early departures, and moves that don't fit their times: [{t, w (a warning), x (the text)}].
+function pbNotes(){const notes=[];for(const s of st){if(s.off)continue;for(let i=1;i<phases.length;i++){const c=pbSched(s,i);if(!c)continue;if(c.early>60e3)notes.push({t:c.dep,w:0,x:`${s.name} departs ${Math.round(c.early/60e3)} min before ${phases[i].name} starts.`});for(const w of c.warn)notes.push({t:c.dep,w:1,x:`${s.name}: ${w}`})}}
+return notes.sort((p,q)=>p.t-q.t)}
+const PB_X=[10,60,300,600,1800];
+// Until a speed is chosen, one that plays the whole plan in about a minute.
+function pbAutoX(){if(PB.xs)return;const[a,z]=pbRange(),w=(z-a)/60e3;PB.x=PB_X.find(x=>x>=w)||PB_X[PB_X.length-1]}
+const pbMob=()=>typeof mob!=='undefined'&&mob.on;
+const pbPhaseAt=t=>{let k=0;for(let i=0;i<phases.length;i++)if(t>=phT(i))k=i;return k};
+// On a phone, playback has its own bar over the map. On a computer the timeline (js/timeline.js) takes its place.
+function pbRender(){const b=pbBar(),btn=$('pbbtn');if(btn)btn.textContent=PB.on&&!pbMob()?'Back to planning':'Playback';if(typeof tlRender==='function')tlRender();
+if(!PB.on||!pbMob()){b.hidden=true;return}b.hidden=false;const[a,z]=pbRange(),pc=t=>((t-a)/(z-a)*100).toFixed(2)+'%';
+const rows=st.filter(s=>!s.off).map(s=>{const segs=pbSegs(s);
 return `<span class="pbname" title="${esc(s.name)}">${esc(s.name)}</span><div class="pbtrack" aria-hidden="true">${phases.map((p,i)=>`<i class="pbph" style="left:${pc(phT(i))}"></i>`).join('')}${typeof pcSegs==='function'?pcSegs(s,pc):''}${segs.map(g=>`<i class="pbseg ${g.k}" style="left:${pc(g.t0)};width:calc(${pc(g.t1)} - ${pc(g.t0)})" title="${pbStateTxt[g.k==='halt'?'halt':g.k]||'Moving'} ${pbFmt(g.t0,1)}–${pbFmt(g.t1,1)}"></i>`).join('')}<i class="pbcur"></i></div>`}).join('');
-const notes=[];for(const s of st){if(s.off)continue;for(let i=1;i<phases.length;i++){const c=pbSched(s,i);if(!c)continue;if(c.early>60e3)notes.push({t:c.dep,w:0,x:`${s.name} departs ${Math.round(c.early/60e3)} min before ${phases[i].name} starts.`});for(const w of c.warn)notes.push({t:c.dep,w:1,x:`${s.name}: ${w}`})}}
-notes.sort((p,q)=>p.t-q.t);
-b.innerHTML=`<div class="pbtop"><button class="btn" data-pbb="play" id="pbplay" aria-label="${PB.play?'Pause':'Play'}">${PB.play?'❚❚':'▶'}</button><span class="pbt" id="pbtime"></span><label class="pbxl">Speed<select id="pbx">${[10,60,300,600,1800].map(x=>`<option value="${x}"${x===PB.x?' selected':''}>×${x}</option>`).join('')}</select></label><span class="pbphase" id="pbphase"></span><button class="mvx" data-pbb="close" aria-label="Close playback">×</button></div>
+const notes=pbNotes();
+b.innerHTML=`<div class="pbtop"><button class="btn" data-pbb="play" id="pbplay" aria-label="${PB.play?'Pause':'Play'}">${PB.play?'❚❚':'▶'}</button><span class="pbt" id="pbtime"></span><label class="pbxl">Speed<select id="pbx">${PB_X.map(x=>`<option value="${x}"${x===PB.x?' selected':''}>×${x}</option>`).join('')}</select></label><span class="pbphase" id="pbphase"></span><button class="mvx" data-pbb="close" aria-label="Close playback">×</button></div>
 <label class="sr-only" for="pbslide">Time</label><input type="range" id="pbslide" min="${a}" max="${z}" step="60000" value="${PB.t}">
-<div class="pbaxis"><span>${pbFmt(a,1)}</span>${phases.map((p,i)=>`<span style="left:${pc(phT(i))}">${esc(p.name)} ${pbFmt(phT(i),1)}</span>`).join('')}<span>${pbFmt(z,1)}</span></div>
+<div class="pbaxis">${phases.map((p,i)=>`<span style="left:${pc(phT(i))}">${esc(p.name)}</span>`).join('')}</div>
 ${rows?`<div class="pbrows">${rows}</div>`:'<p class="note">No stations.</p>'}
 <p class="note pbkey"><i class="pbseg move"></i> Moving <i class="pbseg halt"></i> Halted <i class="pbseg setup"></i> Putting the mast up</p>
 ${notes.length?`<div class="pbnotes">${notes.map(n=>`<button class="pbnote${n.w?' pbwarn':''}" data-pbb="go" data-t="${n.t}">${pbFmt(n.t,1)} · ${esc(n.x)}</button>`).join('')}</div>`:''}
 <div id="pcbox">${typeof pcHtml==='function'?pcHtml():''}</div>
 ${phases.length<2?'<p class="note">Add a second phase and move stations into it to see them move.</p>':''}`;pbTick()}
 // Update the clock, slider and cursors for the current time, and redraw the map.
-function pbTick(){const b=$('pbbar');if(!b||b.hidden)return;const[a,z]=pbRange(),pc=((PB.t-a)/(z-a)*100).toFixed(2)+'%';
-const tm=$('pbtime');if(tm)tm.textContent=pbFmt(PB.t);const sl=$('pbslide');if(sl&&+sl.value!==PB.t)sl.value=PB.t;
-let pi=0;for(let i=0;i<phases.length;i++)if(PB.t>=phT(i))pi=i;const pe=$('pbphase');if(pe)pe.textContent=phases[pi]?phases[pi].name:'';
-for(const c of b.querySelectorAll('.pbcur'))c.style.left=pc;draw()}
+function pbTick(){const b=$('pbbar');if(!PB.on)return;if(typeof tlTick==='function')tlTick();
+if(b&&!b.hidden){const[a,z]=pbRange(),pc=((PB.t-a)/(z-a)*100).toFixed(2)+'%',tm=$('pbtime');if(tm)tm.textContent=pbFmt(PB.t);const sl=$('pbslide');if(sl&&+sl.value!==PB.t)sl.value=PB.t;
+const p=phases[pbPhaseAt(PB.t)],pe=$('pbphase');if(pe)pe.textContent=p?p.name:'';for(const c of b.querySelectorAll('.pbcur'))c.style.left=pc}draw()}
 function pbSeek(t){const[a,z]=pbRange();PB.t=Math.min(z,Math.max(a,t));pbTick()}
-function pbPlay(on){PB.play=!!on;const p=$('pbplay');if(p){p.textContent=PB.play?'❚❚':'▶';p.setAttribute('aria-label',PB.play?'Pause':'Play')}cancelAnimationFrame(PB.raf);
-if(PB.play){const[a,z]=pbRange();if(PB.t>=z)PB.t=a;PB.last=performance.now();const step=now=>{if(!PB.play)return;const dt=now-PB.last;PB.last=now;const[,z2]=pbRange();PB.t=Math.min(z2,PB.t+dt*PB.x);pbTick();if(PB.t>=z2){pbPlay(false);return}PB.raf=requestAnimationFrame(step)};PB.raf=requestAnimationFrame(step)}}
-function pbOpen(on){PB.on=!!on;const btn=$('pbbtn');if(btn){btn.setAttribute('aria-pressed',PB.on);btn.classList.toggle('pri',PB.on)}
-if(PB.on){const[a,z]=pbRange();if(!(PB.t>=a&&PB.t<=z))PB.t=Math.max(a,Math.min(z,phT(Math.max(0,phases.findIndex(p=>p.id===ph)))));if(typeof mob!=='undefined'&&mob.on&&typeof mobTab==='function')mobTab('map')}else pbPlay(false);
+function pbPlay(on){PB.play=!!on;const p=$('pbplay');if(p){p.textContent=PB.play?'❚❚':'▶';p.setAttribute('aria-label',PB.play?'Pause':'Play')}cancelAnimationFrame(PB.raf);if(typeof tlTick==='function')tlTick();
+if(PB.play){pbAutoX();const px=$('pbx');if(px)px.value=PB.x;const[a,z]=pbRange();if(PB.t>=z)PB.t=a;PB.last=performance.now();const step=now=>{if(!PB.play)return;const dt=now-PB.last;PB.last=now;const[,z2]=pbRange();PB.t=Math.min(z2,PB.t+dt*PB.x);pbTick();if(PB.t>=z2){pbPlay(false);return}PB.raf=requestAnimationFrame(step)};PB.raf=requestAnimationFrame(step)}}
+function pbOpen(on){PB.on=!!on;document.body.classList.toggle('pbon',PB.on);const btn=$('pbbtn');if(btn){btn.setAttribute('aria-pressed',PB.on);btn.classList.toggle('pri',PB.on)}
+if(PB.on){pbAutoX();const[a,z]=pbRange();if(!(PB.t>=a&&PB.t<=z))PB.t=Math.max(a,Math.min(z,phT(Math.max(0,phases.findIndex(p=>p.id===ph)))));if(pbMob())mobSize('peek')}else pbPlay(false);
 pbRender();draw();if(PB.on&&typeof pcStart==='function')pcStart()}
-function pbRefresh(){if(PB.on)pbRender()}
+function pbRefresh(){if(PB.on)pbRender();else if(typeof tlRender==='function')tlRender()}
 {const b=$('pbbtn');if(b)b.addEventListener('click',()=>pbOpen(!PB.on))}
 
 /* the map while playing: stations where they are at the time shown, analysis hidden, routes of the moves under way */

@@ -1,17 +1,19 @@
 /* RF coverage planner: comms through the moves (playback, part 2).
-   When playback opens, the planner steps through the whole timeline (every few minutes) and works out, at each step, where every
+   After any change to the plan, the planner steps through the whole timeline (every few minutes) and works out, at each step, where every
    station is, which antenna each radio has (the on-the-move one while moving), and whether each member of each net reaches its
    control station: directly, through rebros, through satcom bridges (down while either end moves), or any chain of them.
    From that it draws the links at the time shown in green or amber, rings stations that have lost a net, marks the gaps on each
    station's row of the timeline, and lists every gap: who loses which net, from when to when, and why.
    The work is done in slices so the page stays responsive; links between stations that haven't moved are reused. */
-const PC={sig:'',run:0,busy:false,pct:0,a:0,z:0,dt:0,steps:[],gaps:[],cache:new Map(),err:''};
+const PC={sig:'',run:0,busy:false,pct:0,a:0,z:0,dt:0,steps:[],gaps:[],cache:new Map(),err:'',csig:'',rk:new Map(),hold:0};
 // The net's control station: the HQ highest up the chain of command among its members.
 function pcCtl(M){const lvl=s=>{let k=0,u=s;while(u&&u.up&&k<30){u=byId(u.up);k++}return k};return[...M].sort((a,b)=>((a.role==='hq'?0:1)-(b.role==='hq'?0:1))||(lvl(a)-lvl(b))||(a.id-b.id))[0]}
 const pcFS=()=>st.filter(s=>fr(s)&&!s.off);
 function pcNets(S){const n=new Set();for(const s of S)for(const r of s.radios)if(!isTr(r.band))n.add(r.net);return[...n].filter(name=>S.filter(s=>s.radios.some(r=>r.net===name&&!isTr(r.band))).length>1).sort()}
-// What decides the result: the plan without the view, the selection or the map style.
-function pcSigNow(){const{layer,grid,sum,ringKm,...s}=set;return JSON.stringify([st,s,phases,netPlan,AO,AREA,typeof ohVer==='number'?ohVer:0,!!(typeof NV!=='undefined'&&NV.mod)])}
+// What every link depends on besides the two radios and where they are: the settings (less those that only change what is shown) and the ground.
+function pcBase(){const{layer,grid,sum,ringKm,syms,netView,reach,steps,...s}=set;return[s,AO,AREA,tver,typeof ohVer==='number'?ohVer:0,!!(typeof NV!=='undefined'&&NV.mod)]}
+// What decides the result: the plan, without the phase in view (positions come from pos; a radio that follows a station is pointed at each step).
+function pcSigNow(){return JSON.stringify([st.map(({x,y,pos,radios,...s})=>({...s,pos:{...pos,[ph]:[x,y]},radios:radios.map(r=>r.aim&&r.bw<360?{...r,az:0}:r)})),phases,netPlan,pcBase()])}
 const pcHr=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCHours()};
 /* One moment: every net's routes, the trunk links, and each station's state. */
 function pcEval(t){const S=pcFS(),A=S.map(s=>pbAt(s,t)),keep=S.map(s=>[s.x,s.y]),sv={on:PB.on,t:PB.t};
@@ -19,22 +21,32 @@ PB.on=true;PB.t=t;S.forEach((s,i)=>{s.x=A[i].x;s.y=A[i].y});if(typeof NV_AT!=='u
 try{const byS=new Map(S.map(s=>[s.id,s]));
 // a directional antenna is pointed at its far station where that station is now (crews re-point at the halt)
 const E=(s,r)=>{const a=pbAnt(s,r,t),e={...ent(s,r),h:a.h,g:a.g},q=r.aim&&byS.get(r.aim);if(q&&r.bw<360&&q!==s)e.az=Math.round(trueBrg(s.x,s.y,q.x,q.y)*10)/10;return e},pos=s=>Math.round(s.x/10)+','+Math.round(s.y/10);
-const linkOf=(x,y)=>{const ax=pbAnt(x.s,x.r,t),by=pbAnt(y.s,y.r,t),k=`${x.r.id}|${y.r.id}|${pos(x.s)}|${pos(y.s)}|${ax.h},${ax.g}|${by.h},${by.g}${x.r.f<30||y.r.f<30?'|'+hr:''}`;
+// each radio, as it is now, by a short number, so links are only worked out again for radios that have changed
+const RK=new Map(),rkey=({s,r})=>{let k=RK.get(r);if(!k){const j=JSON.stringify([r,E(s,r).az]);k=PC.rk.get(j);if(!k){k=PC.rk.size+1;PC.rk.set(j,k)}RK.set(r,k)}return k};
+const linkOf=(x,y)=>{const ax=pbAnt(x.s,x.r,t),by=pbAnt(y.s,y.r,t),k=`${rkey(x)}|${rkey(y)}|${pos(x.s)}|${pos(y.s)}|${ax.h},${ax.g}|${by.h},${by.g}${x.r.f<30||y.r.f<30?'|'+hr:''}`;
 let v=PC.cache.get(k);if(v)return v;const P=E(x.s,x.r),Q=E(y.s,y.r),m=linkM(P,Q),sg=LSG;v={p:prob(m,P.f,sg),m,sg};PC.cache.set(k,v);return v};
 const nets={};for(const name of pcNets(S)){const M=S.filter(s=>s.radios.some(r=>r.net===name&&!isTr(r.band))),ctl=pcCtl(M),R=netReach(name,ctl,S,linkOf,t);
 nets[name]={ctl:ctl.id,rows:R.rows.map(r=>({id:r.s.id,q:r.ok?(r.good?2:1):0,p:r.ok?r.p:0,via:r.ok?r.E.flatMap(e=>[e.a.s.id,e.b.s.id]):[],sat:!!(r.ok&&r.hops.some(h=>/satcom|SVB/.test(h))),E:r.ok?r.E.map(e=>[e.a.s.id,e.b.s.id,e.good?1:0]):[]}))}}
 const trunk=[];for(const s of S)for(const r of s.radios){if(!isTr(r.band)||!r.lk||!r.lo)continue;const q=radioOf(r.lk);if(!q||!S.includes(q.s))continue;const v=linkOf({s,r},{s:q.s,r:q.r});trunk.push({a:s.id,b:q.s.id,net:r.net,q:v.p*100>=set.pGood?2:v.p*100>=set.pMin?1:0})}
 const state={};S.forEach((s,i)=>{state[s.id]=A[i].state});return{t,nets,trunk,state}}
 finally{S.forEach((s,i)=>{s.x=keep[i][0];s.y=keep[i][1]});PB.on=sv.on;PB.t=sv.t;if(typeof NV_AT!=='undefined')NV_AT=null}}
-/* Run the whole timeline, a slice at a time. */
-async function pcStart(){const sig=pcSigNow();if(sig===PC.sig&&(PC.busy||PC.steps.length))return;PC.sig=sig;PC.cache.clear();PC.steps=[];PC.gaps=[];PC.err='';const run=++PC.run;PC.busy=true;PC.pct=0;pcShow();
-try{if(+set.hfSky!==0&&st.some(s=>!s.off&&s.radios.some(r=>r.f<30))&&typeof nvLoad==='function'&&!NV.mod){await nvLoad()}if(run!==PC.run)return;if(typeof nvSync==='function')nvSync();itmSync();
-const[a,z]=pbRange(),span=z-a,dt=Math.max(5,Math.ceil(span/240/60e3/5)*5)*60e3;PC.a=a;PC.z=z;PC.dt=dt;const n=Math.floor(span/dt)+1;
-for(let i=0;i<n;){const t0=performance.now();while(i<n&&performance.now()-t0<30){PC.steps.push(pcEval(a+i*dt));i++}PC.pct=Math.round(100*i/n);pcShow();await new Promise(r=>setTimeout(r,0));if(run!==PC.run)return}
-PC.gaps=pcGaps();PC.busy=false;pcShow();if(PB.on){pbRender()}}
+/* Run the whole timeline, a slice at a time, giving way to any analysis under way. The last result stays until the new one is ready. */
+const pcClear=()=>{PC.sig='';PC.run++;PC.busy=false;PC.steps=[];PC.gaps=[];PC.err=''};
+async function pcStart(){if(!terrainReady){pcClear();pcShow();return}const sig=pcSigNow();if(sig===PC.sig&&(PC.busy||PC.steps.length))return;PC.sig=sig;PC.err='';const run=++PC.run,first=!PC.gaps.length,wait=ms=>new Promise(r=>setTimeout(r,ms));PC.busy=true;PC.pct=0;pcShow();
+try{if(+set.hfSky!==0&&st.some(s=>!s.off&&s.radios.some(r=>r.f<30))&&typeof nvLoad==='function'&&!NV.mod){await nvLoad();if(run!==PC.run)return;PC.sig=pcSigNow()}
+while(PC.hold){await wait(50);if(run!==PC.run)return}
+if(typeof nvSync==='function')nvSync();itmSync();const base=JSON.stringify(pcBase());if(base!==PC.csig||PC.cache.size>60000){PC.cache.clear();PC.rk.clear();PC.csig=base}
+const[a,z]=pbRange(),span=z-a,dt=Math.max(5,Math.ceil(span/240/60e3/5)*5)*60e3,n=Math.floor(span/dt)+1,S=[],show=()=>{PC.a=a;PC.z=z;PC.dt=dt;PC.steps=S};if(first)show();
+for(let i=0;i<n;){const t0=performance.now(),slice=PB.on?30:12;while(i<n&&performance.now()-t0<slice){S.push(pcEval(a+i*dt));i++}PC.pct=Math.round(100*i/n);pcShow();await wait(PB.on?0:8);if(run!==PC.run)return;while(PC.hold){await wait(50);if(run!==PC.run)return}}
+show();PC.gaps=pcGaps();PC.busy=false;pcShow();if(PB.on){pbRender();draw()}}
 catch(e){console.warn(e);if(run===PC.run){PC.busy=false;PC.err=e.message||String(e);pcShow()}}}
-// Any edit while playback is open starts it again (after a short pause, so typing doesn't restart it every key).
-let pcT=0;{const s0=save;save=function(){const r=s0.apply(this,arguments);if(typeof PB!=='undefined'&&PB.on){clearTimeout(pcT);pcT=setTimeout(()=>{if(PB.on&&pcSigNow()!==PC.sig)pcStart()},800)}return r}}
+/* When to run: on a computer after every change, because the timeline is always there; on a phone only while playback or Problems is open.
+   A short pause first, so typing doesn't start it at every key. */
+const pcWanted=()=>PB.on||!pbMob()||!$('p-prob').hidden;
+let pcT=0;function pcQueue(){clearTimeout(pcT);pcT=setTimeout(()=>{if(pcWanted())pcStart()},800)}
+{const s0=save;save=function(){const r=s0.apply(this,arguments);pcQueue();return r}
+const a0=analyse;analyse=async function(){PC.hold++;try{return await a0.apply(this,arguments)}finally{PC.hold--;pcQueue()}}
+const p0=apply;apply=function(){const r=p0.apply(this,arguments);pcClear();return r}}
 const pcName=id=>{const s=byId(id);return s?s.name:'?'},pcStep=t=>PC.steps.length?PC.steps[Math.max(0,Math.min(PC.steps.length-1,Math.round((t-PC.a)/PC.dt)))]:null;
 const PC_ST={move:'moving',setup:'putting the mast up',halt:'halted without the mast'};
 /* Gaps: for each member of each net, each run of steps where it has no good route to control; and for each trunk link. */
@@ -77,4 +89,4 @@ const G=PC.gaps,mv=G.filter(g=>!g.atHalt),hl=G.filter(g=>g.atHalt),line=g=>`<but
 const mins=PC.dt/60e3;
 return `<h4 class="pch">Comms through the moves</h4>${G.length?`<p class="note">${mv.length} gap${mv.length===1?'':'s'} caused by moves${hl.length?` and ${hl.length} at the halt (a planning gap, not the move)`:''}, checked every ${mins} min. Tap one to go to its worst moment.</p><div class="pbnotes">${[...mv,...hl].map(line).join('')}</div>`:`<p class="note good">Every station keeps a good route to its control on every net throughout, checked every ${mins} min.</p>`}
 <p class="note pbkey"><i class="pbseg gap"></i> No route <i class="pbseg gap weak"></i> Weak only (possible, not good) · routes may go through rebros and satcom bridges, in any order</p>`}
-function pcShow(){const e=$('pcbox');if(e)e.innerHTML=pcHtml()}
+function pcShow(){const e=$('pcbox');if(e)e.innerHTML=pcHtml();if(typeof tlStatus==='function')tlStatus()}

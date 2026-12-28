@@ -57,6 +57,10 @@
 <td>The twelve planning tools and their results</td>
 </tr>
 <tr>
+<td>Problems</td>
+<td>Where and when comms are weak or lost, worst first. See <a href="#h-problems">Problems</a></td>
+</tr>
+<tr>
 <td>EM IPB</td>
 <td>Electromagnetic reading of the ground: commanding, screened and built-up areas, masts and power lines</td>
 </tr>
@@ -94,6 +98,7 @@
 - <strong>Base map</strong> selector at the bottom left of the map: topographic, street, satellite, terrain shading, or <strong>Land cover</strong>, which shows the ground types the planner is using (green woods, red built-up, orange shrubland, blue water, pale open ground). <strong>Move area on map</strong> beside it picks a new area.
 - <strong>Grid lines</strong> follow the OS National Grid in Great Britain and MGRS elsewhere, with spacing that changes as you zoom.
 - <strong>Symbols:</strong> blue rectangles are friendly (HQ, U sub-unit, H HCDR, RB rebro); a blue upside-down triangle marked TN is a trunk node, located at its bottom point; red diamonds are enemy (DF, J jammer). "×2" means a station has two radios. A shaded wedge shows a directional antenna's beam.</p>
+<p><strong>Timeline:</strong> your phases along the bottom of the screen, whichever section is open, with a strip under them marked where comms are weak or lost. See <a href="#h-the-timeline">The timeline</a>.</p>
 <p><strong>Bottom bar:</strong> what the planner is doing, the map key, the readout for the point you tapped, and the area loaded.</p>
 <h2 id="h-on-a-phone">On a phone</h2>
 <p>On a phone (or any window narrower than 700 pixels) the map fills the screen and everything else is in a sheet that slides up from the bottom.</p>
@@ -657,22 +662,40 @@
 </ol>
 <p>The route runs from the station's position in the previous phase, through your waypoints, to its position in this phase. It is coloured green, amber or red by link probability. The results list each dead stretch by distance along the route, and say whether another station on the same net covers it. For a gap nobody covers, use <strong>Rebro</strong> to find a relay site or plan a step-up.</p>
 <h3 id="h-timings-and-playback">Timings and playback</h3>
-<p><strong>Playback</strong> shows the stations moving between phases over time, so you can see who is moving when.</p>
+<p>Playback shows the stations moving between phases over time, so you can see who is moving when.</p>
 <ul>
 <li><strong>D-day:</strong> times start relative to D-day, such as <code>D-4 1430Z</code> or <code>D+1 0600Z</code>. When the real date is known, enter it in Settings › <strong>D-day date</strong>, and set <strong>Show times as</strong> to <strong>Actual dates</strong> to see DTGs such as <code>230600Z DEC 26</code>. Every time keeps its place relative to D-day, so setting or changing the date moves the whole plan with it.</li>
 <li><strong>Phase start times:</strong> type a time in <strong>Starts</strong> above the map, for example <code>D+1 0600Z</code>, or a DTG once D-day's date is set. You can also type just <code>0600Z</code>, or <code>07:30</code> in the zone set in Settings, for the same day. A phase with no start time starts an hour after the one before; the first starts at D 0600Z.</li>
 <li><strong>Move times:</strong> open a station in the phase it moves into. <strong>Move into this phase</strong> shows its route length and arrival time. Set <strong>Depart</strong> (it can be before the phase starts), and either <strong>Arrive</strong> or an <strong>Average speed</strong> in mph or km/h. With neither, it uses the default speed in Settings (40 mph).</li>
 <li><strong>Halts:</strong> each waypoint on the route can be a halt, either for a number of minutes or until a leave time. Add waypoints with <strong>Analyse → Route</strong> first.</li>
 <li><strong>Antenna on the move:</strong> tick <strong>Different antenna on the move</strong> on a radio to give it a height and gain for when it is moving. Halts can then be set to <strong>Mast up</strong>, and the station takes the mast set-up time (Settings) after it arrives or halts with the mast up. Unticked, the radio's normal antenna is used throughout.</li>
-<li><strong>Playing it:</strong> tap <strong>Playback</strong> below the map. Drag the time slider, or tap play and choose a speed. Each station has a row showing when it moves, halts and puts its mast up. The list underneath shows early departures and moves still running when the next phase starts. Tap one to jump to it. While playback is open, the map can be panned and zoomed, but tapping it doesn't change the plan.</li>
+<li><strong>Playing it:</strong> on a computer, tap play on the timeline, or click or drag along it (see below). On a phone, open <strong>More</strong>, tap <strong>Playback</strong>, then drag the time slider or tap play. While the map shows a time, it can be panned and zoomed, but tapping it doesn't change the plan. <strong>Back to planning</strong> below the map (× on a phone) returns to the phase you were planning; Esc does the same.</li>
 <li><strong>Time zone:</strong> Settings › <strong>Time zone suffix</strong> chooses the letter times are shown in: Z (UTC), A (UTC+1) and so on, or J (this device's local time). Automatic follows this device, so in the UK it shows Z in winter and A in summer. Times are stored in UTC, so changing it only changes how they're shown.</li>
 </ul>
-<p><strong>Comms through the moves.</strong> When you open playback, the planner works through the whole timeline every few minutes (every 5 minutes for a short plan, longer for a long one). At each step it takes every station's position and each radio's antenna, using the on-the-move antenna while moving, and checks whether each member of each net reaches the net's control station. Control is the HQ highest in the chain of command on that net. Routes can go through rebros and satcom bridges in any order and any number of times, for example over satcom then through a rebro, or through a rebro then over satcom. A satcom bridge is down while either end moves. The progress shows under the timeline. Large plans take a few seconds.</p>
+<h3 id="h-the-timeline">The timeline</h3>
+<p>The timeline runs along the bottom of the screen on a computer or tablet. The top bar is your phases. The strip under it is <strong>red</strong> where any station loses a net or a trunk link is down, and thinner and <strong>amber</strong> where the worst is a weak link. The line across it is the start of the phase you are planning, or the time shown on the map.</p>
+<ul>
+<li><strong>See a moment:</strong> click or drag along the timeline. The map shows every station where it is then, and the links in use. With the timeline selected, the arrow keys move a minute at a time.</li>
+<li><strong>Play</strong> runs through the plan in about a minute. To change that, expand the timeline and choose a <strong>Speed</strong>.</li>
+<li><strong>Expand or minimise</strong> it with the arrow on the right. The planner remembers which you chose.</li>
+<li><strong>Nets</strong> (expanded) has a row for each net and one for trunk, with who is weak or lost and when. Tap a block to open that problem.</li>
+<li><strong>Moves</strong> (expanded) has a row for each station, showing when it moves, halts and puts its mast up, with its weak and lost times underneath. Early departures, and moves still running when the next phase starts, are listed below. Tap one to jump to it.</li>
+<li><strong>✕</strong> and <strong>▲</strong> with numbers on the right count the problems. Tap them to open the list.</li>
+</ul>
+<p>With the <strong>Nets</strong> grid open, playing or choosing a time opens <strong>Problems</strong>, so you can see the map.</p>
+<h3 id="h-problems">Problems</h3>
+<p><strong>Problems</strong> lists every gap in comms, worst first: <strong>Lost</strong> before <strong>Weak</strong>, then the longest. The number on its icon is how many are lost, or how many are weak if none are lost. Each entry says who loses which net, when, for how long, and why.</p>
+<ul>
+<li><strong>Tap one</strong> to go to it on the map, at the time it is at its worst. If it happens more than once, or is weak for part of the time, each time is listed. Tap one to see it.</li>
+<li><strong>Open</strong> goes to the station's page so you can change it.</li>
+<li>The list updates by itself about a second after you change the plan, longer for a large plan.</li>
+<li>On a phone, Problems is under <strong>More</strong>. To put it on the tab bar, use <strong>Settings › Phone tab bar</strong>.</li>
+</ul>
+<h3 id="h-how-gaps-are-worked-out">How gaps are worked out</h3>
+<p>The planner works through the whole timeline every few minutes (every 5 minutes for a short plan, longer for a long one). At each step it takes every station's position and each radio's antenna, using the on-the-move antenna while moving, and checks whether each member of each net reaches the net's control station. Control is the HQ highest in the chain of command on that net. Routes can go through rebros and satcom bridges in any order and any number of times, for example over satcom then through a rebro, or through a rebro then over satcom. A satcom bridge is down while either end moves. The progress shows on the timeline. Large plans take a few seconds.</p>
 <ul>
 <li><strong>On the map:</strong> the links each net uses at the time shown are drawn green (good) or amber (possible). Trunk links are drawn too, red when they fail. A station that has lost a net gets a red ring and a label such as "No Bde cmd", or an amber ring with "Weak: …" when only a possible route is left.</li>
-<li><strong>On the timeline:</strong> each station's row shows its gaps as a red bar (no route) or an amber bar (weak only).</li>
-<li><strong>The gap list:</strong> every gap, with who loses which net, from when to when, and why. Examples: "BG1 HQ moving; satcom bridge down while moving", "A Coy putting the mast up". Gaps that are there even when everyone involved is set up are listed as <strong>at the halt</strong>: those are planning gaps, not caused by the move. Tap a gap to jump to its worst moment.</li>
-<li>Any change to the plan while playback is open starts the check again.</li>
+<li><strong>Why:</strong> examples are "BG1 HQ moving; satcom bridge down while moving" and "A Coy putting the mast up". <strong>Even at the halt</strong> means the gap is there when everyone involved is set up. That is a planning gap, not caused by the move.</li>
 </ul>
 <h2 id="h-reading-the-results">Reading the results</h2>
 <p>Every prediction comes down to one number, the <strong>margin</strong>: the predicted received level minus the receiver's sensitivity, in dB. The planner turns the margin into a <strong>probability of success</strong>, and the colours show that probability.</p>
