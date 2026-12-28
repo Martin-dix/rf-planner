@@ -24,6 +24,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/timeline.js` | The timeline along the bottom (phases, comms gaps by net, moves by station) and the Problems list. |
 | `js/problems.js` | Weak points (stations others depend on) and frequency clashes for the Problems list, and the frequency checks the Frequencies tool uses. |
 | `js/fixes.js` | The buttons in Problems that fix one: each change is tried on a copy of the plan first, and offered only if it works. |
+| `js/settings.js` | The Settings screen: a summary line for each section, marking what differs from its default, and the Reset buttons. |
 | `js/hfant.js` | HF antenna gains computed with NEC-2 by `tools/hfant/build.py` (generic antenna geometries over the four land grounds). Do not edit by hand. |
 | `js/satcom.js` | Satcom bearers (Scytale) with an SVB: which nets each station puts on its SVB, satcom links between stations, and how they join groups of a net. |
 | `js/playback.js` | Phase start times, station move times, speeds and halts, antennas on the move, and the playback timeline. |

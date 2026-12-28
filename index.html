@@ -76,68 +76,94 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <div class="pane" id="p-nets" hidden><div id="ngseg" class="segrow" role="group" aria-label="Nets view"></div><div id="ngmob" hidden></div><div id="netsbody"></div></div>
 
 <div class="pane" id="p-set" hidden>
-<div class="grid2">
-<label style="grid-column:1/-1">Propagation model<select id="modelsel"></select></label><div id="modeldesc" class="note" style="grid-column:1/-1"></div>
-<div id="itmset" class="grid2 itmset" style="grid-column:1/-1" hidden>
-<label>ITM radio climate<select data-s="itmClim"><option value="6">Maritime temperate, over land (UK, NW Europe)</option><option value="7">Maritime temperate, over sea</option><option value="5">Continental temperate</option><option value="1">Equatorial</option><option value="2">Continental subtropical</option><option value="3">Maritime subtropical</option><option value="4">Desert</option></select></label>
-<label>ITM ground<select data-s="itmGnd"><option value="0">Average ground</option><option value="1">Poor ground (dry, sandy, rocky)</option><option value="2">Good ground (wet, farmland)</option><option value="3">Fresh water</option><option value="4">Sea water</option></select></label>
-<label>ITM polarisation<select data-s="itmPol"><option value="1">Vertical (whips, most tactical radios)</option><option value="0">Horizontal</option></select></label>
-<label>Spread used for success chance<select data-s="itmVar"><option value="0">Planner σ (ITU-R P.1406 or the value below)</option><option value="1">Use ITM's own variability</option></select></label>
-<p class="note" id="itmnote" style="grid-column:1/-1"></p></div>
-<label>Earth curvature k<select data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label>
-<label>System loss (dB)<input type="number" step="0.5" data-s="sys"></label>
-<label>HF ground (land)<select data-s="hfLand"><option value="0">Wet ground</option><option value="1">Land (average)</option><option value="2">Medium dry ground</option><option value="3">Very dry ground</option></select></label>
-<label>HF ground (water)<select data-s="hfWater"><option value="0">Sea</option><option value="1">Fresh water</option></select></label>
-<label>HF skywave (NVIS)<select data-s="hfSky"><option value="1">On: VOACAP skywave added to the ground wave</option><option value="0">Off: ground wave only</option></select></label>
-<label>HF month<select data-s="hfMon"><option value="0">From the plan date, else this month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
-<label>HF time of day (UT)<select data-s="hfHour"><option value="-1">From the plan (phase start or playback)</option><option value="0">0000Z</option><option value="1">0100Z</option><option value="2">0200Z</option><option value="3">0300Z</option><option value="4">0400Z</option><option value="5">0500Z</option><option value="6">0600Z</option><option value="7">0700Z</option><option value="8">0800Z</option><option value="9">0900Z</option><option value="10">1000Z</option><option value="11">1100Z</option><option value="12">1200Z</option><option value="13">1300Z</option><option value="14">1400Z</option><option value="15">1500Z</option><option value="16">1600Z</option><option value="17">1700Z</option><option value="18">1800Z</option><option value="19">1900Z</option><option value="20">2000Z</option><option value="21">2100Z</option><option value="22">2200Z</option><option value="23">2300Z</option></select></label>
-<label>Sunspot number (SSN)<input type="number" min="0" max="250" step="1" data-s="hfSSN"></label>
-<label>Radio noise environment<select data-s="noise"><option value="0">Off (receiver noise only)</option><option value="1">Quiet rural</option><option value="2">Rural</option><option value="3">Residential</option><option value="4">Town</option></select></label>
-<p class="note" id="noisenote" style="grid-column:1/-1"></p>
-<label>"Good" needs success probability of (%)<input type="number" step="1" min="51" max="99.9" data-s="pGood"></label>
-<label>"Possible" needs at least (%)<input type="number" step="1" min="1" max="98" data-s="pMin"></label>
-<label>Signal variability σ (dB, 0 = ITU-R P.1406 by frequency)<input type="number" step="0.5" min="0" data-s="sig"></label>
-<label>Receiver height for maps (m)<input type="number" step="0.5" min="0.5" data-s="rxh"></label>
-<label>Enemy intercept sensitivity (dBm)<input type="number" step="1" data-s="esens"></label>
-<label>Jamming threshold J/S (dB)<input type="number" step="1" data-s="js"></label>
-<label>Buildings and trees on paths<select data-s="objp"><option value="0">Off: fixed clutter at each end only</option><option value="1">On: measured heights from your data, where they cover the path</option></select></label>
-<label>Clutter at each end<select data-s="clut"><option value="-1">From ESA WorldCover land-cover map</option><option value="0">Open ground everywhere (0 dB)</option><option value="1">Woods everywhere</option><option value="2">Town everywhere (8 / 14 / 20 dB)</option></select></label>
-<label>Time zone suffix<select data-s="pbTz"><option value="-99">Automatic (this device: Z in UK winter, A in summer)</option><option value="0">Z (UTC)</option><option value="1">A (UTC+1)</option><option value="2">B (UTC+2)</option><option value="3">C (UTC+3)</option><option value="-5">R (UTC−5)</option><option value="99">J (this device's local time)</option></select></label>
-<label>Show times as<select data-s="pbRel"><option value="1">Relative to D-day (D-4, D+1 …)</option><option value="0">Actual dates (needs D-day's date)</option></select></label>
-<label>D-day date (leave empty if not known)<input type="date" id="pbdday"></label>
-<label>Default vehicle speed<input type="number" step="1" min="1" data-s="pbSpd"></label>
-<label>Speed unit<select data-s="pbU"><option value="0">mph</option><option value="1">km/h</option></select></label>
-<label>On-the-move antenna height (m)<input type="number" step="0.5" min="0.5" data-s="pbOmH"></label>
-<label>On-the-move antenna gain (dBi)<input type="number" step="0.5" data-s="pbOmG"></label>
-<label>Time to put a mast up (min)<input type="number" step="1" min="0" data-s="pbSet"></label>
-<label>Grid references<select id="gridsel"><option value="auto">Automatic (OS grid in GB, else MGRS)</option><option value="bng">OS National Grid</option><option value="mgrs">MGRS</option><option value="ll">Latitude, longitude</option></select></label>
-<label>DF bearing accuracy ±(°)<input type="number" step="0.5" data-s="dfSig"></label>
-<label>Reference emitter for DF maps (W)<input type="number" step="1" data-s="refP"></label>
-<label>Co-site separation (%)<input type="number" step="0.5" data-s="coSep"></label>
-<label>Channel width (kHz)<input type="number" step="0.5" data-s="chW"></label>
-</div>
-<h2>Plan</h2>
+<details class="setsec" name="setsec" id="set-plan"><summary><span class="sst"><b>Plan</b><span class="ssc" id="ssc-plan" hidden></span></span><span class="ssd" id="ssd-plan"></span></summary>
+<div class="ssb">
 <p class="note">Your plan is kept in this browser as you work. Save it to a file to keep a copy, move it to another computer or phone, or send it to someone. To open a file, choose <b>Open file</b> or drop it onto the page.</p>
 <label>Plan name<input id="pname" maxlength="60" placeholder="Exercise or operation name" autocomplete="off"></label>
 <div class="row"><button class="btn pri" id="savefile">Save to file</button><button class="btn" id="openfile">Open file</button><input type="file" id="planfile" accept=".json,.txt,application/json,text/plain" hidden></div>
 <p class="note" id="filestate"></p>
 <p class="note" id="planmsg" aria-live="polite"></p>
 <div class="row"><button class="btn" id="sumbtn2">Plan summary</button><button class="btn" id="expbtn2">Export KMZ</button><button class="btn" id="resetplan">Load example plan</button><button class="btn warn" id="clearplan">Clear all</button></div>
-<h3>Backups in this browser</h3>
+<div class="sf num" data-k="pbDday"><label><span>D-day date</span><input aria-describedby="sh-pbDday" type="date" id="pbdday"></label><p class="note" id="sh-pbDday">Turns D-day times into real dates. Leave it empty if the date is not known. Saved with the plan.</p></div>
+<details class="paste"><summary>Backups in this browser</summary>
 <p class="note">A copy is kept automatically before you open a file, load the example, paste a plan, restore a backup or clear everything, and every half hour while you work. The last 10 are kept, in this browser only.</p>
 <ul class="res" id="backups"></ul>
+</details>
 <details class="paste"><summary>Copy and paste a plan as text</summary>
 <div class="row"><button class="btn" id="copyplan">Copy plan</button></div>
 <label style="margin-top:10px">Paste a copied plan<textarea id="planin" placeholder='{"st":[…],"set":{…}}'></textarea></label>
 <div class="row"><button class="btn" id="loadplan">Load pasted plan</button></div>
 </details>
-<h2>Display</h2>
-<div class="grid2"><label>Colours<select id="themesel"><option value="dark">Dark (default)</option><option value="light">Light</option><option value="auto">Match this device</option></select></label><label>Station symbols<select id="symsel"><option value="simple">Simple boxes (HQ, U, RB, TN)</option><option value="app6">Military symbols (APP-6 D)</option></select></label></div>
+</div>
+</details>
+<details class="setsec" name="setsec" id="set-disp"><summary><span class="sst"><b>Display</b><span class="ssc" id="ssc-disp" hidden></span></span><span class="ssd" id="ssd-disp"></span></summary>
+<div class="ssb">
+<h3>On this device only</h3>
+<div class="sf" data-k="theme"><label><span>Colours</span><select aria-describedby="sh-theme" id="themesel"><option value="dark">Dark (default)</option><option value="light">Light</option><option value="auto">Match this device</option></select></label><p class="note" id="sh-theme">Light is easier in bright daylight or on a projector.</p></div>
 <div class="mobonly">
 <h3 class="msub" style="margin-top:14px">Phone tab bar</h3>
 <p class="note">Choose the four sections along the bottom of the screen. More is always last and holds everything else. This is kept on this phone only.</p>
 <div class="tabpick" id="tabpick"></div>
 </div>
+<h3>Saved with the plan</h3>
+<div class="sf" data-k="grid"><label><span>Grid references</span><select aria-describedby="sh-grid" id="gridsel"><option value="auto">Automatic (OS grid in GB, else MGRS)</option><option value="bng">OS National Grid</option><option value="mgrs">MGRS</option><option value="ll">Latitude, longitude</option></select></label><p class="note" id="sh-grid">How positions are written everywhere in the planner.</p></div>
+<div class="sf" data-k="syms"><label><span>Station symbols</span><select aria-describedby="sh-syms" id="symsel"><option value="simple">Simple boxes (HQ, U, RB, TN)</option><option value="app6">Military symbols (APP-6 D)</option></select></label><p class="note" id="sh-syms">How stations are drawn on the map, in lists and in exports.</p></div>
+<div class="sf" data-k="pbRel"><label><span>Show times as</span><select aria-describedby="sh-pbRel" data-s="pbRel"><option value="1">Relative to D-day (D-4, D+1 …)</option><option value="0">Actual dates (needs D-day's date)</option></select></label><p class="note" id="sh-pbRel">How phase, move and playback times are written.</p></div>
+<div class="sf" data-k="pbTz"><label><span>Time zone suffix</span><select aria-describedby="sh-pbTz" data-s="pbTz"><option value="-99">Automatic (this device: Z in UK winter, A in summer)</option><option value="0">Z (UTC)</option><option value="1">A (UTC+1)</option><option value="2">B (UTC+2)</option><option value="3">C (UTC+3)</option><option value="-5">R (UTC−5)</option><option value="99">J (this device's local time)</option></select></label><p class="note" id="sh-pbTz">The letter after each time. It changes how times are shown, not when things happen.</p></div>
+</div>
+</details>
+<details class="setsec" name="setsec" id="set-link"><summary><span class="sst"><b>Link standards</b><span class="ssc" id="ssc-link" hidden></span></span><span class="ssd" id="ssd-link"></span></summary>
+<div class="ssb">
+<p class="note setwhere">Saved with the plan, so anyone you send it to gets the same settings.</p>
+<div class="sf num" data-k="pGood"><label><span>“Good” needs a success chance of (%)</span><input aria-describedby="sh-pGood" type="number" step="1" min="51" max="99.9" data-s="pGood"></label><p class="note" id="sh-pGood">The green threshold in every tool. Raise it to about 95 for nets on the move.</p></div>
+<div class="sf num" data-k="pMin"><label><span>“Possible” needs at least (%)</span><input aria-describedby="sh-pMin" type="number" step="1" min="1" max="98" data-s="pMin"></label><p class="note" id="sh-pMin">The amber threshold. Anything below it counts as no comms.</p></div>
+<div class="sf num" data-k="sys"><label><span>System loss (dB)</span><input aria-describedby="sh-sys" type="number" step="0.5" data-s="sys"></label><p class="note" id="sh-sys">Cable, connector and other fixed losses, taken off every link.</p></div>
+<div class="sf" data-k="noise"><label><span>Radio noise environment</span><select aria-describedby="sh-noise" data-s="noise"><option value="0">Off (receiver noise only)</option><option value="1">Quiet rural</option><option value="2">Rural</option><option value="3">Residential</option><option value="4">Town</option></select></label><p class="note" id="sh-noise">Noise around your receivers. More noise shortens range, most of all at HF and low VHF.</p><p class="note" id="noisenote"></p></div>
+<div class="sf num" data-k="rxh"><label><span>Receiver height for maps (m)</span><input aria-describedby="sh-rxh" type="number" step="0.5" min="0.5" data-s="rxh"></label><p class="note" id="sh-rxh">Height of the receiving antenna across coverage and intercept maps.</p></div>
+<div class="sf" data-k="clut"><label><span>Clutter at each end</span><select aria-describedby="sh-clut" data-s="clut"><option value="-1">From ESA WorldCover land-cover map</option><option value="0">Open ground everywhere (0 dB)</option><option value="1">Woods everywhere</option><option value="2">Town everywhere (8 / 14 / 20 dB)</option></select></label><p class="note" id="sh-clut">What stands around each antenna: woods and buildings add loss.</p></div>
+<div class="sf" data-k="objp"><label><span>Buildings and trees on paths</span><select aria-describedby="sh-objp" data-s="objp"><option value="0">Off: fixed clutter at each end only</option><option value="1">On: measured heights from your data, where they cover the path</option></select></label><p class="note" id="sh-objp">Adds measured heights along the whole path. Needs surface or object-height files loaded in Data.</p></div>
+</div>
+</details>
+<details class="setsec" name="setsec" id="set-enemy"><summary><span class="sst"><b>Enemy</b><span class="ssc" id="ssc-enemy" hidden></span></span><span class="ssd" id="ssd-enemy"></span></summary>
+<div class="ssb">
+<p class="note setwhere">Saved with the plan, so anyone you send it to gets the same settings.</p>
+<div class="sf num" data-k="esens"><label><span>Enemy intercept sensitivity (dBm)</span><input aria-describedby="sh-esens" type="number" step="1" data-s="esens"></label><p class="note" id="sh-esens">The weakest signal the enemy can hear. A lower figure means they hear you from further away.</p></div>
+<div class="sf num" data-k="dfSig"><label><span>DF bearing accuracy (±°)</span><input aria-describedby="sh-dfSig" type="number" step="0.5" data-s="dfSig"></label><p class="note" id="sh-dfSig">Error in each enemy bearing. A smaller figure gives them a tighter fix on you.</p></div>
+<div class="sf num" data-k="js"><label><span>Jamming threshold J/S (dB)</span><input aria-describedby="sh-js" type="number" step="1" data-s="js"></label><p class="note" id="sh-js">A receiver counts as jammed when the jammer is stronger than your signal by more than this.</p></div>
+<div class="sf num" data-k="refP"><label><span>Reference emitter for DF maps (W)</span><input aria-describedby="sh-refP" type="number" step="1" data-s="refP"></label><p class="note" id="sh-refP">Power of the friendly radio assumed when you run Coverage on an enemy DF site.</p></div>
+</div>
+</details>
+<details class="setsec" name="setsec" id="set-adv"><summary><span class="sst"><b>Advanced</b><span class="ssc" id="ssc-adv" hidden></span></span><span class="ssd" id="ssd-adv"></span></summary>
+<div class="ssb">
+<p class="note setwhere">Saved with the plan, so anyone you send it to gets the same settings.</p>
+<h3>Propagation</h3>
+<div class="sf" data-k="model"><label><span>Propagation model</span><select aria-describedby="sh-model" id="modelsel"></select></label><p class="note" id="sh-model">How path loss is worked out in every tool. Automatic suits most plans.</p><details class="paste"><summary>About this model</summary><div id="modeldesc" class="note"></div></details></div>
+<div id="itmset" class="itmset" hidden>
+<div class="sf" data-k="itmClim"><label><span>ITM radio climate</span><select aria-describedby="sh-itmClim" data-s="itmClim"><option value="6">Maritime temperate, over land (UK, NW Europe)</option><option value="7">Maritime temperate, over sea</option><option value="5">Continental temperate</option><option value="1">Equatorial</option><option value="2">Continental subtropical</option><option value="3">Maritime subtropical</option><option value="4">Desert</option></select></label><p class="note" id="sh-itmClim">Affects long paths most.</p></div>
+<div class="sf" data-k="itmGnd"><label><span>ITM ground</span><select aria-describedby="sh-itmGnd" data-s="itmGnd"><option value="0">Average ground</option><option value="1">Poor ground (dry, sandy, rocky)</option><option value="2">Good ground (wet, farmland)</option><option value="3">Fresh water</option><option value="4">Sea water</option></select></label><p class="note" id="sh-itmGnd">How well the ground conducts and reflects.</p></div>
+<div class="sf" data-k="itmPol"><label><span>ITM polarisation</span><select aria-describedby="sh-itmPol" data-s="itmPol"><option value="1">Vertical (whips, most tactical radios)</option><option value="0">Horizontal</option></select></label><p class="note" id="sh-itmPol">Match your antennas.</p></div>
+<div class="sf" data-k="itmVar"><label><span>Spread used for success chance</span><select aria-describedby="sh-itmVar" data-s="itmVar"><option value="0">Planner σ (ITU-R P.1406 or the value below)</option><option value="1">Use ITM's own variability</option></select></label><p class="note" id="sh-itmVar">Where the spread behind each percentage comes from.</p></div>
+<p class="note" id="itmnote"></p></div>
+<div class="sf" data-k="k"><label><span>Earth curvature k</span><select aria-describedby="sh-k" data-s="k"><option value="1">1.0 (sub-refractive)</option><option value="1.333">4/3 (standard)</option><option value="2">2.0 (super-refractive)</option></select></label><p class="note" id="sh-k">Sets the radio horizon. Use 1.0 for a cautious case.</p></div>
+<div class="sf num" data-k="sig"><label><span>Signal variability σ (dB)</span><input aria-describedby="sh-sig" type="number" step="0.5" min="0" data-s="sig"></label><p class="note" id="sh-sig">How much signals vary from place to place. 0 works it out from the frequency (ITU-R P.1406).</p></div>
+<h3>HF</h3>
+<div class="sf" data-k="hfSky"><label><span>HF skywave (NVIS)</span><select aria-describedby="sh-hfSky" data-s="hfSky"><option value="1">On: VOACAP skywave added to the ground wave</option><option value="0">Off: ground wave only</option></select></label><p class="note" id="sh-hfSky">Whether radios below 30 MHz can also reach by skywave.</p></div>
+<div class="sf" data-k="hfMon"><label><span>HF month</span><select aria-describedby="sh-hfMon" data-s="hfMon"><option value="0">From the plan date, else this month</option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label><p class="note" id="sh-hfMon">Skywave changes with the season.</p></div>
+<div class="sf" data-k="hfHour"><label><span>HF time of day (UT)</span><select aria-describedby="sh-hfHour" data-s="hfHour"><option value="-1">From the plan (phase start or playback)</option><option value="0">0000Z</option><option value="1">0100Z</option><option value="2">0200Z</option><option value="3">0300Z</option><option value="4">0400Z</option><option value="5">0500Z</option><option value="6">0600Z</option><option value="7">0700Z</option><option value="8">0800Z</option><option value="9">0900Z</option><option value="10">1000Z</option><option value="11">1100Z</option><option value="12">1200Z</option><option value="13">1300Z</option><option value="14">1400Z</option><option value="15">1500Z</option><option value="16">1600Z</option><option value="17">1700Z</option><option value="18">1800Z</option><option value="19">1900Z</option><option value="20">2000Z</option><option value="21">2100Z</option><option value="22">2200Z</option><option value="23">2300Z</option></select></label><p class="note" id="sh-hfHour">Skywave changes through the day and night.</p></div>
+<div class="sf num" data-k="hfSSN"><label><span>Sunspot number (SSN)</span><input aria-describedby="sh-hfSSN" type="number" min="0" max="250" step="1" data-s="hfSSN"></label><p class="note" id="sh-hfSSN">Look up the predicted number for the month from a space-weather service.</p></div>
+<div class="sf" data-k="hfLand"><label><span>HF ground (land)</span><select aria-describedby="sh-hfLand" data-s="hfLand"><option value="0">Wet ground</option><option value="1">Land (average)</option><option value="2">Medium dry ground</option><option value="3">Very dry ground</option></select></label><p class="note" id="sh-hfLand">Ground wave goes further over wet ground than dry.</p></div>
+<div class="sf" data-k="hfWater"><label><span>HF ground (water)</span><select aria-describedby="sh-hfWater" data-s="hfWater"><option value="0">Sea</option><option value="1">Fresh water</option></select></label><p class="note" id="sh-hfWater">Ground wave goes much further over sea than fresh water.</p></div>
+<h3>Frequencies</h3>
+<div class="sf num" data-k="coSep"><label><span>Co-site separation (%)</span><input aria-describedby="sh-coSep" type="number" step="0.5" data-s="coSep"></label><p class="note" id="sh-coSep">Smallest frequency gap between radios at one station before Problems and Frequencies warn you.</p></div>
+<div class="sf num" data-k="chW"><label><span>Channel width (kHz)</span><input aria-describedby="sh-chW" type="number" step="0.5" data-s="chW"></label><p class="note" id="sh-chW">How close two frequencies can be before they count as a clash.</p></div>
+<h3>Moves</h3>
+<div class="sf num" data-k="pbSpd"><label><span>Default vehicle speed</span><input aria-describedby="sh-pbSpd" type="number" step="1" min="1" data-s="pbSpd"></label><p class="note" id="sh-pbSpd">Used for moves with no speed or arrival time of their own.</p></div>
+<div class="sf" data-k="pbU"><label><span>Speed unit</span><select aria-describedby="sh-pbU" data-s="pbU"><option value="0">mph</option><option value="1">km/h</option></select></label><p class="note" id="sh-pbU">The unit for the default speed, and for speeds shown on the map and in moves.</p></div>
+<div class="sf num" data-k="pbSet"><label><span>Time to put a mast up (min)</span><input aria-describedby="sh-pbSet" type="number" step="1" min="0" data-s="pbSet"></label><p class="note" id="sh-pbSet">Added after arriving, or at a halt with the mast up, for radios with an on-the-move antenna.</p></div>
+<div class="sf num" data-k="pbOmH"><label><span>On-the-move antenna height (m)</span><input aria-describedby="sh-pbOmH" type="number" step="0.5" min="0.5" data-s="pbOmH"></label><p class="note" id="sh-pbOmH">Filled in when you give a radio a different antenna on the move.</p></div>
+<div class="sf num" data-k="pbOmG"><label><span>On-the-move antenna gain (dBi)</span><input aria-describedby="sh-pbOmG" type="number" step="0.5" data-s="pbOmG"></label><p class="note" id="sh-pbOmG">Filled in when you give a radio a different antenna on the move.</p></div>
+</div>
+</details>
 </div>
 
 <div class="pane" id="p-ter" hidden>
@@ -299,6 +325,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/problems.js"></script>
 <script src="js/fixes.js"></script>
 <script src="js/timeline.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>
