@@ -46,10 +46,24 @@ test('every kind of friendly station can be chosen, and no enemy one', () => {
 
 test('the links ticked to start with are ones the station can really make', () => {
   const { p } = setup();
-  assert.deepEqual(ids(p, 1), [2, 3, 4], 'HQ: its chain of command, as before');
+  assert.deepEqual(ids(p, 1), [2, 4], 'HQ on Main: A Coy and the rebro, but not B Coy on SN 1');
   assert.deepEqual(ids(p, 2), [1], 'A Coy: its HQ, on the same frequency');
   assert.deepEqual(ids(p, 3), [4], 'B Coy is on SN 1, so the rebro and not the HQ on Main');
   assert.deepEqual(ids(p, 4), [1, 2, 3], 'rebro: everyone on both of its nets');
+});
+
+test('an HQ gets no credit for a company on a sub-net it has no radio on, however close', async () => {
+  const { p, run } = setup();
+  p.byId(3).x = 25200; p.byId(3).y = 30000; // B Coy beside the HQ, still on SN 1
+  p.pick.req = { 1: [2, 3, 4] }; // ticked in a plan saved before this was fixed
+  p.pick.h = 1;
+  assert.match(p.MODES.site.ctl(), /Not listed[^<]*<b>B Coy<\/b>/);
+  const html = await run(1);
+  assert.match(html, /2 stations to reach/);
+  assert.ok(!html.includes('/3 '), 'B Coy was still counted');
+  p.byId(1).radios.push(vhf(9, 'BG', 53)); // a second radio, on SN 1
+  assert.ok(p.siteCand(p.byId(1)).c.includes(p.byId(3)));
+  assert.equal(p.siteCand(p.byId(1)).far.length, 0);
 });
 
 test('a sub-unit north of the ridge is advised to go where DF cannot hear it and its link holds', async () => {

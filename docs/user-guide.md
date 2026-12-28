@@ -395,11 +395,10 @@ Start by setting a **search area**: tap **Pick on map** and tap where the statio
 
 Under **Links that matter**, tick the stations this one must reach directly. What is ticked to start with depends on the station:
 
-- **HQ:** its chain of command (the HQ it reports to and the stations that report to it).
-- **Sub-unit or trunk node:** its chain of command and its trunk links. If the HQ it reports to is on another frequency, the rebros on its own frequency are ticked instead. If it has none of these, every station on its frequencies is ticked.
+- **HQ, sub-unit or trunk node:** its chain of command (the HQ it reports to and the stations that report to it) and its trunk links. If any of its chain of command is on another frequency, the rebros on its own frequency are ticked too. If it has none of these, every station on its frequencies is ticked.
 - **Rebro:** every station on its nets. A site has to reach stations on at least two of its nets, or it is left out.
 
-An HQ can be matched with any station that has a radio on the same band. Other stations are only matched with stations on the same frequency, or at the far end of a trunk link.
+Only stations it can link to directly are listed: those on the same frequency, or at the far end of a trunk link. Anyone in its chain of command that it can't, such as a company on SN 1 when the HQ is only on Main, is named underneath. Reach them through a rebro.
 
 Untick any you will reach through a rebro or another station, and tick others that matter (for example a trunk node). Only ticked stations count towards the score, the links figure and "misses". Within the area, the heat map shows the best ground for the station, scored on three things you weight with the sliders: how many of its stations it reaches with good probability, how hard it is for enemy DF to fix, and cover (woods and built-up areas). To put avoiding DF first, raise **Hard for enemy DF to fix**. The results say how much of the ground searched no enemy DF site can hear the station from, and how the station does where it is now. The best sites are numbered, each with its links, fix accuracy and any stations it misses. Tap **Move … here** to move the station in the current phase. Water and slopes steeper than 25% are excluded, and for an HQ so is ground inside other HQs' keep-away rings. Site the higher HQ first, then the stations below it, because each must reach the one above.
 
