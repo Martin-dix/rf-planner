@@ -6,7 +6,7 @@ const ctr=i=>[(i%R+.5)*RCS,((i/R|0)+.5)*RCS];
 function legend(kind){const L=$('legend');
 if(kind==='m')L.innerHTML=`<i style="width:14px;height:14px;background:rgb(25,150,60)"></i><span>Good (≥${set.pGood}%)</span><i style="width:14px;height:14px;background:rgb(245,160,0)"></i><span>Possible (≥${set.pMin}%)</span>`;
 else if(kind==='int')L.innerHTML='<i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Enemy can hear</span>';
-else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best HQ site</span>';
+else if(kind==='site')L.innerHTML='<span>Poor</span><i style="background:linear-gradient(90deg,rgb(253,235,200),rgb(217,72,15))"></i><span>Best site</span>';
 else if(kind==='jam')L.innerHTML='<i style="width:14px;height:14px;background:rgb(60,165,75)"></i><span>Works</span><i style="width:14px;height:14px;background:rgb(200,20,45)"></i><span>Jammed</span>';
 else if(kind==='netw')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good link</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:12px;height:12px;border:3px solid #c8102e;border-radius:50%;background:none"></i><span>Single point of failure</span>';
 else if(kind==='tlink')L.innerHTML='<i style="width:14px;height:4px;background:#1d8a43"></i><span>Good</span><i style="width:14px;height:4px;background:#d98e04"></i><span>Possible</span><i style="width:14px;height:4px;background:#c8102e"></i><span>Fails</span>';
