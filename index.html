@@ -72,7 +72,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <div id="edit"></div></div>
 </div>
 
-<div class="pane" id="p-nets" hidden><div id="netsbody"></div></div>
+<div class="pane" id="p-nets" hidden><div id="ngseg" class="segrow" role="group" aria-label="Nets view"></div><div id="ngmob" hidden></div><div id="netsbody"></div></div>
 
 <div class="pane" id="p-set" hidden>
 <div class="grid2">
@@ -221,6 +221,13 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 </section>
 
 
+<section id="ngwrap" aria-label="Stations and nets" hidden>
+<div id="ngmain"><div class="ngtop"><h2>Who is on what, and does it work</h2><span id="ngsum" aria-live="polite"></span><span class="hsp"></span><span id="ngmsg" class="note" aria-live="polite"></span><button class="btn" id="ngundo" data-ngb="undo" disabled>Undo</button><button class="btn" data-ngb="net">Add net</button><button class="btn pri" data-ngb="station">Add station</button><div id="ngseg2" class="segrow" role="group" aria-label="Nets view"></div></div>
+<div id="ngtab"></div><p class="note" id="ngfoot"></p></div>
+<aside id="ngside" aria-label="Chosen net or station" hidden><div id="nghd"></div><div id="ngstat"></div><div id="ngform"></div></aside>
+</section>
+<div id="ngpark" hidden></div>
+
 <aside id="insp" aria-label="Selected station" hidden></aside>
 </main>
 <footer id="foot">
@@ -279,6 +286,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/nvis.js"></script>
 <script src="js/hflink.js"></script>
 <script src="js/pbcomms.js"></script>
+<script src="js/netgrid.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

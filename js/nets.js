@@ -24,17 +24,21 @@ return `<fieldset class="netcard"><legend>${esc(n.name)}</legend><div class="gri
 <p class="note">${R.length?`${R.length} radio${R.length>1?'s':''}${by?` (${by})`:''}: ${R.map(x=>esc(x.s.name)).join(', ')}`:'No radios on this net yet. Pick it in the Net list of a radio in the Stations tab.'}</p>
 ${w.length?`<ul class="netwarn">${w.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
 <div class="row">${n.f.alt!=null&&R.some(x=>x.r.sn==='main')?`<button class="btn" data-nmv="${n.id}" data-to="alt">Move whole net to Alt</button>`:''}${n.f.main!=null&&R.some(x=>x.r.sn==='alt')?`<button class="btn" data-nmv="${n.id}" data-to="main">Move whole net to Main</button>`:''}<button class="btn warn" data-ndel="${n.id}">${netDel===n.id?'Confirm: delete this net':'Delete net'}</button></div></fieldset>`}).join('')}`}
+// Moves every radio on a net from Main to Alt, or back.
+function netMoveAll(id,to){const from=to==='alt'?'main':'alt';let c=0;for(const s of st)for(const r of s.radios)if(r.nid===id&&r.sn===from){r.sn=to;c++}netMsg=`Moved ${c} radio${c===1?'':'s'} to ${SNL[to]}.`;netChanged()}
 function netChanged(){syncNets();save();renderNets();renderList();analyse()}
 $('netsbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.nv){netView=t.dataset.nv;netMsg='';trMsg='';renderNets();return}if(netView==='trunk')return trClick(t);netMsg='';
 if(t.id==='netadd'){netDel=0;const n={id:nnid++,name:'Net '+(netPlan.length+1),band:'vhf',f:{}};netPlan.push(n);save();renderNets();renderList();const i=$('netsbody').querySelector(`[data-nf="name"][data-nid="${n.id}"]`);if(i){i.focus();i.select()}return}
 if(t.id==='netbuild'){netDel=0;netMsg=netBuild();netChanged();return}
-if(t.dataset.nmv){const id=+t.dataset.nmv,to=t.dataset.to,from=to==='alt'?'main':'alt';let c=0;for(const s of st)for(const r of s.radios)if(r.nid===id&&r.sn===from){r.sn=to;c++}netMsg=`Moved ${c} radio${c===1?'':'s'} to ${SNL[to]}.`;netChanged();return}
+if(t.dataset.nmv){netMoveAll(+t.dataset.nmv,t.dataset.to);return}
 if(t.dataset.ndel){const id=+t.dataset.ndel;if(netDel!==id){netDel=id;renderNets();return}netDel=0;const n=netPlan.find(q=>q.id===id);netPlan=netPlan.filter(q=>q.id!==id);let c=0;for(const s of st)for(const r of s.radios)if(r.nid===id){delete r.nid;delete r.sn;c++}netMsg=`Deleted ${n?n.name:'the net'}. ${c?`Its ${c} radio${c===1?' keeps its':'s keep their'} net name and frequency, typed in.`:''}`;netChanged()}});
-$('netsbody').addEventListener('change',e=>{if(netView==='trunk')return trChange(e.target);const t=e.target.closest('[data-nf]');if(!t)return;const n=netPlan.find(q=>q.id==t.dataset.nid);if(!n)return;netMsg='';netDel=0;
+$('netsbody').addEventListener('change',e=>{if(netView==='trunk')return trChange(e.target);const t=e.target.closest('[data-nf]');if(t)netInput(t)});
+// A change to a net's name, band or a frequency (from here or from the grid in netgrid.js).
+function netInput(t){const n=netPlan.find(q=>q.id==t.dataset.nid);if(!n)return;netMsg='';netDel=0;
 if(t.dataset.nf==='name'){n.name=t.value.trim().slice(0,30)||n.name}
 else if(t.dataset.nf==='band'){const d=netSetBand(n,t.value);netMsg=`${n.name} is now ${BANDS[n.band].n}.${d?` ${d} frequenc${d===1?'y was':'ies were'} dropped: ${n.band==='hf'?`HF nets have only Main and Alt, in ${BANDS.hf.lo}–${BANDS.hf.hi} MHz`:`they were outside ${BANDS.vhf.lo}–${BANDS.vhf.hi} MHz`}.`:''}`}
 else{const k=t.dataset.sn,B=BANDS[n.band];if(t.value.trim()===''){delete n.f[k]}else{let v=+t.value;if(!isFinite(v))return;v=Math.round(Math.min(B.hi,Math.max(B.lo,v))*10000)/10000;n.f[k]=v}}
-netChanged()});
+netChanged()}
 // Makes a net for each VHF net name in the plan (or fills in one that exists), taking the most-used frequency as Main and the rest as Alt and sub-nets.
 function netBuild(){const g=new Map();for(const s of st){if(ROLES[s.role].e)continue;for(const r of s.radios){if(r.nid||!NET_BANDS.includes(r.band))continue;const key=r.band+'|'+r.net;if(!g.has(key))g.set(key,[]);g.get(key).push(r)}}
 if(!g.size)return st.some(s=>!ROLES[s.role].e&&s.radios.some(r=>NET_BANDS.includes(r.band)))?'Every VHF and HF radio is already on a net in the plan.':'There are no VHF or HF radios in the plan yet.';let made=0,linked=0,left=0;
