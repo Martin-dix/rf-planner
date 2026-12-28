@@ -15,8 +15,8 @@ function pcBase(){const{layer,grid,sum,ringKm,syms,netView,reach,steps,...s}=set
 // What decides the result: the plan, without the phase in view (positions come from pos; a radio that follows a station is pointed at each step).
 function pcSigNow(){return JSON.stringify([st.map(({x,y,pos,radios,...s})=>({...s,pos:{...pos,[ph]:[x,y]},radios:radios.map(r=>r.aim&&r.bw<360?{...r,az:0}:r)})),phases,netPlan,pcBase()])}
 const pcHr=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCHours()};
-/* One moment: every net's routes, the trunk links, and each station's state. */
-function pcEval(t){const S=pcFS(),A=S.map(s=>pbAt(s,t)),keep=S.map(s=>[s.x,s.y]),sv={on:PB.on,t:PB.t};
+/* One moment: every net's routes, the trunk links, and each station's state. With only (a net's name): that net's routes and nothing else. */
+function pcEval(t,only){const S=pcFS(),A=S.map(s=>pbAt(s,t)),keep=S.map(s=>[s.x,s.y]),sv={on:PB.on,t:PB.t};
 PB.on=true;PB.t=t;S.forEach((s,i)=>{s.x=A[i].x;s.y=A[i].y});if(typeof NV_AT!=='undefined')NV_AT=null;const hr=pcHr(t);
 try{const byS=new Map(S.map(s=>[s.id,s]));
 // a directional antenna is pointed at its far station where that station is now (crews re-point at the halt)
@@ -25,8 +25,9 @@ const E=(s,r)=>{const a=pbAnt(s,r,t),e={...ent(s,r),h:a.h,g:a.g},q=r.aim&&byS.ge
 const RK=new Map(),rkey=({s,r})=>{let k=RK.get(r);if(!k){const j=JSON.stringify([r,E(s,r).az]);k=PC.rk.get(j);if(!k){k=PC.rk.size+1;PC.rk.set(j,k)}RK.set(r,k)}return k};
 const linkOf=(x,y)=>{const ax=pbAnt(x.s,x.r,t),by=pbAnt(y.s,y.r,t),k=`${rkey(x)}|${rkey(y)}|${pos(x.s)}|${pos(y.s)}|${ax.h},${ax.g}|${by.h},${by.g}${x.r.f<30||y.r.f<30?'|'+hr:''}`;
 let v=PC.cache.get(k);if(v)return v;const P=E(x.s,x.r),Q=E(y.s,y.r),m=linkM(P,Q),sg=LSG;v={p:prob(m,P.f,sg),m,sg};PC.cache.set(k,v);return v};
-const nets={};for(const name of pcNets(S)){const M=S.filter(s=>s.radios.some(r=>r.net===name&&!isTr(r.band))),ctl=pcCtl(M),R=netReach(name,ctl,S,linkOf,t);
+const nets={};for(const name of only?pcNets(S).filter(n=>n===only):pcNets(S)){const M=S.filter(s=>s.radios.some(r=>r.net===name&&!isTr(r.band))),ctl=pcCtl(M),R=netReach(name,ctl,S,linkOf,t);
 nets[name]={ctl:ctl.id,rows:R.rows.map(r=>({id:r.s.id,q:r.ok?(r.good?2:1):0,p:r.ok?r.p:0,via:r.ok?r.E.flatMap(e=>[e.a.s.id,e.b.s.id]):[],sat:!!(r.ok&&r.hops.some(h=>/satcom|SVB/.test(h))),E:r.ok?r.E.map(e=>[e.a.s.id,e.b.s.id,e.good?1:0]):[]}))}}
+if(only)return{t,nets};
 const trunk=[];for(const s of S)for(const r of s.radios){if(!isTr(r.band)||!r.lk||!r.lo)continue;const q=radioOf(r.lk);if(!q||!S.includes(q.s))continue;const v=linkOf({s,r},{s:q.s,r:q.r});trunk.push({a:s.id,b:q.s.id,net:r.net,q:v.p*100>=set.pGood?2:v.p*100>=set.pMin?1:0})}
 const state={};S.forEach((s,i)=>{state[s.id]=A[i].state});return{t,nets,trunk,state,...pkEval(t,S,nets,linkOf,E,hr)}}
 finally{S.forEach((s,i)=>{s.x=keep[i][0];s.y=keep[i][1]});PB.on=sv.on;PB.t=sv.t;if(typeof NV_AT!=='undefined')NV_AT=null}}

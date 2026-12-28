@@ -37,16 +37,16 @@ const prAll=(P=tlProblems())=>PC.steps.length?[...P,...pkClashList(),...pkWeakLi
 const PR_H=['Lost','Weak','Frequency clashes','Weak points'],prTitle=p=>p.title||tlTitle(p);
 function prHead(P){if(!terrainReady)return terrErr?'The terrain could not be loaded':'Loading terrain…';if(PC.err)return 'Could not check the plan';if(!tlAny())return 'Nothing to check yet';
 if(!PC.sig||PC.busy&&!PC.gaps.length)return `Checking the plan… ${PC.pct}%`;const[l,w]=tlCount(P);return l?`Comms are lost in ${l} place${l===1?'':'s'}`:w?`Comms are weak in ${w} place${w===1?'':'s'}`:P.length?`No gaps in comms, but ${P.length} thing${P.length===1?'':'s'} to check`:'No problems found'}
-function prHtml(P){const h=`<h2 class="prh">${esc(prHead(P))}</h2>`;if(!terrainReady)return h;
+function prHtml(P){const h=`<h2 class="prh">${esc(prHead(P))}</h2>${pfDone()}`;if(!terrainReady)return h;
 if(PC.err)return h+`<p class="note bad">${esc(PC.err)}</p>`;
 if(!tlAny())return h+'<p class="note">Problems appear here once two stations share a net, or a trunk link is made.</p>';
 const mins=Math.round(PC.dt/60e3),foot=PC.steps.length?`<p class="note">Checks whether every station can reach its net's control, every trunk link, frequencies, and what each net depends on, every ${mins} min through the plan, moves included. It updates as you change the plan.${PC.busy?` <b>Updating… ${PC.pct}%</b>`:''}</p>`:'';
 if(!P.length)return h+(PC.busy?foot:`<p>Every station keeps a good route to its control on every net, for the whole plan, with a way round if any one rebro or satcom bridge goes down, and no frequencies clash.</p>${foot}`);
 const item=p=>{const on=TL.sel===p.k,s=byId(p.id),R=p.G.flatMap(g=>g.R);return `<li class="${on?'on':''}"><button class="prb" data-pr="${esc(p.k)}" data-k="${esc(p.k)}" aria-expanded="${on}">${tlLab(p.q)}<span><b>${esc(prTitle(p))}</b><small>${esc(tlWhen(p))}</small><small>${esc(tlCap(p.why||p.g.why))}</small>${p.fix?`<small><b>Fix:</b> ${esc(p.fix)}.</small>`:''}</span></button>
-${on?`<div class="prd">${R.length>1?`<p class="note">Every time it happens:</p><div class="row">${R.map(r=>`<button class="btn sm" data-prt="${r.t0}" data-k="t${esc(p.k)}${r.t0}">${tlLab(r.q)} ${esc(tlSpan(r.t0,r.t1))}</button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-pro="${p.id}" data-k="o${esc(p.k)}">Open ${esc(s.name)}</button></div></div>`:''}</li>`},Q=PR_H.map((n,q)=>[n,q,P.filter(p=>p.q===q)]).filter(x=>x[2].length);
+${on?`<div class="prd">${pfHtml(p)}${R.length>1?`<p class="note">Every time it happens:</p><div class="row">${R.map(r=>`<button class="btn sm" data-prt="${r.t0}" data-k="t${esc(p.k)}${r.t0}">${tlLab(r.q)} ${esc(tlSpan(r.t0,r.t1))}</button>`).join('')}</div>`:''}<div class="row"><button class="btn" data-pro="${p.id}" data-k="o${esc(p.k)}">Open ${esc(s.name)}</button></div></div>`:''}</li>`},Q=PR_H.map((n,q)=>[n,q,P.filter(p=>p.q===q)]).filter(x=>x[2].length);
 return h+`${Q.length>1?`<div class="row prj">${Q.map(([n,q,L])=>`<button class="btn sm" data-prj="${q}" data-k="j${q}">${tlLab(q)} ${n} ${L.length}</button>`).join('')}</div>`:''}${Q.map(([n,q,L])=>`<h3 id="prh${q}" tabindex="-1">${n}</h3><ul class="prl">${L.map(item).join('')}</ul>`).join('')}${foot}`}
 function prRender(P){const N=[0,0,0,0],b=$('prbadge');for(const p of P)N[p.q]++;b.textContent=N[0]||P.length||'';b.hidden=!P.length;b.className=N[0]?'lost':'weak';b.parentNode.setAttribute('aria-label','Problems'+PR_H.map((n,q)=>N[q]?`, ${N[q]} ${n.toLowerCase()}`:'').join(''));
-if(!$('p-prob').hidden)ngSwap($('prbody'),prHtml(P));if(pbMob()&&mob.tab==='prob')mobPeek()}
+if(!$('p-prob').hidden){pfWant(P);ngSwap($('prbody'),prHtml(P))}if(pbMob()&&mob.tab==='prob')mobPeek()}
 // The headline on a phone: the chosen problem, else how many there are.
 function prPeek(){const P=prAll(),p=P.find(p=>p.k===TL.sel&&(PB.on||p.t===null));return p?`${tlLab(p.q)} ${esc(prTitle(p))}, ${esc(tlWhen(p).toLowerCase().replace(/\b(d[+-]?\d*|\d{4}[a-z])\b/g,m=>m.toUpperCase()))}`:esc(prHead(P))}
 // Choose a problem: the map goes to the time it is at its worst, and to the stations concerned.
@@ -56,6 +56,8 @@ function prGo(p,t){if($('p-prob').hidden)openTab('prob');if(t===null)pbPlay(fals
 sel=p.id;size();zoomTo((x0+x1)/2,(y0+y1)/2,Math.max(2500,Math.hypot(x1-x0,y1-y0)*.75));if(pbMob()){VY+=H/VS*.2;clampView();mobTab('prob','peek')}tlRender();draw();
 const li=$('prbody').querySelector('li.on');if(li)li.scrollIntoView({block:'nearest'})}
 $('p-prob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.pr)prPick(D.pr);
+else if(D.prf)pfApply(+D.prf);
+else if(D.prun)pfUndo();
 else if(D.prj){const h=$('prh'+D.prj);h.scrollIntoView({block:'start'});h.focus({preventScroll:true})}
 else if(D.prt){const p=prAll().find(p=>p.k===TL.sel);if(p)prGo(p,+D.prt)}
 else if(D.pro){pbOpen(false);if(pbMob())mobTab('stn','full');else if(!inspWide())openTab('stn');stOpen(+D.pro)}});

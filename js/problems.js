@@ -30,7 +30,7 @@ if(lost.length||weak.length)O.push({id:X.id,net,lost,weak})}}return O}
 function pkShare(S,E){const cw=set.chW/1000,R=S.flatMap(s=>s.radios.map(r=>({s,r}))).sort((a,b)=>a.r.f-b.r.f),O=new Map();
 for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length&&R[j].r.f-R[i].r.f<cw;j++){const x=R[i],y=R[j];if(x.s===y.s||x.r.net===y.r.net||isTr(x.r.band)&&isTr(y.r.band))continue;
 const[m,a]=fqHear(E(x.s,x.r),E(y.s,y.r));if(!(m>=0))continue;const[p,q]=x.r.net<y.r.net?[x,y]:[y,x],k=`f|share|${p.r.net}|${q.r.net}`,o=O.get(k);if(o&&o.m>=m)continue;
-const h=a.site===x.s?[x,y]:[y,x];O.set(k,{k,kind:'share',m,A:p.r.net,B:q.r.net,f:[p.r.f,q.r.f],ids:h.map(e=>e.s.id)})}
+const h=a.site===x.s?[x,y]:[y,x];O.set(k,{k,kind:'share',m,A:p.r.net,B:q.r.net,f:[p.r.f,q.r.f],ids:h.map(e=>e.s.id),rids:h.map(e=>e.r.id)})}
 return[...O.values()]}
 // Trunk links that break the trunk frequency rules (js/trunk.js). Two links that clash with each other are one problem.
 function pkTrunk(E){const at=e=>{const q=radioOf(e.id);return q?{...e,...E(q.s,q.r)}:e},O=new Map();
@@ -47,7 +47,7 @@ function pkWeakList(){const P=new Map();for(const x of PC.steps){const by=new Ma
 for(const[id,L]of by){const D=[...new Set(L.flatMap(w=>[...w.lost,...w.weak]))].filter(byId),n=D.length,lost=new Set(L.flatMap(w=>w.lost)).size;if(!byId(id)||!n)continue;const o=P.get(id);if(!o||n>o.n||n===o.n&&lost>o.lost)P.set(id,{id,n,lost,D,L,t:x.t})}}
 return[...P.values()].map(o=>{const X=byId(o.id),nm=pcName(o.id),nets=[...new Set(o.L.map(w=>w.net))],say=(I,v)=>{I=I.filter(byId);return I.length?`${pkAnd(I.map(pcName))} ${v[I.length>1?1:0]}`:''};
 const why=o.L.map(w=>[say(w.lost,['loses','lose'])&&say(w.lost,['loses','lose'])+' '+w.net,say(w.weak,['is only weak on','are only weak on'])&&say(w.weak,['is only weak on','are only weak on'])+' '+w.net].filter(Boolean).join(', and ')).filter(Boolean).join('. ');
-return pkTimes({k:'w|'+o.id,q:3,id:o.id,ids:[o.id,...o.D],n:o.n,lost:o.lost,t:o.t,title:`${o.n===1?`${pcName(o.D[0])} depends`:`${o.n} stations depend`} on ${nm}${nets.length===1?` for ${nets[0]}`:''}`,why:`If ${nm} goes down, ${why}`,
+return pkTimes({k:'w|'+o.id,q:3,id:o.id,D:o.D,net:o.L.slice().sort((a,b)=>b.lost.length-a.lost.length||b.weak.length-a.weak.length)[0].net,ids:[o.id,...o.D],n:o.n,lost:o.lost,t:o.t,title:`${o.n===1?`${pcName(o.D[0])} depends`:`${o.n} stations depend`} on ${nm}${nets.length===1?` for ${nets[0]}`:''}`,why:`If ${nm} goes down, ${why}`,
 fix:X.role==='rebro'?'Add a second rebro, or move one, to give another way to control':'Add a rebro or a second satcom bridge, to give another way to control'},pkRuns(x=>(x.wp||[]).some(w=>w.id===o.id),3))}).sort((a,b)=>b.n-a.n||b.lost-a.lost||b.dur-a.dur||a.id-b.id)}
 /* Frequency clashes, the worst kind first. A clash between the same two nets at several stations is one problem. */
 function pkClashList(){const P=new Map(),S=PC.steps;if(!S.length)return[];
@@ -56,10 +56,10 @@ const O=[...P.values()].map(c=>pkTimes({...c,q:2,id:c.ids[0],...(c.kind==='share
 :{r:1,title:`Trunk ${pcName(c.A)} to ${pcName(c.B)} has a frequency clash`,why:c.why,fix:'Change its frequencies in Trunk, or let the planner assign them'})},pkRuns(x=>(x.fq||[]).some(q=>q.k===c.k),2)));
 const at=new Map(),add=(k,s,p)=>{const o=at.get(k);if(o){if(!o.ids.includes(s.id))o.ids.push(s.id)}else at.set(k,{k,q:2,id:s.id,ids:[s.id],t:null,W:[],all:true,dur:0,G:[],...p})},N=r=>rk(r);
 for(const{s,rs}of rebroSame())add(`f|dup|${s.id}|${rs[0].f}`,s,{r:0,title:`${s.name} can't retransmit on ${rs[0].f} MHz`,why:`It has ${rs.length} radios on ${N(rs[0])}, and a rebro can't send on the frequency it is listening to`,fix:'Put its radios on different sub-nets or nets',one:1});
-for(const s of pcFS())for(const c of fqSite(s)){const{A,B}=c,[p,q]=N(A)<=N(B)?[A,B]:[B,A];
+for(const s of pcFS())for(const c of fqSite(s)){const{A,B}=c,[p,q]=N(A)<=N(B)?[A,B]:[B,A],rids=[A,B,...(c.C?[c.C]:[])].map(r=>r.id);
 if(c.k==='sep'){// spare radios on one net aren't a clash, trunk radios have rules of their own, and nets sharing a frequency are listed above
 if(isTr(A.band)&&isTr(B.band)||A.net===B.net&&Math.abs(A.f-B.f)<.0125||Math.abs(A.f-B.f)<set.chW/1000&&P.has(`f|share|${[A.net,B.net].sort().join('|')}`))continue;
-add(`f|sep|${N(p)}|${p.f}|${N(q)}|${q.f}`,s,{r:2,title:`${N(p)} and ${N(q)} are too close`,why:`${p.f} and ${q.f} MHz are ${c.sep.toFixed(1)}% apart, and radios at one station need ${set.coSep}%`,fix:'Move one of the nets to another frequency'})}
-else if(c.k==='har')add(`f|har|${N(A)}|${A.f}|${N(B)}|${B.f}`,s,{r:3,title:`${N(A)} interferes with ${N(B)}`,why:`The ${pkOrd(c.n)} harmonic of ${A.f} MHz is ${+(c.n*A.f).toFixed(3)} MHz, which lands on ${N(B)}`,fix:'Move one of the nets to another frequency'});
-else add(`f|im|${[N(A)+A.f,N(B)+B.f].sort().join('|')}|${N(c.C)}`,s,{r:4,title:`${[N(A),N(B)].sort().join(' and ')} together interfere with ${N(c.C)}`,why:`Their signals mix to ${+c.im.toFixed(3)} MHz (2 × ${A.f} − ${B.f}), which lands on ${N(c.C)}`,fix:'Move one of the nets to another frequency'})}
+add(`f|sep|${N(p)}|${p.f}|${N(q)}|${q.f}`,s,{r:2,rids,title:`${N(p)} and ${N(q)} are too close`,why:`${p.f} and ${q.f} MHz are ${c.sep.toFixed(1)}% apart, and radios at one station need ${set.coSep}%`,fix:'Move one of the nets to another frequency'})}
+else if(c.k==='har')add(`f|har|${N(A)}|${A.f}|${N(B)}|${B.f}`,s,{r:3,rids,title:`${N(A)} interferes with ${N(B)}`,why:`The ${pkOrd(c.n)} harmonic of ${A.f} MHz is ${+(c.n*A.f).toFixed(3)} MHz, which lands on ${N(B)}`,fix:'Move one of the nets to another frequency'});
+else add(`f|im|${[N(A)+A.f,N(B)+B.f].sort().join('|')}|${N(c.C)}`,s,{r:4,rids,title:`${[N(A),N(B)].sort().join(' and ')} together interfere with ${N(c.C)}`,why:`Their signals mix to ${+c.im.toFixed(3)} MHz (2 × ${A.f} − ${B.f}), which lands on ${N(c.C)}`,fix:'Move one of the nets to another frequency'})}
 return[...O,...[...at.values()].map(p=>p.one?p:{...p,title:`${p.title} at ${p.ids.length>1?`${p.ids.length} stations`:pcName(p.id)}`,why:p.ids.length>1?`${p.why}. At ${pkAnd(p.ids.map(pcName))}`:p.why})].sort((a,b)=>a.r-b.r||b.ids.length-a.ids.length||b.dur-a.dur||(a.title<b.title?-1:1))}
