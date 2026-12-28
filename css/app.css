@@ -21,6 +21,7 @@ fieldset.radio{border:1px solid var(--line);border-radius:8px;margin:12px 0 0;pa
 .pane{padding:14px}
 .pane[hidden]{display:none}
 #modes,.segrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mgrp{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px}.mgrp h3{flex:1 0 100%;margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
 .mb{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:15px;cursor:pointer}
 .mb[aria-pressed=true]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}

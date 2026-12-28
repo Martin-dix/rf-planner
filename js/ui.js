@@ -11,7 +11,9 @@ if(g===gen){const w=missWarn();if(w)$('out').insertAdjacentHTML('afterbegin',w);
 function retryTerrain(){terrErr='';analyse();loadAll().then(()=>{renderList();analyse()}).catch(e=>{terrErr=e.message||String(e);analyse()})}
 // Trunk links lives in the Trunk section (Link check), so it is not offered here. anMode is the Analyse mode to return to.
 let anMode='cov';
-function renderModes(){if(mode==='tlink'&&$('ctl').parentNode===$('p-an'))mode=MODES[anMode]&&anMode!=='tlink'?anMode:'cov';$('modes').innerHTML=Object.entries(MODES).filter(([k])=>k!=='tlink').map(([k,m])=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${m.n}</button>`).join('')}
+const THREAT_TOOLS=['int','jam','emcon']; // shown together under a Threat heading in Analyse
+function renderModes(){if(mode==='tlink'&&$('ctl').parentNode===$('p-an'))mode=MODES[anMode]&&anMode!=='tlink'?anMode:'cov';const btn=k=>`<button class="mb" data-m="${k}" aria-pressed="${k===mode}">${MODES[k].n}</button>`;
+$('modes').innerHTML=Object.keys(MODES).filter(k=>k!=='tlink'&&!THREAT_TOOLS.includes(k)).map(btn).join('')+`<div class="mgrp" role="group" aria-labelledby="mthr"><h3 id="mthr">Threat</h3>${THREAT_TOOLS.map(btn).join('')}</div>`}
 document.addEventListener('click',e=>{if(e.target.closest('#retryterr'))retryTerrain()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m==='route'&&mode!=='route')delete pick.rsUser;mode=anMode=b.dataset.m;if(mode!=='route')routeEdit=false;if(mode!=='site')siteEdit=false;save();analyse()});
 document.addEventListener('change',e=>{const t=e.target;
