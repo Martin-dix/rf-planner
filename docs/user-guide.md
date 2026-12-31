@@ -835,6 +835,12 @@ Anyone can make a scenario and share it as a file. In **Training**, choose **Mak
 
 **Save scenario file** downloads it. Send it by email or a shared folder. The other person chooses **Open a scenario file** in **Training**, and it appears in their list with your name, the date and the version. A file holds only plan data and text. It also holds your example solution, so anyone determined can read the answer. Use made-up places, frequencies and radio figures.
 
+### Comparing results
+
+After **Submit**, type your name in the debrief and choose **Save result file**, then send it to whoever is running the training.
+
+That person opens **Training** and chooses **Open result files** (several at once if they like). Results are grouped by scenario, with the average score, how many passed and the mark people found hardest. **View** opens one person's answer on the map with their debrief, and the example solution to compare. Each answer is marked again on your device, and you are told if that differs from what the file says. For a scenario you did not make, open its scenario file first. A determined trainee could still alter an answer before sending it, so treat this as practice rather than a formal test.
+
 ## Settings reference
 
 Settings has five sections. Tap one to open it; opening another closes it. Under each name is a one-line summary, such as "Good 90%, possible 50%", so you can check it without opening it.

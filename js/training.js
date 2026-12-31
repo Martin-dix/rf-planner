@@ -32,7 +32,7 @@ const trSpareSite=(S,role,id,name,at)=>trSite(S,{id,name,role,at:at||[[0,0]],r:S
    {asset:{id:at}, move:{id:at}, spare:[{role, at}], sn:{id:{net:sub-net}}, pow:{id:watts}, freq:{net:{main:f}}, links:[[a, b]],
    unlink:[ids], sc:[ids], dep:{id:{phase:ms}}}. A position is [x, y] (from the first phase it can change) or a list, one per phase.
    Spare stations are numbered 200, 201 and so on. */
-function trAnswer(S,a={},keep){if(a.plan)return JSON.parse(JSON.stringify(a.plan));const o=trStart(S,keep),N=trN(S),get=id=>o.st.find(s=>s.id===id),many=v=>Array.isArray(v[0]);
+function trAnswer(S,a={},keep){if(a.plan)return{...JSON.parse(JSON.stringify(a.plan)),set:trSet(S,keep)};const o=trStart(S,keep),N=trN(S),get=id=>o.st.find(s=>s.id===id),many=v=>Array.isArray(v[0]);
 const set1=(s,v,phs)=>{phs.forEach((k,i)=>{s.pos[k]=(many(v)?v[Math.min(i,v.length-1)]:v).slice()})};
 for(const id in a.asset||{}){const d=S.st.find(d=>d.id===+id),s=trSite(S,d);set1(s,a.asset[id],d.move);o.st.push(s)}
 for(const id in a.move||{}){const d=S.st.find(d=>d.id===+id);set1(get(+id),a.move[id],d.move)}
@@ -204,8 +204,8 @@ function trReload(show){try{if(show)sessionStorage.setItem('rfplanner.showtrain'
 function trBegin(id){const S=trBy(id)||TR_S;if(!trOn())save();const keep={layer:set.layer,grid:set.grid,syms:set.syms};
 if(trWrite(TR_PLAN,trStart(S,keep))&&trWrite(TR_KEY,{on:true,id:S.id,spent:0,hint:false,result:null}))trReload(true);else showStatus('This browser has no room to keep the exercise. Your plan has not been changed.')}
 function trResume(){save();if(TRS&&trWrite(TR_KEY,{...TRS,on:true}))trReload(true)}
-function trExit(){if(TRS){TRS.on=false;if(TRS.result||TRS.test)try{localStorage.removeItem(TR_KEY);localStorage.removeItem(TR_PLAN)}catch(e){}else trWrite(TR_KEY,TRS)}trReload(false)}
-function trSubmit(){if(trDone())return;if(!terrainReady){showStatus('Wait for the terrain to load, then submit.');return}
+function trExit(){if(TRS){TRS.on=false;if(TRS.result||TRS.test||TRS.review)try{localStorage.removeItem(TR_KEY);localStorage.removeItem(TR_PLAN)}catch(e){}else trWrite(TR_KEY,TRS)}trReload(false)}
+function trSubmit(){if(trDone()||TRS.review)return;if(!terrainReady){showStatus('Wait for the terrain to load, then submit.');return}
 save();const m=trMark(TRS.hint);if(TRS.test)TRS.asGiven=trAsGiven();TRS.result=m;trWrite(TR_KEY,TRS);PLAN_RO=true;
 if(!TRS.test){const B=trRead(TR_BEST)||{};B[TR_S.id]=Math.max(B[TR_S.id]||0,m.score);trWrite(TR_BEST,B)}
 addRole=null;trArm='';trShowEg=false;openTrain();trRefresh();trBar()}
@@ -241,7 +241,8 @@ return `<h2>Training</h2><p>Practise on a ready-made plan with the normal tools,
 <h3>Your own scenarios</h3><div class="row"><button class="btn" data-trb="openfile">Open a scenario file</button></div>${typeof mkMsg!=='undefined'&&mkMsg?`<p class="trhint" role="status">${esc(mkMsg)}</p>`:''}
 <input type="file" id="mkfile" accept=".json,application/json" hidden>
 <div class="row">${MK?'<button class="btn pri" data-trb="mkresume">Carry on making your scenario</button>':''}<button class="btn" data-trb="mknew">Make one from the plan on screen</button></div>
-<label>Or start from a built-in one<select data-mkcopy><option value="">Choose…</option>${TR_LIST.filter(s=>!s.custom).map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>`}
+<label>Or start from a built-in one<select data-mkcopy><option value="">Choose…</option>${TR_LIST.filter(s=>!s.custom).map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+${rsHtml()}`}
 function trBriefHtml(){const S=TR_S;return `<p>${S.situation}</p><h3>Your task</h3><ol>${S.tasks.map(x=>`<li>${x}</li>`).join('')}</ol><h3>Limits</h3><ul>${S.limits.map(x=>`<li>${x}</li>`).join('')}</ul>
 <h3>How it is marked</h3><table class="trm"><tbody>${[...S.marks,{n:'Limits kept',max:10}].map(m=>`<tr><td>${m.n}</td><td>${m.max}</td></tr>`).join('')}</tbody></table><p class="note">Pass mark ${S.pass||TR_PASS}. Woods and buildings are ignored (open ground everywhere), so everyone is marked alike.</p>
 <p class="note">Problems and comms gaps stay hidden until you submit.</p>
@@ -262,14 +263,16 @@ ${trN(S)>1?'<p class="note">Moving a station in one phase moves it for the phase
 function trDebriefHtml(){const m=TRS.result,S=TR_S,icon={bad:'✕',weak:'▲',good:'✓'},
 items=L=>L.map(n=>`<li class="trn ${n.k}"><i aria-hidden="true">${icon[n.k]}</i><div><b>${esc(n.t)}</b>${n.d?`<p>${esc(n.d)}</p>`:''}${n.n?`<p><b>Next time:</b> ${esc(n.n)}</p>`:''}</div></li>`).join(''),bad=m.notes.filter(n=>n.k!=='good'),good=m.notes.filter(n=>n.k==='good'),
 table=L=>`<table class="trm"><tbody>${L.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
-return `<h2>Debrief</h2><div class="big">${m.score}</div><p class="${m.pass?'good':'bad'}">${m.pass?'Passed':'Not passed'}</p><p class="note">out of 100 · pass mark ${S.pass||TR_PASS}</p>
+return `<h2>${TRS.review?esc(TRS.review)+': debrief':'Debrief'}</h2><div class="big">${m.score}</div><p class="${m.pass?'good':'bad'}">${m.pass?'Passed':'Not passed'}</p><p class="note">out of 100 · pass mark ${S.pass||TR_PASS}</p>
 ${table([...m.parts.map(([n,g,x])=>[n,`${g} / ${x}`]),...(m.hinted?[['Hint',`−${TR_HINT}`]]:[])])}
-${S.example?`<h3>On the map</h3>${trSeg('data-trv',[['mine','Your answer'],['eg','Example solution']],trShowEg?'eg':'mine')}<p class="note">${trShowEg?'One good answer, not the only one.':'Problems now lists any gaps in your plan.'}</p>`:''}
+${S.example?`<h3>On the map</h3>${trSeg('data-trv',[['mine',TRS.review?'Their answer':'Your answer'],['eg','Example solution']],trShowEg?'eg':'mine')}<p class="note">${trShowEg?'One good answer, not the only one.':'Problems now lists any gaps in your plan.'}</p>`:''}
 ${m.used.length?`<h3>Assets used</h3>${table(m.used.map(([n,a,b])=>[n,`${a} of ${b}`]))}`:''}
 ${bad.length?`<h3>What cost you marks</h3><ul class="trnotes">${items(bad)}</ul>`:''}${good.length?`<h3>What you got right</h3><ul class="trnotes">${items(good)}</ul>`:''}
 <p class="note">Marks come from what the planner predicts. Real ground, weather and an active enemy can change the result.</p>
-<div class="row">${TRS.test?'<button class="btn pri" data-trb="keep">Use as the example and go back</button><button class="btn" data-trb="all">Back to the maker</button>':`<button class="btn pri" data-trb="start" data-id="${S.id}">Try again</button><button class="btn" data-trb="file">Save result</button><button class="btn" data-trb="all">All scenarios</button>`}</div>`}
-function trRender(){const box=$('trbody');if(!box)return;const h=mkOn()?mkHtml():!trOn()?trListHtml():TRS.result?trDebriefHtml():`<h2>${TR_S.name}</h2>${trSeg('data-trt',[['brief','Brief'],['assets','Assets']],trTab)}${trTab==='brief'?trBriefHtml():trAssetsHtml()}<div class="row"><button class="btn pri" data-trb="submit">Submit for marking</button></div>`;
+${TRS.review?'<div class="row"><button class="btn pri" data-trb="all">Back to the results</button></div>':TRS.test?'<div class="row"><button class="btn pri" data-trb="keep">Use as the example and go back</button><button class="btn" data-trb="all">Back to the maker</button></div>':
+`<h3>Send it in</h3><label>Your name<input id="rswho" maxlength="60" value="${esc(String(trRead(RS_WHO)||''))}"></label><div class="row"><button class="btn" data-trb="rssave">Save result file</button><button class="btn" data-trb="file">Save as text</button></div>
+<div class="row"><button class="btn pri" data-trb="start" data-id="${S.id}">Try again</button><button class="btn" data-trb="all">All scenarios</button></div>`}`}
+function trRender(){const box=$('trbody');if(!box)return;const h=mkOn()?mkHtml():!trOn()?trListHtml():TRS.result?trDebriefHtml():TRS.review?`<h2>${esc(TRS.review)}’s answer</h2><p class="note">Marking it once the terrain has loaded…</p>`:`<h2>${TR_S.name}</h2>${trSeg('data-trt',[['brief','Brief'],['assets','Assets']],trTab)}${trTab==='brief'?trBriefHtml():trAssetsHtml()}<div class="row"><button class="btn pri" data-trb="submit">Submit for marking</button></div>`;
 if(box.dataset.h!==h&&!(mkOn()&&box.contains(document.activeElement)&&/^(text|number|textarea)$/.test(document.activeElement.type))){box.dataset.h=h;box.innerHTML=h}}
 function trResultText(){const m=TRS.result;return[`RF planner training: ${TR_S.name}`,`Saved ${new Date().toLocaleString('en-GB')}`,'',`Score ${m.score} of 100 (pass mark ${TR_S.pass||TR_PASS}): ${m.pass?'passed':'not passed'}`,m.parts.map(([n,g,x])=>`${n} ${g}/${x}`).join(', ')+(m.hinted?`, hint -${TR_HINT}`:''),`Used: ${m.used.map(([n,a,b])=>`${n} ${a}/${b}`).join(', ')}`,'',...m.notes.map(n=>`${n.k==='good'?'Right':'Lost marks'}: ${n.t}. ${n.d}${n.n?' Next time: '+n.n:''}`)].join('\n')}
 function trArmSet(k){if(trArm===k&&addRole){addRole=null;trArm='';showStatus('Ready');trRender();return}
@@ -277,16 +280,18 @@ if(!terrainReady){showStatus('Wait for the terrain to load.');return}
 pbOpen(false);trArm=k;const d=k[0]==='s'&&k!=='sub'?TR_S.st.find(d=>d.id===+k.slice(1)):null;addRole=d?'hq':k;showStatus(d?`Tap the map where ${d.name} should go`:`Tap the map to place the ${k==='rebro'?'rebro':'trunk node'}`);trRender();
 if(typeof mob!=='undefined'&&mob.on){mob.adding=false;mobSize('peek');mobPeek()}}
 function trTakeBack(k){const L=st.filter(s=>k[0]==='s'?s.id===+k.slice(1):s.role===k&&!TR_S.st.some(d=>d.id===s.id)),s=L[L.length-1];if(!s)return;for(const r of s.radios)unlinkR(r);st=st.filter(q=>q!==s);trPrev.delete(s.id);if(sel===s.id)sel=st[0].id;stView='list';save();renderList();analyse()}
-$('trbody').addEventListener('change',e=>{const t=e.target;if(t.id==='mkfile'){const f=t.files[0];t.value='';if(f)mkOpenFile(f)}else if(t.dataset.mkcopy!=null){if(t.value)mkBegin(t.value)}else if(mkOn())mkChange(t)});
+$('trbody').addEventListener('change',e=>{const t=e.target;if(t.id==='rsfile'){const f=[...t.files];t.value='';if(f.length)rsOpenFiles(f)}else if(t.id==='mkfile'){const f=t.files[0];t.value='';if(f)mkOpenFile(f)}else if(t.dataset.mkcopy!=null){if(t.value)mkBegin(t.value)}else if(mkOn())mkChange(t)});
 $('trbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(mkOn()){mkClick(b);return}
 if(D.trl){trLevel=D.trl;trRender()}else if(D.trt){trTab=D.trt;trRender()}else if(D.trv)trShow(D.trv==='eg');
 else if(D.trb==='start')trBegin(D.id);else if(D.trb==='resume')trResume();else if(D.trb==='all')trExit();else if(D.trb==='submit')trSubmit();
+else if(D.trb==='rsopen')$('rsfile').click();else if(D.trb==='rsview')rsView(D.id);else if(D.trb==='rsdel'){rsRemove(D.id);rsMsg='';trRender()}else if(D.trb==='rssave')rsSave();
 else if(D.trb==='openfile')$('mkfile').click();else if(D.trb==='remove'){mkRemove(D.id);trRender()}else if(D.trb==='mknew')mkBegin();else if(D.trb==='mkresume')mkResume();else if(D.trb==='keep')mkKeep();
 else if(D.trb==='hint'){TRS.hint=true;trWrite(TR_KEY,TRS);trRender()}else if(D.trb==='arm')trArmSet(D.k);else if(D.trb==='back')trTakeBack(D.k);
 else if(D.trb==='file'){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([trResultText()],{type:'text/plain'}));a.href=u;a.download=`Training ${TR_S.name} ${TRS.result.score}.txt`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}});
-function trBar(){const bar=$('trbar'),mk=mkOn();bar.hidden=!trOn()&&!mk;$('trtag').textContent=mk?'MAKING':'TRAINING';$('trbrief').textContent=mk?'Maker':'Brief';
+function trBar(){const bar=$('trbar'),mk=mkOn();bar.hidden=!trOn()&&!mk;$('trtag').textContent=mk?'MAKING':trOn()&&TRS.review?'REVIEW':'TRAINING';$('trbrief').textContent=mk?'Maker':'Brief';
 if(mk){$('trname').textContent=MK.name||'New scenario';$('trbinfo').textContent=typeof mob!=='undefined'&&mob.on?'your plan is safe':'Your own plan is set aside, unchanged';$('trsubmit').hidden=true;return}if(!trOn())return;const min=Math.round((TRS.spent||0)/60e3);
 $('trname').textContent=TR_S.name;
+if(TRS.review){$('trbinfo').textContent=`${TRS.review}’s answer${TRS.result?' · score '+TRS.result.score:''} · your plan is safe`;$('trsubmit').hidden=true;return}
 $('trbinfo').textContent=TRS.result?`Submitted after ${min} min · score ${TRS.result.score}`:typeof mob!=='undefined'&&mob.on?`${min} min · your plan is safe`:`Your own plan is set aside, unchanged · ${min} min so far`;$('trsubmit').hidden=!!TRS.result}
 $('trbrief').addEventListener('click',()=>{trTab='brief';openTrain();trRender()});
 $('trsubmit').addEventListener('click',trSubmit);$('trexit').addEventListener('click',()=>mkOn()?mkExit():trExit());
@@ -301,7 +306,7 @@ if(TRS&&TRS.test){if(MK&&MK.trying&&MK.trying.id===TRS.id){const i=TR_LIST.findI
 if(TRS&&!trBy(TRS.id))TRS=null;if(TRS){TR_S=trBy(TRS.id);trLevel=TR_S.level}
 // a result saved by an older version of the marking is marked again rather than shown
 if(TRS&&TRS.result&&!TRS.result.parts)TRS.result=null;
-if(trOn()){PLAN_KEY=TR_PLAN;PLAN_RO=!!TRS.result;document.body.classList.add('training');if(!localStorage.getItem(TR_PLAN))trWrite(TR_PLAN,trStart(TR_S))}}
+if(trOn()){PLAN_KEY=TR_PLAN;PLAN_RO=!!TRS.result||!!TRS.review;document.body.classList.add('training');if(!localStorage.getItem(TR_PLAN))trWrite(TR_PLAN,trStart(TR_S))}}
 if(mkOn()){PLAN_KEY=MK_PLAN;
 const s1=save;save=function(){const r=s1.apply(this,arguments);trRender();trBar();return r};
 const r1=renderList;renderList=function(){const r=r1.apply(this,arguments);trRender();return r};
@@ -333,6 +338,8 @@ if(TR_S.alt){const cc0=pcCtl;pcCtl=function(M){const m=M.find(s=>s.id===TR_S.alt
 for(const id of['phadd','phdel'])$(id).hidden=true;
 // on a phone the bar takes room at the top, so the sheet stops lower
 if(typeof mobH==='function'){const h0=mobH;mobH=function(z){return h0.apply(this,arguments)-(z==='full'?58:0)};if(mob.on)mobSize(mob.size)}
-setInterval(()=>{if(TRS.on&&!TRS.result&&!document.hidden){TRS.spent=(TRS.spent||0)+15e3;const t=trRead(TR_KEY);if(t&&t.on){trWrite(TR_KEY,TRS);trBar()}}},15e3)}
+setInterval(()=>{if(TRS.on&&!TRS.result&&!TRS.review&&!document.hidden){TRS.spent=(TRS.spent||0)+15e3;const t=trRead(TR_KEY);if(t&&t.on){trWrite(TR_KEY,TRS);trBar()}}},15e3)}
+// reviewing someone's answer: it is marked here as soon as there is ground to mark it on
+if(trOn()&&TRS.review&&!TRS.result){const t=setInterval(()=>{if(!terrainReady)return;clearInterval(t);TRS.result=trMark(TRS.hint);trWrite(TR_KEY,TRS);rsChecked(TRS.rkey,TRS.result.score,TRS.result.parts);trRefresh();trBar()},500)}
 // after boot: show the bar, and open the Training section if we have just come in or out of a scenario
 setTimeout(()=>{for(const s of st)trPrev.set(s.id,JSON.parse(JSON.stringify(s.pos)));if(trOn())trLose();trBar();trRender();let show=false;try{show=!!sessionStorage.getItem('rfplanner.showtrain');sessionStorage.removeItem('rfplanner.showtrain')}catch(e){}if(show){openTrain();if(trDone())tlRender()}},0);
