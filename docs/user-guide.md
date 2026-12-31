@@ -805,16 +805,23 @@ Radios below 30 MHz also get the skywave: the signal sent upwards and returned b
 
 **Training** (above Help, or under **More** on a phone) has ready-made plans with a job to do. You work them with the normal tools, then the planner marks the result and explains it.
 
-The first scenario is **Main HQ step-up**, at brigade level: site Bde Alternate, choose a new site for Bde Main, and time the move so that one of the two is always on the air, without both enemy DF sites hearing either HQ. Battlegroup and division scenarios are still to come.
+| Level | Scenarios |
+| --- | --- |
+| Battlegroup (up to 2 rebros) | Dead ground, Loud HQ, Frequency clash, Single point of failure, Lose a rebro partway through, On the move |
+| Brigade (up to 8 rebros and 6 trunk nodes) | Main HQ step-up, Advance to contact, River crossing, Relief in place |
+| Division (up to 8 rebros and 8 trunk nodes, on a 200 km area) | Build the trunk network, Deep advance, Lose a node mid-operation, Commit the reserve |
 
-- **Start scenario** opens it. A blue **TRAINING** bar stays across the top. Your own plan is set aside, and **Exit** brings it back exactly as you left it. An unfinished scenario can be carried on later.
-- **Brief** gives the situation, your task, the limits and how it is marked. **Assets** lists what you have spare and what is already deployed. Use **Place**, or **Set new site**, then tap the map.
+- **Start scenario** opens one. A blue **TRAINING** bar stays across the top. Your own plan is set aside, and **Exit** brings it back exactly as you left it. An unfinished scenario can be carried on later; starting another one drops it.
+- **Brief** gives the situation, your task, the limits and how it is marked. **Assets** lists what you have spare and what is already deployed. Use **Place** or **Move**, then tap the map. Stations that move during a scenario are placed phase by phase: moving one in a phase moves it for the phases after as well.
 - A rebro passes traffic between two frequencies. To reach a station through one, open the station (**Stations** › **Edit**) and set its radio's **Sub-net** to **Alt**.
-- To change when a move starts, choose the phase, open the HQ in **Stations** and set **Depart**.
+- To change when a move starts, choose the phase, open the station in **Stations** and set **Depart**.
+- Where a scenario gives you a list of frequencies, change them in **Nets**, using only those.
+- Link trunk radios with **Links to** in the station editor, then use **Trunk** › **Assign frequencies**.
+- Satcom bearers are fitted in the station editor, and work only while the station is halted.
 - **Problems** and the gaps on the timeline are hidden until you submit. A hint costs 5 marks.
-- **Submit** marks your plan out of 100 (pass mark 70): 40 for links, 30 for hiding from DF, 20 for the handover and 10 for keeping the limits. Any plan that works earns the marks. The debrief lists what cost marks, shows an **Example solution** on the map, and **Save result** keeps a text copy to hand in.
+- **Submit** marks your plan out of 100 (pass mark 70). The brief shows what the marks are for, and 10 are for keeping the limits. Any plan that works earns the marks. The debrief lists what cost marks, shows an **Example solution** on the map, and **Save result** keeps a text copy to hand in.
 
-Scenarios ignore woods and buildings, so that everyone is marked alike. Marks come from what the planner predicts: real ground, weather and an active enemy can change the result. The asset figures are made-up examples. A scenario needs the terrain for Salisbury Plain: to use one with no connection, download that area in **Data** first.
+Scenarios ignore woods and buildings, so that everyone is marked alike. Marks come from what the planner predicts: real ground, weather and an active enemy can change the result. The asset figures are made-up examples. A scenario needs the terrain for its area (Salisbury Plain, or the Midlands for division): to use one with no connection, download that area in **Data** first.
 
 ## Settings reference
 
