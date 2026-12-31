@@ -5,7 +5,10 @@ const RB=(band,o={})=>{const b=BANDS[band];return{id:rnid++,net:b.n,band,f:b.f,p
 // The example plan: sample() in js/example.js.
 function syncPos(){for(const s of st)s.pos[ph]=[s.x,s.y]}
 function setPhase(id){syncPos();ph=id;for(const s of st){const p=s.pos[ph];if(p){s.x=p[0];s.y=p[1]}else s.pos[ph]=[s.x,s.y]}}
-function save(){syncPos();try{localStorage.setItem('rfplanner.v5',JSON.stringify(plan()))}catch(e){}}
+// Where the plan is kept in this browser. A training exercise (js/training.js) is kept under its own key, so your own plan is never
+// written over, and isn't written at all once an exercise has been submitted (PLAN_RO).
+let PLAN_KEY='rfplanner.v5',PLAN_RO=false;
+function save(){syncPos();if(PLAN_RO)return;try{localStorage.setItem(PLAN_KEY,JSON.stringify(plan()))}catch(e){}}
 let planName='';
 // EM IPB settings (Area tab). Results aren't saved: they are worked out again from the terrain when needed.
 const IPB0=()=>({shape:null,thr:'none',fromMap:false,thrB:null,band:'vhf',mast:10,show:'plan',ran:false,ao:'',clut:true,osm:true});let ipb=IPB0();
@@ -25,7 +28,7 @@ function syncNets(){for(const s of st)for(const r of s.radios){if(!r.nid)continu
 if(n.f[r.sn]==null||!netKeys(n).includes(r.sn))r.sn=netKeys(n).find(k=>n.f[k]!=null)||'main';r.net=n.name;r.band=n.band;if(n.f[r.sn]!=null)r.f=n.f[r.sn]}}
 // A radio's net as shown in lists: "Div comd · Alt" for a linked radio, otherwise its typed net name.
 const rk=r=>r.nid&&r.sn?`${r.net} · ${SNL[r.sn]}`:r.net;
-function restore(){try{const o=JSON.parse(localStorage.getItem('rfplanner.v5')||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
+function restore(){try{const o=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');if(o&&o.v===4&&Array.isArray(o.st)){apply(o);return true}}catch(e){}return false}
 function apply(o){const num=(v,d)=>isFinite(+v)?+v:d;
 st=o.st.filter(s=>ROLES[s.role]&&Array.isArray(s.radios)).map(s=>({id:s.id|0,name:String(s.name||'Station'),role:s.role,x:num(s.x,AREA/2),y:num(s.y,AREA/2),up:s.up|0,pos:s.pos&&typeof s.pos==='object'?s.pos:{},route:s.route&&typeof s.route==='object'?s.route:{},...(s.off?{off:true}:{}),...(Array.isArray(s.rings)&&s.rings.length?{rings:ringList(s.rings.join(','))}:{}),...(s.sym&&/^\d{20}$/.test(s.sym.c)?{sym:{c:s.sym.c,dz:String(s.sym.dz||'').slice(0,21),hf:String(s.sym.hf||'').slice(0,21)}}:{}),
 radios:s.radios.map(r=>r&&r.band==='trunk'?{...r,band:trBand(+r.f)}:r).filter(r=>r&&BANDS[r.band]).map(r=>({id:r.id|0,net:String(r.net||'Net'),...(isTr(r.band)&&r.lk?{lk:r.lk|0,...(r.lo?{lo:1}:{}),...(r.fl?{fl:1}:{})}:{}),...(r.nid?{nid:r.nid|0,sn:SNK.includes(r.sn)?r.sn:'main'}:{}),band:r.band,f:num(r.f,50),p:num(r.p,10),g:num(r.g,0),s:num(r.s,-110),h:num(r.h,4),az:num(r.az,0),aim:r.aim|0,bw:Math.min(360,Math.max(1,num(r.bw,360))),fb:num(r.fb,20)}))})).filter(s=>s.radios.length);
