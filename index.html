@@ -25,7 +25,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <nav id="mnav" aria-label="Main"><button data-mt2="an"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12c3-6 7-8 10-8s7 2 10 8"/><path d="M6 14c2-3 4-4 6-4s4 1 6 4"/><circle cx="12" cy="17" r="2"/></svg>Analyse</button><button data-mt2="stn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Stations</button><button data-mt2="tools"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21H3v-4z"/><path d="M13 7l2 2M10 10l2 2M7 13l2 2"/></svg>Tools</button><button data-mt2="more"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button></nav>
 <button id="mfab" aria-label="Add a station"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
-<div id="trbar" hidden role="region" aria-label="Training scenario"><b class="trtag">TRAINING</b><span class="trwho"><b>Main HQ step-up</b><small id="trbinfo"></small></span><button class="btn" id="trbrief">Brief</button><button class="btn" id="trsubmit">Submit</button><button class="btn" id="trexit">Exit</button></div>
+<div id="trbar" hidden role="region" aria-label="Training scenario"><b class="trtag">TRAINING</b><span class="trwho"><b id="trname"></b><small id="trbinfo"></small></span><button class="btn" id="trbrief">Brief</button><button class="btn" id="trsubmit">Submit</button><button class="btn" id="trexit">Exit</button></div>
 <header id="top">
 <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20v-8"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="11" r="1.5"/></svg><h1>RF PLANNER</h1></div>
 <span id="planlbl" class="plbl"></span>
@@ -330,6 +330,7 @@ else document.write('<link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="js/fixes.js"></script>
 <script src="js/timeline.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/scenarios.js"></script>
 <script src="js/training.js"></script>
 <script src="js/boot.js"></script>
 </body>
