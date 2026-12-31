@@ -823,6 +823,18 @@ Radios below 30 MHz also get the skywave: the signal sent upwards and returned b
 
 Scenarios ignore woods and buildings, so that everyone is marked alike. Marks come from what the planner predicts: real ground, weather and an active enemy can change the result. The asset figures are made-up examples. A scenario needs the terrain for its area (Salisbury Plain, or the Midlands for division): to use one with no connection, download that area in **Data** first.
 
+### Making your own scenarios
+
+Anyone can make a scenario and share it as a file. In **Training**, choose **Make one from the plan on screen**, or copy a built-in scenario and change it. Your own plan is set aside, as for a scenario, and a blue **MAKING** bar stays across the top until you **Exit**. The draft is kept, so you can carry on later.
+
+1. **Plan**: the map is where the scenario starts. Set it up with the normal tools, including phases, and **Enemy DF** and **Enemy jammer** stations if you want them.
+2. **Brief**: the name, your name as others will see it, level, the situation, the task, limits and a hint.
+3. **Assets**: spare rebros, trunk nodes and satcom bearers and when they arrive, the power and mast limits, any frequencies the trainee may change to, and which stations the trainee moves or places, or are lost partway.
+4. **Marks**: what earns marks. They add up to 90, with 10 for keeping the limits. Set the pass mark.
+5. **Solve**: **Try it** runs it exactly as others will get it. **Use as the example and go back** keeps your answer as the example solution. You can only save a scenario you have passed, and after changing it you solve it again.
+
+**Save scenario file** downloads it. Send it by email or a shared folder. The other person chooses **Open a scenario file** in **Training**, and it appears in their list with your name, the date and the version. A file holds only plan data and text. It also holds your example solution, so anyone determined can read the answer. Use made-up places, frequencies and radio figures.
+
 ## Settings reference
 
 Settings has five sections. Tap one to open it; opening another closes it. Under each name is a one-line summary, such as "Good 90%, possible 50%", so you can check it without opening it.
