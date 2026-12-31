@@ -801,6 +801,21 @@ Radios below 30 MHz also get the skywave: the signal sent upwards and returned b
 - **Usable frequencies by hour:** the **HF link** tool shows this for one link (below), and Coverage for an HF radio adds a chart of the frequencies that give a link at a typical NVIS distance, hour by hour, with the MUF and the radio's own frequency marked red where it fails. The note under it suggests a frequency that works for most of the failing hours.
 - **Switch it off** with Settings › Advanced › **HF skywave (NVIS)** to see the ground wave alone.
 
+## Training
+
+**Training** (above Help, or under **More** on a phone) has ready-made plans with a job to do. You work them with the normal tools, then the planner marks the result and explains it.
+
+The first scenario is **Main HQ step-up**, at brigade level: site Bde Alternate, choose a new site for Bde Main, and time the move so that one of the two is always on the air, without both enemy DF sites hearing either HQ. Battlegroup and division scenarios are still to come.
+
+- **Start scenario** opens it. A blue **TRAINING** bar stays across the top. Your own plan is set aside, and **Exit** brings it back exactly as you left it. An unfinished scenario can be carried on later.
+- **Brief** gives the situation, your task, the limits and how it is marked. **Assets** lists what you have spare and what is already deployed. Use **Place**, or **Set new site**, then tap the map.
+- A rebro passes traffic between two frequencies. To reach a station through one, open the station (**Stations** › **Edit**) and set its radio's **Sub-net** to **Alt**.
+- To change when a move starts, choose the phase, open the HQ in **Stations** and set **Depart**.
+- **Problems** and the gaps on the timeline are hidden until you submit. A hint costs 5 marks.
+- **Submit** marks your plan out of 100 (pass mark 70): 40 for links, 30 for hiding from DF, 20 for the handover and 10 for keeping the limits. Any plan that works earns the marks. The debrief lists what cost marks, shows an **Example solution** on the map, and **Save result** keeps a text copy to hand in.
+
+Scenarios ignore woods and buildings, so that everyone is marked alike. Marks come from what the planner predicts: real ground, weather and an active enemy can change the result. The asset figures are made-up examples. A scenario needs the terrain for Salisbury Plain: to use one with no connection, download that area in **Data** first.
+
 ## Settings reference
 
 Settings has five sections. Tap one to open it; opening another closes it. Under each name is a one-line summary, such as "Good 90%, possible 50%", so you can check it without opening it.
