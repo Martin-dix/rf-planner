@@ -27,13 +27,13 @@ test('there are six battlegroup, four brigade and four division scenarios', () =
 
 for (const id of ids) test(`${id}: well formed, and earns only the limit marks if left alone`, () => {
   const { p, S, mark } = load(id);
-  assert.equal(S.marks.reduce((a, x) => a + x[1], 0), 90, 'the marks and the 10 for limits make 100');
+  assert.equal(S.marks.reduce((a, x) => a + x.max, 0), 90, 'the marks and the 10 for limits make 100');
   const all = p.st.map(s => s.id), radios = p.st.flatMap(s => s.radios.map(r => r.id));
   assert.equal(new Set(all).size, all.length);
   assert.equal(new Set(radios).size, radios.length);
   const before = JSON.stringify(p.plan()), m = mark(false);
   assert.equal(JSON.stringify(p.plan()), before, 'marking leaves the plan alone');
-  assert.deepEqual([...m.parts.slice(0, -1).map(x => x[2])], [...S.marks.map(x => x[1])]);
+  assert.deepEqual([...m.parts.slice(0, -1).map(x => x[2])], [...S.marks.map(x => x.max)]);
   assert.ok(m.score <= 10, `left alone scored ${m.score}`);
   assert.ok(m.notes.some(n => n.k !== 'good'));
   // the example answer marks without trouble, and only names stations and nets the scenario has

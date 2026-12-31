@@ -68,7 +68,7 @@ phases=S.phases.map(([name,h],i)=>({id:i+1,name,t:keep.phases[i]&&isFinite(keep.
 st=W.st;ph=1;for(const s of st){s.x=s.pos[1][0];s.y=s.pos[1][1]}syncNets();syncLinks();
 // a drive faster than planned doesn't count, so it is timed at the planned speed
 for(const s of W.st)for(let i=1;i<N;i++){const c=pbSched(s,i);if(c&&c.v*3.6>TR_SPEED+.5){W.lim.speed=true;if(s.mv&&s.mv[i+1]){delete s.mv[i+1].spd;delete s.mv[i+1].arr}}}
-const C=trCalc(W),goals=S.mark(C),extra=S.limit?S.limit(C):[];
+const C=trCalc(W),goals=S.mark?S.mark(C):S.marks.map(m=>trGoal(C,m)),extra=S.limit?S.limit(C):[];
 // limits: everything the scenario limits has to be kept, and the job attempted
 const bad=Object.values(W.lim).filter(Boolean).length+extra.filter(x=>!x.ok).length,limits=Math.max(0,10-bad*4);
 const notes=goals.flatMap(g=>g.notes);
@@ -172,6 +172,23 @@ function trGaps(C,ok,step=5){const W=C.W;let a=phT(0),b=phT(trN(C.S)-1);for(cons
 let gap=0,from=null;for(let t=a;t<=b+step*60e3;t+=step*60e3)if(!ok(t)){gap+=step;if(from===null)from=t}return{gap,from}}
 const trStill=(s,t)=>pbAt(s,t).state==='static';
 
+/* One mark from a scenario's settings. t is the kind: links, hidden, clash, spare, trunk, trunkspare, freq or cover.
+   k lists phase numbers; sets lists [net, control station, stations]; pairs lists [station, station] for the trunk. */
+function trGoal(C,m){const S=C.S,where=k=>trN(S)>1&&S.phases[k-1]?`in “${S.phases[k-1][0]}”`:'',ks=(m.k||[1]).filter(k=>k<=trN(S)),
+links=()=>ks.flatMap(k=>m.sets.map(([net,ctl,ids])=>({k,net,ctl,ids:ids.filter(id=>!C.lost(id,k)),where:where(k)}))),W=Object.fromEntries(ks.map(k=>[k,where(k)]));let g;
+if(m.t==='links')g=gLinks(C,m.n,m.max,links(),m.advice);
+else if(m.t==='spare')g=gSpare(C,m.n,m.max,links());
+else if(m.t==='hidden'){const relays=m.rebros?C.W.st.filter(s=>s.role==='rebro'&&(m.rebros==='all'||!S.st.some(d=>d.id===s.id))).map(s=>s.id):[],ids=[...new Set([...(m.ids||[]),...relays])];
+g=gHidden(C,m.n,m.max,ks.flatMap(k=>ids.filter(id=>!C.lost(id,k)).map(id=>({id,k,allow:m.allow,where:where(k)}))))}
+else if(m.t==='clash')g=gClash(C,m.n,m.max,ks,m.start||0);
+else if(m.t==='trunk')g=gTrunk(C,m.n,m.max,ks,m.pairs,m.advice,W);
+else if(m.t==='trunkspare')g=gTrunkSpare(C,m.n,m.max,ks[0]||1,m.pairs);
+else if(m.t==='freq')g=gTrunkFreq(C,m.n,m.max);
+else if(m.t==='cover')g=gCover(C,m.n,m.max,m.sets.map(([net,ctl,ids])=>({net,ctl,ids,any:!!m.any,name:m.who||'Every station'})),m.advice);
+else g={n:m.n,max:m.max,got:0,notes:[]};
+// nothing is earned by leaving the plan as it was found (trunk frequencies need links, and clashes start present)
+return m.gate===false||(m.t==='clash'&&!m.gate)||m.t==='freq'?g:gGate(C,g)}
+
 /* ---------- the session ---------- */
 let TRS=null,trArm='',trTab='brief',trLevel='bde',trShowEg=false,trMine=null;
 const trRead=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -217,7 +234,7 @@ function trListHtml(){const B=trRead(TR_BEST)||{},open=TRS&&!TRS.on&&!TRS.result
 card=S=>`<li class="trcard"><b>${S.name}</b><span class="note">${B[S.id]==null?'Not tried yet':'Best '+B[S.id]}</span><p>${S.line}</p><p class="note">${S.time} · ${S.grade}</p><p class="note">Assets: ${S.assets}</p><div class="row">${open===S.id?`<button class="btn pri" data-trb="resume">Carry on</button><button class="btn" data-trb="start" data-id="${S.id}">Start again</button>`:`<button class="btn pri" data-trb="start" data-id="${S.id}">Start scenario</button>`}</div></li>`;
 return `<h2>Training</h2><p>Practise on a ready-made plan with the normal tools, then see how you did.</p>${trSeg('data-trl',TR_LEVELS.map(l=>[l[0],l[1]]),trLevel)}<p class="note"><b>${lv[1]}:</b> ${lv[2]}.</p><ul class="res trlist">${TR_LIST.filter(s=>s.level===trLevel).map(card).join('')}</ul><p class="note">Your own plan is set aside when you start, and comes back exactly as you left it. ${open?'Starting another scenario drops the unfinished one. ':''}Asset figures are made-up examples.</p>`}
 function trBriefHtml(){const S=TR_S;return `<p>${S.situation}</p><h3>Your task</h3><ol>${S.tasks.map(x=>`<li>${x}</li>`).join('')}</ol><h3>Limits</h3><ul>${S.limits.map(x=>`<li>${x}</li>`).join('')}</ul>
-<h3>How it is marked</h3><table class="trm"><tbody>${[...S.marks,['Limits kept',10]].map(([t,m])=>`<tr><td>${t}</td><td>${m}</td></tr>`).join('')}</tbody></table><p class="note">Pass mark ${TR_PASS}. Woods and buildings are ignored (open ground everywhere), so everyone is marked alike.</p>
+<h3>How it is marked</h3><table class="trm"><tbody>${[...S.marks,{n:'Limits kept',max:10}].map(m=>`<tr><td>${m.n}</td><td>${m.max}</td></tr>`).join('')}</tbody></table><p class="note">Pass mark ${TR_PASS}. Woods and buildings are ignored (open ground everywhere), so everyone is marked alike.</p>
 <p class="note">Problems and comms gaps stay hidden until you submit.</p>
 ${TRS.hint?`<p class="trhint"><b>Hint:</b> ${S.hint}</p>`:`<div class="row"><button class="btn" data-trb="hint">Show a hint (costs ${TR_HINT} marks)</button></div>`}`}
 function trAssetsHtml(){const S=TR_S,item=(n,sub,btns)=>`<li class="tritem"><span><b>${n}</b><small class="note">${sub}</small></span><span class="row">${btns}</span></li>`,
