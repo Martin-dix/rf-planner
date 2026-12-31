@@ -410,16 +410,16 @@ body.mob .sfc .btn{min-height:44px}
 #trbar small{font-size:13px;opacity:.92}
 #trbar .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55);color:#fff;min-height:32px;flex:none}
 #trbar #trsubmit{background:#fff;color:#14407f}
-body.training:not(.mob){grid-template-rows:auto auto minmax(0,1fr) auto auto}
+body:is(.training,.making):not(.mob){grid-template-rows:auto auto minmax(0,1fr) auto auto}
 body.mob #trbar{position:fixed;z-index:6;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);height:50px;border-radius:25px;padding:0 8px 0 14px;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 body.mob #trbar .trtag{display:none}
 body.mob #trbar .trwho{flex-direction:column;flex-wrap:nowrap;font-size:14px}
 body.mob #trbar .trwho :is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.mob #trbar small{font-size:11px}
 body.mob #trbar .btn{padding:0 9px;font-size:13px}
-body.mob.training #mtop{top:calc(env(safe-area-inset-top) + 64px)}
-body.mob.training #bar{top:calc(env(safe-area-inset-top) + 122px)}
-body.mob.training .zb{top:calc(env(safe-area-inset-top) + 174px)}
+body.mob:is(.training,.making) #mtop{top:calc(env(safe-area-inset-top) + 64px)}
+body.mob:is(.training,.making) #bar{top:calc(env(safe-area-inset-top) + 122px)}
+body.mob:is(.training,.making) .zb{top:calc(env(safe-area-inset-top) + 174px)}
 body.training :is(#set-plan,#set-link,#set-enemy,#set-adv,#browsebtn2,#ngwrap [data-ngb=net],#ngwrap [data-ngb=station],#stlist>.row:first-child,#mfab,#bulkbtn){display:none!important}
 body.training #p-ter>*{display:none}
 body.training #p-ter::after{content:"The area is fixed during a training scenario."}
@@ -430,3 +430,4 @@ body.training #p-ter::after{content:"The area is fixed during a training scenari
 .trnotes{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px}.trn{display:flex;gap:10px}.trn i{font-style:normal;font-weight:700;width:16px;flex:none;text-align:center}.trn p{margin:2px 0}
 .trn.bad i{color:var(--red)}.trn.weak i{color:light-dark(#a86400,#ffc14d)}.trn.good i{color:var(--ok)}
 .trhint{border-left:3px solid var(--acc);padding-left:10px}
+#trbody textarea{width:100%;resize:vertical}#trbody th{font-size:12px;text-align:left;font-weight:600}#trbody th+th,#trbody th+th~th{text-align:center}

@@ -120,6 +120,8 @@ situation:'The battlegroups are moving up. From their next positions, Bde Main i
 tasks:['Site Bde Alternate, so it can take command.','Choose a new site for Bde Main.','Time the move so that one of the two HQs is always on the air.'],
 limits:[TR_MH,TR_PW,'Alternate and the new Main site at least 5 km apart','Main back on the air by D 0400Z',TR_SPD],
 hint:'One DF site gives the enemy a bearing. Two give them a fix. Look for ground that hides an HQ from at least one of them. A rebro lets an HQ sit further back.',
+// what a maker gets when copying this one (its own marking is in mark() below)
+copyMarks:[{t:'links',n:'Every HQ linked from Alternate',max:20,k:[2],sets:[['Bde cmd',100,[2,3,4,5]]]},{t:'links',n:'Every HQ linked from the new Main site',max:20,k:[3],sets:[['Bde cmd',1,[2,3,4,5]]]},{t:'hidden',n:'Neither HQ heard by both DF sites',max:30,k:[2,3],ids:[1,100],allow:1},{t:'cover',n:'One of the two always on the air',max:20,sets:[['Bde cmd',2,[1,100]]],any:true,who:'An HQ'}],
 marks:[{n:'Every HQ linked from both Alternate and the new Main',max:40},{n:'Neither HQ heard by both DF sites',max:30},{n:'One of the two always on the air',max:20}],
 mark(C){const HQ=[2,3,4,5],alt=C.byS(100),moved=C.moved(1,3),N='Bde cmd',rb='check the HQ is on the right sub-net, or move a rebro or the HQ to better ground.';
 const links=gLinks(C,this.marks[0].n,40,[...(alt?[{k:2,net:N,ctl:100,ids:HQ,where:'from Alternate'}]:[]),...(moved?[{k:3,net:N,ctl:1,ids:HQ,where:'from the new Main site'}]:[])],rb);

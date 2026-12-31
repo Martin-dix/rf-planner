@@ -23,6 +23,7 @@ Everything runs in the browser. There is no server and no build step. Terrain, l
 | `js/netgrid.js` | The stations and nets grid (Nets section): each station's chance of reaching control on every net, and editing radios and nets from it, with undo. |
 | `js/timeline.js` | The timeline along the bottom (phases, comms gaps by net, moves by station) and the Problems list. |
 | `js/scenarios.js` | The training scenarios: the plan each starts from, its brief, assets, marks and an example solution. |
+| `js/maker.js` | The scenario maker, and reading and saving scenario files. |
 | `js/training.js` | The Training section: marking a scenario, and keeping the exercise apart from your own plan. |
 | `js/problems.js` | Weak points (stations others depend on) and frequency clashes for the Problems list, and the frequency checks the Frequencies tool uses. |
 | `js/fixes.js` | The buttons in Problems that fix one: each change is tried on a copy of the plan first, and offered only if it works. |
